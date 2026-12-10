@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -21,6 +22,14 @@ function normalize(value) {
 export function sameOfficialEntries(left, right) {
   const canonical = entries => JSON.stringify(Object.entries(entries || {}).map(([key, entry]) => [key.toLowerCase(), entry.value]).sort(([a], [b]) => a.localeCompare(b)));
   return canonical(left) === canonical(right);
+}
+
+export function sameOfficialSnapshot(previous, candidate) {
+  return previous?.schemaVersion === candidate.schemaVersion
+    && previous.sourcePath === candidate.sourcePath
+    && previous.sourceSha256 === candidate.sourceSha256
+    && JSON.stringify(previous.sourceVersion) === JSON.stringify(candidate.sourceVersion)
+    && sameOfficialEntries(previous.entries, candidate.entries);
 }
 
 export async function syncOfficialSnapshot(official, gameVersion) {
@@ -61,10 +70,6 @@ export async function syncOfficialSnapshot(official, gameVersion) {
   }
 
   const previous = await readFile(targetPath, "utf8").then(JSON.parse).catch(() => null);
-  if (sameOfficialEntries(previous?.entries, selected)) {
-    console.log(JSON.stringify({ changed: false, sourceSha256, entries: Object.keys(selected).length }, null, 2));
-    return;
-  }
   const document = {
     schemaVersion: "1.0.0",
     sourcePath,
@@ -75,8 +80,18 @@ export async function syncOfficialSnapshot(official, gameVersion) {
     note: "Project-scoped derivative of the read-only official Simplified Chinese global.ini. It keeps all official item/vehicle names and Wikelo contract keys so remote LIVE refreshes can localize newly introduced records without the local source file.",
     entries: selected,
   };
+  if (sameOfficialSnapshot(previous, document)) {
+    console.log(JSON.stringify({ changed: false, sourceSha256, entries: Object.keys(selected).length }, null, 2));
+    return;
+  }
   await mkdir(path.dirname(targetPath), { recursive: true });
-  await writeFile(targetPath, `${JSON.stringify(document, null, 2)}\n`, "utf8");
+  const temporary = `${targetPath}.${randomUUID()}.tmp`;
+  try {
+    await writeFile(temporary, `${JSON.stringify(document, null, 2)}\n`, { encoding: "utf8", flag: "wx" });
+    await rename(temporary, targetPath);
+  } finally {
+    await rm(temporary, { force: true });
+  }
   console.log(JSON.stringify({ changed: true, sourceSha256, entries: Object.keys(selected).length }, null, 2));
 }
 

@@ -247,8 +247,10 @@ export function parseOfficialLocalizationText(text) {
     if (separator < 1) continue;
     const key = rawLine.slice(0, separator).replace(/^\uFEFF/, "").trim();
     const value = rawLine.slice(separator + 1).trim();
-    const lookupKey = key.replace(/,[a-z]+$/i, "");
-    entries.set(lookupKey.toLowerCase(), { key, value });
+    const lookupKey = key.replace(/,[a-z]+$/i, "").toLowerCase();
+    const previous = entries.get(lookupKey);
+    if (previous && previous.value !== value) throw new Error(`Conflicting official localization key: ${key}`);
+    entries.set(lookupKey, { key, value });
   }
   return entries;
 }
