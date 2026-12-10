@@ -7,7 +7,8 @@ import shopTerminals from "./fixtures/shop-terminals.json";
 import { gzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import { verifySyncedLocalization } from "../scripts/lib/localization.mjs";
-import { sameOfficialEntries } from "../scripts/generate-localization-source.mjs";
+import { parseOfficialLocalizationText } from "../scripts/lib/localization.mjs";
+import { sameOfficialEntries, sameOfficialSnapshot } from "../scripts/generate-localization-source.mjs";
 const currentLocations = deriveOfficialLocations(new Map(Object.entries(source.entries)));
 
 describe("official location localization", () => {
@@ -151,6 +152,22 @@ describe("official location localization", () => {
     expect(assertLocalizationSeries(verified.entries, "4.10.2 LIVE.12881860").series).toBe("4.10");
     expect(() => assertLocalizationSeries(new Map([["frontend_pu_version", { value: "Alpha 4.10 PTU" }]]), "4.10.2 LIVE.12881860")).toThrow("mismatch");
   });
+  it("rejects conflicting translations for the same case-insensitive official key", () => {
+    expect(() => parseOfficialLocalizationText("item_NameExample=甲\nITEM_NAMEEXAMPLE,P=乙"))
+      .toThrow("Conflicting official localization key");
+  });
+
+  it("keeps unchanged entries only when the recorded source and LIVE association still match", () => {
+    const snapshot = { schemaVersion: "1.0.0", sourcePath: "nas:global.ini", sourceSha256: "old",
+      sourceVersion: { series: "4.10", matchedLiveVersion: "4.10.3 LIVE.13220821" },
+      sourceUpdatedAt: "first", entries: { a: { key: "A", value: "犍牛原" } } };
+    expect(sameOfficialSnapshot(snapshot, { ...snapshot, sourceUpdatedAt: "touched" })).toBe(true);
+    expect(sameOfficialSnapshot(snapshot, { ...snapshot, sourceSha256: "new" })).toBe(false);
+    expect(sameOfficialSnapshot(snapshot, { ...snapshot, sourceVersion: {
+      ...snapshot.sourceVersion, matchedLiveVersion: "4.10.3 LIVE.13220822",
+    } })).toBe(false);
+  });
+
   it("ignores source entry order/key capitalization but not translated values", () => {
     const left = { a: { key: "A", value: "犍牛原" }, b: { key: "B", value: "容善镇" } };
     expect(sameOfficialEntries(left, { b: left.b, a: { ...left.a, key: "a" } })).toBe(true);
