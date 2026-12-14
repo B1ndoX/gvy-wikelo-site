@@ -18,8 +18,9 @@ import type { ItemRecord, Metadata, Trade, TradeEntry, VersionedData } from "./t
 
 const versionedData = versionedDataJson as VersionedData;
 const metadata = metadataJson as Metadata;
-const activeDataset = versionedData.datasets.find((dataset) => /\bLIVE\.\d+$/i.test(dataset.gameVersion))
-  ?? versionedData.datasets[0];
+const activeDataset = versionedData.datasets.find((dataset) => /\bLIVE\.\d+$/i.test(dataset.gameVersion));
+const allTrades = activeDataset?.trades ?? [];
+const availableTrades = allTrades.filter(trade => trade.status === "active");
 
 const sortOptions: SelectOption[] = [
   { value: "recommended", label: "推荐排序" },
@@ -120,15 +121,20 @@ export default function App() {
   const [rewardCategory, setRewardCategory] = useState("all");
   const [repFilter, setRepFilter] = useState("all");
   const [requirementFilter, setRequirementFilter] = useState("all");
+  const [includeInactive, setIncludeInactive] = useState(false);
   const [sort, setSort] = useState("recommended");
   const [selectedTradeId, setSelectedTradeId] = useState("");
   const [selectedItemId, setSelectedItemId] = useState<string | null>(null);
   const [tradeDetailOpen, setTradeDetailOpen] = useState(false);
   const [expandedImage, setExpandedImage] = useState<ExpandedImage | null>(null);
-  const trades = activeDataset?.trades ?? [];
+  const trades = includeInactive ? allTrades : availableTrades;
   const items = activeDataset?.items ?? [];
   const itemById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const tradeById = useMemo(() => new Map(trades.map((trade) => [trade.id, trade])), [trades]);
+  const searchLocations = useMemo(() => new Map(items.map(item => [
+    item.id, normalizedSearch(item.acquisition.filter(method => method.type === "purchase")
+      .map(method => method.location).join(" ")),
+  ])), [items]);
   const repOptions = useMemo<SelectOption[]>(() => [
     { value: "all", label: "全部声望" },
     { value: "none", label: "无要求" },
@@ -158,14 +164,16 @@ export default function App() {
 
   const filteredTrades = useMemo(() => {
     const needle = normalizedSearch(query);
+    const matchesEntry = (entry: TradeEntry) => entrySearchText(entry).includes(needle)
+      || searchLocations.get(entry.id)?.includes(needle);
     const result = trades.filter((trade) => {
       const matchesSearch =
         !needle ||
         `${trade.name.zh ?? ""} ${trade.name.en} ${trade.debugName} ${trade.station.zh ?? ""} ${trade.station.en ?? ""}`
           .toLocaleLowerCase("zh-CN")
           .includes(needle) ||
-        trade.requirements.some((entry) => entrySearchText(entry).includes(needle)) ||
-        trade.rewards.some((entry) => entrySearchText(entry).includes(needle));
+        trade.requirements.some(matchesEntry) ||
+        trade.rewards.some(matchesEntry);
       const matchesRep =
         repFilter === "all" ||
         (repFilter === "none" ? trade.minReputation === null : trade.minReputation === repFilter);
@@ -181,24 +189,22 @@ export default function App() {
       if (sort === "name") return primaryName(a.name).localeCompare(primaryName(b.name), "zh-CN");
       if (sort === "reputation") return reputationRank(a.minReputation) - reputationRank(b.minReputation);
       if (sort === "quantity") {
-        return (
-          a.requirements.reduce((sum, entry) => sum + entry.quantity, 0) -
-          b.requirements.reduce((sum, entry) => sum + entry.quantity, 0)
-        );
+        for (const unit of ["x", "SCU", "件", "套"]) {
+          const total = (trade: Trade) => trade.requirements.reduce((sum, entry) =>
+            sum + (entry.unit === unit ? entry.quantity : 0), 0);
+          const difference = total(a) - total(b);
+          if (difference) return difference;
+        }
+        return 0;
       }
       const validationRank = { verified: 0, single_source: 1, conflict: 2, pending: 3 };
       return validationRank[a.validationStatus] - validationRank[b.validationStatus];
     });
-  }, [query, repFilter, requirementFilter, rewardCategory, sort, trades]);
+  }, [query, repFilter, requirementFilter, rewardCategory, sort, trades, searchLocations]);
 
-  const selectedTrade = trades.find((trade) => trade.id === selectedTradeId) ?? filteredTrades[0] ?? null;
+  const selectedTrade = tradeById.get(selectedTradeId);
   const selectedItem = selectedItemId ? itemById.get(selectedItemId) ?? null : null;
   useDialogFocus(expandedImage ? `image:${expandedImage.src}` : selectedItem ? `item:${selectedItem.id}` : tradeDetailOpen && selectedTrade ? `trade:${selectedTrade.id}` : null);
-
-  useEffect(() => {
-    if (!filteredTrades.length) return;
-    if (!filteredTrades.some((trade) => trade.id === selectedTradeId)) setSelectedTradeId(filteredTrades[0].id);
-  }, [filteredTrades, selectedTradeId]);
 
   useEffect(() => {
     const anyOverlay = Boolean(selectedItem || tradeDetailOpen || expandedImage);
@@ -228,6 +234,7 @@ export default function App() {
     setRewardCategory("all");
     setRepFilter("all");
     setRequirementFilter("all");
+    setIncludeInactive(false);
     setSort("recommended");
   }
 
@@ -287,7 +294,15 @@ export default function App() {
           <div className="filter-title"><SlidersHorizontal size={15} /><span>筛选</span></div>
           <CustomSelect label="最低声望" value={repFilter} options={repOptions} onChange={setRepFilter} />
           <CustomSelect label="所需物品" value={requirementFilter} options={requirementOptions} onChange={setRequirementFilter} />
-          <CustomSelect label="交易站" value="unbound" options={[{ value: "unbound", label: "逐条地点暂无" }]} onChange={() => undefined} />
+          <CustomSelect label="交易状态" value={includeInactive ? "all" : "active"}
+            options={[{ value: "active", label: "已发布" }, { value: "all", label: "含未发布" }]}
+            onChange={value => {
+              setIncludeInactive(value === "all");
+              if (value === "active") {
+                if (!availableTrades.some(t => t.requirements.some(entry => entry.id === requirementFilter))) setRequirementFilter("all");
+                if (!["all", "none"].includes(repFilter) && !availableTrades.some(t => t.minReputation === repFilter)) setRepFilter("all");
+              }
+            }} />
           <CustomSelect label="排序" value={sort} options={sortOptions} onChange={setSort} />
         </section>
 
@@ -373,7 +388,7 @@ function TradeCard({ trade, itemById, onOpen, onItemClick }: {
           badge={imageLabel ? <small className={`reference-badge ${rewardItem?.imageKind}`}>{imageLabel}</small> : null}
         />
         <span className="trade-card-heading">
-          <span className="trade-card-topline"><span className="category-chip">{categoryLabel(trade.category)}</span></span>
+          <span className="trade-card-topline"><span className="category-chip">{trade.status === "inactive" && "未发布 · "}{categoryLabel(trade.category)}</span></span>
           <strong>{primaryName(trade.name)}</strong>
           {secondaryName(trade.name) && <small className="trade-card-en">{secondaryName(trade.name)}</small>}
           {primaryReward && <span className="trade-card-reward">奖励：{primaryName(primaryReward.name)}{trade.rewards.length > 1 ? ` 等 ${trade.rewards.length} 项` : ""}</span>}
@@ -426,7 +441,7 @@ function TradeDetail({ trade, itemById, onItemClick, onImageOpen }: {
         <div className="detail-heading">
           <h2>{primaryName(trade.name)}</h2>
           {secondaryName(trade.name) && <p>{secondaryName(trade.name)}</p>}
-          <span className="category-chip">{categoryLabel(trade.category)}</span>
+          <span className="category-chip">{trade.status === "inactive" && "未发布 · "}{categoryLabel(trade.category)}</span>
         </div>
         <small className="detail-credit">制作：Ayuan</small>
       </div>
@@ -488,12 +503,16 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
   onTradeClick: (id: string) => void;
   onImageOpen: (image: ExpandedImage) => void;
 }) {
+  const requiredBy = item.requiredBy.filter(relation => tradeById.get(relation.tradeId)?.status === "active");
+  const rewardedBy = item.rewardedBy.filter(relation => tradeById.get(relation.tradeId)?.status === "active");
   const imageLabel = imageKindLabel(item.imageKind);
-  const otherAcquisition = item.crafting ? item.acquisition.filter((method) => method.type !== "craft") : item.acquisition;
+  const otherAcquisition = item.acquisition.filter(method => !(item.crafting && method.type === "craft")
+    && (method.type !== "wikelo" || rewardedBy.length > 0))
+    .map(method => method.type === "wikelo" ? { ...method, location: `可从 ${rewardedBy.length} 笔交易获得，具体交易见下方` } : method);
   const craftingUnlocks = (item.crafting?.unlocks ?? []).map((unlock) => {
     const tradeId = unlock.sourceUrl?.match(/\/missions\/([^/?#]+)/)?.[1] ?? "";
     return { ...unlock, trade: tradeById.get(tradeId) };
-  }).filter((unlock) => unlock.trade);
+  }).filter((unlock) => unlock.trade?.status === "active");
   return (
     <div className="overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
       <section className="modal item-modal" role="dialog" aria-modal="true" aria-labelledby="item-title">
@@ -589,11 +608,11 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
             </section>
           )}
 
-          {item.requiredBy.length > 0 && (
+          {requiredBy.length > 0 && (
             <section>
-              <div className="section-heading"><div><h3>可用于哪些交易</h3><p>以下交易会消耗这个物品</p></div><span>{item.requiredBy.length} 笔交易</span></div>
+              <div className="section-heading"><div><h3>可用于哪些交易</h3><p>以下交易会消耗这个物品</p></div><span>{requiredBy.length} 笔交易</span></div>
               <div className="relation-list">
-                {item.requiredBy.map((relation) => (
+                {requiredBy.map((relation) => (
                   <button type="button" key={relation.tradeId} onClick={() => onTradeClick(relation.tradeId)}>
                     <span>{primaryName(relation.tradeName)}{secondaryName(relation.tradeName) && <small>{secondaryName(relation.tradeName)}</small>}</span>
                     <strong>需要 {formatAmount(relation.quantity)} {readableUnit(relation.unit)}</strong><ChevronRight size={15} />
@@ -603,11 +622,11 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
             </section>
           )}
 
-          {item.rewardedBy.length > 0 && (
+          {rewardedBy.length > 0 && (
             <section>
-              <div className="section-heading"><div><h3>可以从哪些交易获得</h3><p>完成以下交易会获得这个物品</p></div><span>{item.rewardedBy.length} 笔交易</span></div>
+              <div className="section-heading"><div><h3>可以从哪些交易获得</h3><p>完成以下交易会获得这个物品</p></div><span>{rewardedBy.length} 笔交易</span></div>
               <div className="relation-list">
-                {item.rewardedBy.map((relation) => (
+                {rewardedBy.map((relation) => (
                   <button type="button" key={relation.tradeId} onClick={() => onTradeClick(relation.tradeId)}>
                     <span>{primaryName(relation.tradeName)}{secondaryName(relation.tradeName) && <small>{secondaryName(relation.tradeName)}</small>}</span>
                     <strong>获得 {formatAmount(relation.quantity)} {readableUnit(relation.unit)}</strong><ChevronRight size={15} />

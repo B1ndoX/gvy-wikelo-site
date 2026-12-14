@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, readdir, rename, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv/dist/2020.js";
@@ -14,8 +14,8 @@ import { syncOfficialSnapshot } from "./generate-localization-source.mjs";
 import { normalizeTrades, summarizeValidation } from "./lib/normalize.mjs";
 import { parseAssignedLiteral, parseAssignedLiteralBySourceLabel } from "./lib/parse-static.mjs";
 import { preserveSemanticallyUnchangedEntities, semanticChangeSummary, semanticFingerprint } from "./lib/semantic-fingerprint.mjs";
-import { anomalyBaselineForVersion, buildStableVersionDataset, mergeVersionDatasets } from "./lib/version-datasets.mjs";
-import { semanticPatch, versionFromHtml } from "./lib/version.mjs";
+import { comparePatch, anomalyBaselineForVersion, buildStableVersionDataset, mergeVersionDatasets } from "./lib/version-datasets.mjs";
+import { acceptableLive, versionFromHtml } from "./lib/version.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generatedDir = path.join(projectRoot, "src/data/generated");
@@ -37,7 +37,8 @@ const sources = {
 async function readJson(filePath, fallback = null) {
   try {
     return JSON.parse(await readFile(filePath, "utf8"));
-  } catch {
+  } catch (error) {
+    if (error.code !== "ENOENT" && !filePath.includes(".cache/")) throw error;
     return fallback;
   }
 }
@@ -69,33 +70,33 @@ async function backupStableData() {
     try {
       await stat(path.join(generatedDir, name));
       existing.push(name);
-    } catch {
-      // Initial refresh has nothing to back up.
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
     }
   }
   if (!existing.length) return null;
+  if (existing.length !== currentFiles.length) throw new Error("Incomplete stable baseline; inspect before refreshing");
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
   const destination = path.join(backupRoot, stamp);
   await mkdir(destination, { recursive: true });
+  await copyFile(path.join(projectRoot, "data/localization/official-global-derived.json"), path.join(destination, "official-global-derived.json"));
   await Promise.all(existing.map((name) => copyFile(path.join(generatedDir, name), path.join(destination, name))));
-  try {
-    await copyFile(automaticImagePath, path.join(destination, "automatic-item-images.json"));
-  } catch (error) {
-    if (error.code !== "ENOENT") throw error;
-  }
+  await copyFile(automaticImagePath, path.join(destination, "automatic-item-images.json"));
   return destination;
 }
 
-async function pruneBackups() {
-  await mkdir(backupRoot, { recursive: true });
+async function reportOlderBackups() {
+  if (process.env.GITHUB_ACTIONS === "true") return; // Artifact retention is managed by Actions.
   const cutoff = Date.now() - 14 * 24 * 60 * 60 * 1000;
-  for (const entry of await readdir(backupRoot, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const directory = path.join(backupRoot, entry.name);
-    const info = await stat(directory);
-    if (info.mtimeMs >= cutoff) continue;
-    for (const name of await readdir(directory)) await unlink(path.join(directory, name));
-    await import("node:fs/promises").then(({ rmdir }) => rmdir(directory));
+  const entries = await readdir(backupRoot, { withFileTypes: true }).catch(error => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !/^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/.test(entry.name)) continue;
+    if ((await stat(path.join(backupRoot, entry.name))).mtimeMs < cutoff) {
+      console.warn("Retained backup older than 14 days for manual review:", entry.name);
+    }
   }
 }
 
@@ -119,9 +120,10 @@ async function main() {
   if (!Array.isArray(dumperData.trades) || !dumperData.trades.length) throw new Error("Dumper trade dataset was empty");
   const gameVersion = versionFromHtml(dumperPage.text);
 
-  const manifest = await fetchText("https://wikelotrades.com/scripts/trades/manifest.js", { cacheDir });
+  if (process.env.GVY_EXPECTED_LIVE && gameVersion !== process.env.GVY_EXPECTED_LIVE) throw new Error("LIVE changed after manifest; retry with fresh inputs");
+  const manifest = await fetchText("https://wikelotrades.com/scripts/trades/manifest.js", { cacheDir, allowStaleCache: false });
   const patches = parseAssignedLiteral(manifest.text, "window.tradePatches =").filter((entry) => entry.enabled !== false);
-  patches.sort((a, b) => semanticPatch(b.patch).join("").localeCompare(semanticPatch(a.patch).join("")));
+  patches.sort((a, b) => comparePatch(b.patch, a.patch));
   const secondaryPatch = patches[0];
   if (!secondaryPatch) throw new Error("Wikelo Trades patch manifest was empty");
   const secondarySource = await fetchText(new URL(secondaryPatch.src, "https://wikelotrades.com/").href, { cacheDir });
@@ -131,7 +133,7 @@ async function main() {
   official.metadata.sourceVersion = assertLocalizationSeries(official.entries, gameVersion);
   setOfficialLocationSource(official.entries);
   console.log(`Localization: ${official.metadata.sourcePath}; SHA256 ${official.metadata.sourceSha256}; ${official.metadata.sourceVersion.verification}`);
-  const trades = normalizeTrades({ dumperData, secondaryTrades, localization: official, gameVersion, fetchedAt });
+  const trades = normalizeTrades({ dumperData, secondaryTrades, secondaryPatch: secondaryPatch.patch, localization: official, gameVersion, fetchedAt });
   const wikiImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/wiki-contract-images.json"));
   const aiRedrawItemImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/ai-redraw-item-images.json"));
   const wikiItemImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/wiki-item-images.json"));
@@ -145,8 +147,9 @@ async function main() {
   let apiStatus = "ok";
   let apiVersion = null;
   try {
-    const health = await fetchJson(`${sources.api}/api/game-versions/default`, { cacheDir });
-    apiVersion = health.data?.data?.name || health.data?.data?.version || null;
+    const health = await fetchJson(`${sources.api}/api/game-versions/default`, { cacheDir, allowStaleCache: false });
+    apiVersion = health.data?.data?.code || health.data?.data?.version || health.data?.data?.name || null;
+    if (!acceptableLive(apiVersion, gameVersion)) apiStatus = "partial";
   } catch {
     apiStatus = "partial";
   }
@@ -155,7 +158,7 @@ async function main() {
   let scMarketVersion = null;
   let scMarketUpdatedAt = null;
   try {
-    const active = await fetchJson(`${sources.scMarketApi}/game-data/versions/active`, { cacheDir });
+    const active = await fetchJson(`${sources.scMarketApi}/game-data/versions/active`, { cacheDir, allowStaleCache: false });
     scMarketVersion = active.data?.LIVE?.version_number || null;
     scMarketUpdatedAt = active.data?.LIVE?.last_data_update || null;
     if (!scMarketVersion?.startsWith(gameVersion.match(/^\d+\.\d+\.\d+/)?.[0] || "")) scMarketStatus = "snapshot";
@@ -264,7 +267,9 @@ async function main() {
 
   const localizationDictionary = Object.fromEntries(items.map((item) => [item.id, item.name]));
   let candidateLocalization = { ...official.metadata, generatedAt: fetchedAt, entries: localizationDictionary };
-  if (previousLocalization?.sourceSha256 === official.metadata.sourceSha256 && JSON.stringify(previousLocalization.entries) === JSON.stringify(candidateLocalization.entries)) {
+  if (previousLocalization?.sourceSha256 === official.metadata.sourceSha256 &&
+      JSON.stringify(previousLocalization.sourceVersion) === JSON.stringify(official.metadata.sourceVersion) &&
+      JSON.stringify(previousLocalization.entries) === JSON.stringify(candidateLocalization.entries)) {
     candidateLocalization = previousLocalization;
   }
   const sourceFingerprint = semanticFingerprint({
@@ -297,7 +302,7 @@ async function main() {
     sourceFingerprint,
   };
 
-  if (previousMetadata?.sourceFingerprint === sourceFingerprint || previousSemanticFingerprint === sourceFingerprint) {
+  if (previousMetadata?.sourceFingerprint === sourceFingerprint && previousSemanticFingerprint === sourceFingerprint) {
     const previousStableDataset = previousTrades?.trades?.length && previousItems?.items?.length ? {
       gameVersion: previousTrades.gameVersion,
       generatedAt: previousItems.generatedAt || previousTrades.generatedAt,
@@ -310,24 +315,31 @@ async function main() {
       : null;
     const versionedDatasetIsSynchronized = Boolean(previousStableDataset && versionedDataset
       && JSON.stringify(versionedDataset) === JSON.stringify(previousStableDataset));
-    if (!versionedDatasetIsSynchronized && previousStableDataset) {
+    const repairVersion = previousLocalization?.sourceSha256 === official.metadata.sourceSha256
+      && JSON.stringify(previousLocalization.sourceVersion) !== JSON.stringify(official.metadata.sourceVersion);
+    if (repairVersion) {
       await backupStableData();
+      await syncOfficialSnapshot(official, gameVersion);
+      await writeJsonAtomically(path.join(generatedDir, "localization.json"), candidateLocalization);
+    }
+    if (!versionedDatasetIsSynchronized && previousStableDataset) {
+      if (!repairVersion) await backupStableData();
       const repairedVersionedData = {
         schemaVersion: "1.0.0",
         generatedAt: previousItems.generatedAt || previousTrades.generatedAt,
         datasets: [previousStableDataset],
       };
       await writeJsonAtomically(path.join(generatedDir, "versioned-data.json"), repairedVersionedData);
-      await pruneBackups();
+      await reportOlderBackups();
       console.log(JSON.stringify({
-        changed: ["versioned-data.json"],
+        changed: repairVersion ? ["localization.json", "versioned-data.json"] : ["versioned-data.json"],
         repaired: "versioned dataset synchronized with stable items and trades",
         ...previousMetadata,
       }, null, 2));
       return;
     }
-    await pruneBackups();
-    console.log(JSON.stringify({ changed: [], unchanged: true, ...previousMetadata }, null, 2));
+    await reportOlderBackups();
+    console.log(JSON.stringify({ changed: repairVersion ? ["localization.json"] : [], unchanged: !repairVersion, ...previousMetadata }, null, 2));
     return;
   }
 
@@ -339,7 +351,7 @@ async function main() {
   if (await writeJsonAtomically(path.join(generatedDir, "versioned-data.json"), versionedData)) changed.push("versioned-data.json");
   if (await writeJsonAtomically(path.join(generatedDir, "localization.json"), candidateLocalization)) changed.push("localization.json");
   if (await writeJsonAtomically(path.join(generatedDir, "metadata.json"), metadata)) changed.push("metadata.json");
-  await pruneBackups();
+  await reportOlderBackups();
   console.log(JSON.stringify({ changed, changeSummary, ...metadata }, null, 2));
 }
 
@@ -366,7 +378,7 @@ async function refreshImages() {
     await writeJsonAtomically(path.join(generatedDir, "items.json"), documents.itemDocument);
     await writeJsonAtomically(path.join(generatedDir, "versioned-data.json"), documents.versionedData);
     await writeJsonAtomically(path.join(generatedDir, "metadata.json"), documents.metadata);
-    await pruneBackups();
+    await reportOlderBackups();
   }
   await writeJsonAtomically(path.join(projectRoot, ".cache/image-refresh/state.json"), result.state);
   if (result.reviewed.length) {

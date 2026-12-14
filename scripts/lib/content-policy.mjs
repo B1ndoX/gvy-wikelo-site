@@ -64,12 +64,34 @@ export function detectSupplementRegressions({ previousTrades = [], previousItems
       regressions.push(`Verified localization lost: ${id}`);
     }
   }
+  const present = new Set(items.map(item => item.id));
+  for (const trade of trades) {
+    for (const entry of [...(trade.requirements ?? []), ...(trade.rewards ?? [])]) {
+      if (!present.has(entry.id)) regressions.push(`Referenced item missing: ${entry.id}`);
+    }
+  }
   const previousById = new Map(previousItems.map(item => [item.id, item]));
   for (const item of items) {
     const previous = previousById.get(item.id);
     if (!previous) continue; // New items may honestly lack images/routes.
     if (previous.imagePath && !item.imagePath) regressions.push(`Verified image lost: ${item.id}`);
     if (hasSourcedAcquisition(previous) && !hasSourcedAcquisition(item)) regressions.push(`Sourced acquisition lost: ${item.id}`);
+    if (previous.crafting && (!item.crafting ||
+      (previous.crafting.ingredients?.length && !item.crafting.ingredients?.length) ||
+      (previous.crafting.unlocks?.length ?? 0) > (item.crafting.unlocks?.length ?? 0))) {
+      regressions.push(`Crafting details lost: ${item.id}`);
+    }
+    if (hasSourcedAcquisition(item)) {
+      // Reward links follow authoritative trades. A newly usable route can replace fallback loot.
+      const route = method => method.type === "shop" ? "purchase" : method.type;
+      const next = (item.acquisition ?? []).filter(method => method.sourceUrl).map(route);
+      for (const method of previous.acquisition ?? []) {
+        if (!method.sourceUrl || ["unknown", "wikelo", "loot"].includes(method.type)) continue;
+        const index = next.indexOf(route(method));
+        if (index < 0) regressions.push(`Acquisition route lost: ${item.id}:${method.type}`);
+        else next.splice(index, 1);
+      }
+    }
     if (previous.descriptionZh && !item.descriptionZh) regressions.push(`Chinese description lost: ${item.id}`);
   }
   return regressions;

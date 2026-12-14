@@ -66,7 +66,7 @@ function secondaryRequirements(trade) {
   });
 }
 
-function compareWithSecondary(primary, secondary) {
+function compareWithSecondary(primary, secondary, patch) {
   if (!secondary) return { status: "single_source", conflicts: [] };
   const conflicts = [];
   const primaryCosts = primary.requirements.map((item) => `${normalizeText(item.name.en)}:${item.quantity}`).sort();
@@ -76,7 +76,7 @@ function compareWithSecondary(primary, secondary) {
       field: "requirements",
       values: [primaryCosts, secondaryCosts],
       sources: [DUMPERS_URL, WIKELO_TRADES_URL],
-      note: "4.9.0 primary requirements differ from the latest available 4.8.1 secondary snapshot.",
+      note: `Requirements differ between ${primary.gameVersion} and secondary patch ${patch}.`,
     });
   }
 
@@ -89,13 +89,13 @@ function compareWithSecondary(primary, secondary) {
       field: "rewards",
       values: [primaryRewardNames, secondaryRewardNames],
       sources: [DUMPERS_URL, WIKELO_TRADES_URL],
-      note: "Reward names differ between the 4.9.0 primary and 4.8.1 secondary snapshots.",
+      note: `Reward names differ between ${primary.gameVersion} and secondary patch ${patch}.`,
     });
   }
   return { status: conflicts.length ? "conflict" : "verified", conflicts };
 }
 
-export function normalizeTrades({ dumperData, secondaryTrades, localization, gameVersion, fetchedAt }) {
+export function normalizeTrades({ dumperData, secondaryTrades, secondaryPatch = "unknown", localization, gameVersion, fetchedAt }) {
   const standings = dumperData.standings || {};
   const resolveContractName = buildContractLocalizationResolver(localization);
   const secondaryByTitle = new Map((secondaryTrades || []).map((trade) => [normalizeText(trade.missionName), trade]));
@@ -128,7 +128,7 @@ export function normalizeTrades({ dumperData, secondaryTrades, localization, gam
       validationStatus: "pending",
       conflicts: [],
     };
-    const validation = compareWithSecondary(record, secondary);
+    const validation = compareWithSecondary(record, secondary, secondaryPatch);
     record.validationStatus = validation.status;
     record.conflicts = validation.conflicts;
     return record;

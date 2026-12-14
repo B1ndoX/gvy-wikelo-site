@@ -52,6 +52,7 @@ describe("existing refresh watchdog recovery", () => {
   it("checks only GitHub metadata hourly while preserving the primary 6-hour cadence", () => {
     expect(workflow).toContain('cron: "53 * * * *"');
     expect(primary).toContain('cron: "23 */6 * * *"');
+    expect(script).toContain("-f branch=main");
     expect(script).not.toMatch(/refresh:data|fetch\(|curl |wget /);
     expect(() => execFileSync("bash", ["-n"], { input: script })).not.toThrow();
   });
@@ -64,6 +65,7 @@ describe("existing refresh watchdog recovery", () => {
   it("dispatches one normal lightweight recovery after more than eight hours", () => {
     const result = runWatchdog([{ ...success, updated_at: "2026-10-18T20:59:00Z" }]);
     expect(result.status).toBe(0);
+    expect(result.stdout).toContain("::warning::main refresh overdue");
     expect(result.dispatch.trim().split("\n")).toHaveLength(1);
     expect(JSON.parse(result.dispatch)).toEqual(["workflow", "run", "refresh-data.yml", "--repo", "fixture/wikelo", "--ref", "main", "-f", "force_refresh=false"]);
   });

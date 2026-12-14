@@ -1,6 +1,6 @@
 import { isVersionOlder, semanticPatch } from "./version.mjs";
 
-function comparePatch(left, right) {
+export function comparePatch(left, right) {
   const a = semanticPatch(left);
   const b = semanticPatch(right);
   for (let index = 0; index < 3; index += 1) {
@@ -47,6 +47,6 @@ export function buildStableVersionDataset({ gameVersion, generatedAt, sourceStat
 export function anomalyBaselineForVersion(previousDatasets, legacyDocument, incomingVersion) {
   if (!/\bLIVE\.\d+$/i.test(incomingVersion)) throw new Error(`Wikelo anomaly checks accept LIVE data only: ${incomingVersion}`);
   const live = newest(previousDatasets.filter((dataset) => /\bLIVE\.\d+$/i.test(dataset.gameVersion)));
-  if (live) return { gameVersion: live.gameVersion, trades: live.trades };
-  return legacyDocument ? { ...legacyDocument, gameVersion: incomingVersion } : null;
+  if (legacyDocument?.gameVersion && (!live || isVersionOlder(live.gameVersion, legacyDocument.gameVersion))) return legacyDocument;
+  return live ? { gameVersion: live.gameVersion, trades: live.trades } : legacyDocument ?? null;
 }

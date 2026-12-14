@@ -18,6 +18,7 @@ concurrency:
 
 jobs:
   watchdog:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -34,7 +35,7 @@ jobs:
 
           runs_json="$(gh api -X GET \
             "repos/${GITHUB_REPOSITORY}/actions/workflows/${REFRESH_WORKFLOW}/runs" \
-            -f per_page=50)"
+            -f branch=main -f per_page=50)"
           active_count="$(jq '[.workflow_runs[] | select(.status != "completed")] | length' <<<"$runs_json")"
           latest_success="$(jq -r '[.workflow_runs[] | select(.status == "completed" and .conclusion == "success")] | sort_by(.updated_at // .created_at) | reverse | .[0] | .updated_at // .created_at // empty' <<<"$runs_json")"
           now_epoch="$(date -u +%s)"
@@ -53,6 +54,9 @@ jobs:
             echo "- Age in seconds: ${age_seconds}"
           } >> "$GITHUB_STEP_SUMMARY"
 
+          if (( age_seconds > MAX_REFRESH_AGE_SECONDS )); then
+            echo "::warning::main refresh overdue: ${age_seconds}s since last success; active runs: ${active_count}"
+          fi
           if (( active_count > 0 )); then
             echo "A primary refresh check is already queued or running."
             exit 0

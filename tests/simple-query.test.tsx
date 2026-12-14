@@ -10,6 +10,29 @@ const itemName = (id: string) => {
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 describe("simple material query flow", () => {
+  it("uses released trades by default, preserves marked records and searches shop locations", () => {
+    render(<App />);
+    expect(screen.getAllByRole("article")).toHaveLength(tradesData.trades.filter(t => t.status === "active").length);
+    const search = screen.getByRole("textbox");
+    fireEvent.change(search, { target: { value: "十字军探索中心餐饮处" } });
+    expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
+    fireEvent.change(search, { target: { value: "" } });
+    fireEvent.click(screen.getByRole("combobox", { name: /交易状态/ }));
+    fireEvent.click(screen.getByRole("option", { name: "含未发布" }));
+    expect(screen.getAllByRole("article")).toHaveLength(tradesData.trades.length);
+    expect(screen.queryAllByText(/^未发布 ·/)).toHaveLength(tradesData.trades.filter(t => t.status === "inactive").length);
+  });
+
+  it("opens linked trades outside the search without replacing the query", () => {
+    render(<App />);
+    const search = screen.getByRole("textbox");
+    fireEvent.change(search, { target: { value: "Scorpius" } });
+    fireEvent.click(screen.getByRole("button", { name: /维科洛人情.*查看获取方式/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Asgard Fight Mod/ }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Asgard Fight Mod");
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(search).toHaveValue("Scorpius");
+  });
   it("contains keyboard focus in the top dialog and restores each nested opener", () => {
     render(<App />);
     const card = within(screen.getAllByRole("article")[0]).getByRole("button", { name: /查看交易/ });

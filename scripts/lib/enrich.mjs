@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { fetchJson, sha256 } from "./http.mjs";
 import { resolveEntityLocalization } from "./localization.mjs";
 import { localizeLocationText } from "./location-localization.mjs";
+import { acceptableLive } from "./version.mjs";
 import { rejectedImage } from "./image-refresh.mjs";
 
 const API_ROOT = "https://api.star-citizen.wiki/api";
@@ -84,7 +85,33 @@ export function baseItemLookupCandidates(entry, record) {
   ]);
 }
 
-async function apiRecord(entry, cacheDir) {
+// Resource trades and their Wiki cargo containers have distinct classes.
+// Reviewed against the stable item web URLs and full names. Never used for images.
+const resourceIds = new Map(Object.entries({
+  Savrilium: "fae442fb-a321-4def-b27e-f6a7425ba317",
+  Tungsten: "71ee8b89-5a81-40c4-89db-03fdd9c5da5f",
+  Quantainium: "b83976c6-9580-4179-a3b7-54ac2f8bea23",
+  Copper: "9e6a15af-b35f-4387-9598-f1a020455a03",
+  Corundum: "0cbe992e-013a-48ba-b219-0c10c0478ff9",
+  harvestable_ore_1h_saldyniumore: "af0b43f4-53fb-44e3-be4a-7695857810e3",
+  harvestable_mineral_1h_sadaryx: "21ff77df-951a-42a8-a9d9-d80c4f845f68",
+  harvestable_mineral_1h_carinitepure: "e8bb7b47-b62b-4a8f-99d6-7f65f3290b93",
+  harvestable_mineral_1h_carinite: "2c5e97e1-a83a-4333-8846-dcfafc456d39",
+  harvestable_ore_1h_jacliumore: "27b445e2-3f34-4796-8730-aadf6f019f6c",
+}));
+
+export function verifiedRecord(entry, record, live) {
+  if (!record?.uuid || !acceptableLive(record.version, live)) return false;
+  return [record.class_name, record.uuid].some(value => value?.toLowerCase() === entry.id.toLowerCase())
+    || (resourceIds.get(entry.id) === record.uuid && entry.name.en === record.name);
+}
+
+function reportLookup(entry, error) {
+  if (!/Cached not-found|: 404\b/.test(String(error))) console.warn("Supplement lookup:", entry.id, String(error));
+}
+
+async function apiRecord(entry, cacheDir, live) {
+  let vehicleId;
   for (const candidate of apiLookupCandidates(entry)) {
     const encoded = encodeURIComponent(candidate);
     for (const resource of ["items", "vehicles"]) {
@@ -92,16 +119,24 @@ async function apiRecord(entry, cacheDir) {
         const result = await fetchJson(`${API_ROOT}/${resource}/${encoded}?locale=zh_CN`, {
           cacheDir,
           timeoutMs: 20_000,
-          preferCache: true,
+          preferCache: true, allowStaleCache: false,
           cacheMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
         });
         if (result.data?.data?.uuid) {
+          if (!verifiedRecord(entry, result.data.data, live) || (vehicleId && vehicleId !== result.data.data.uuid)) {
+            reportLookup(entry, "unverified identity or LIVE version");
+            continue;
+          }
           // Generic item responses identify vehicles but omit their shops.
           // Resolve the same identifier through the vehicle resource instead.
-          if (resource === "items" && result.data.data.is_vehicle === true) continue;
+          if (resource === "items" && result.data.data.is_vehicle === true) {
+            vehicleId = result.data.data.uuid;
+            continue;
+          }
           return { ...result.data.data, apiResource: resource, fromCache: result.fromCache, lookupKey: candidate };
         }
-      } catch {
+      } catch (error) {
+        reportLookup(entry, error);
         // Try the next public identifier or resource type.
       }
     }
@@ -109,35 +144,41 @@ async function apiRecord(entry, cacheDir) {
   return null;
 }
 
-async function commodityRecord(entry, cacheDir) {
+async function commodityRecord(entry, cacheDir, live) {
   for (const candidate of apiLookupCandidates(entry)) {
     try {
       const result = await fetchJson(`${API_ROOT}/commodities/${encodeURIComponent(candidate)}?locale=zh_CN`, {
         cacheDir,
         timeoutMs: 20_000,
-        preferCache: true,
+        preferCache: true, allowStaleCache: false,
         cacheMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
       });
-      if (result.data?.data?.uuid) return result.data.data;
-    } catch {
+      if (verifiedRecord(entry, result.data?.data, live)) return result.data.data;
+    } catch (error) {
+      reportLookup(entry, error);
       // Not every trade item is a commodity.
     }
   }
   return null;
 }
 
-async function craftingFrom(record, cacheDir, localization) {
+async function craftingFrom(record, cacheDir, localization, live) {
   const blueprintLink = Array.isArray(record?.blueprint) ? record.blueprint[0]?.link : null;
   if (!blueprintLink) return null;
+  const blueprintId = record.blueprint[0].uuid;
+  if (!blueprintId || blueprintLink !== `${API_ROOT}/blueprints/${blueprintId}`) return null;
   try {
     const result = await fetchJson(`${blueprintLink}?locale=zh_CN`, {
       cacheDir,
       timeoutMs: 20_000,
-      preferCache: true,
+      preferCache: true, allowStaleCache: false,
       cacheMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
     });
     const blueprint = result.data?.data;
-    if (!blueprint?.uuid || !Array.isArray(blueprint.ingredients)) return null;
+    if (blueprint?.uuid !== blueprintId || blueprint.output_item_uuid !== record.uuid ||
+        !acceptableLive(blueprint.game_version, live) || !Array.isArray(blueprint.ingredients) || !blueprint.ingredients.length) {
+      throw new Error("Invalid blueprint identity, LIVE or material count");
+    }
     return {
       sourceUrl: blueprint.web_url || record.web_url || null,
       gameVersion: blueprint.game_version || record.version || null,
@@ -161,7 +202,8 @@ async function craftingFrom(record, cacheDir, localization) {
         sourceUrl: mission.web_url || null,
       })),
     };
-  } catch {
+  } catch (error) {
+    reportLookup({ id: blueprintId }, error);
     return null;
   }
 }
@@ -219,6 +261,7 @@ function acquisitionFrom(record, commodity, rewardTrades, crafting, overrides = 
 }
 
 export async function buildItemIndex({ trades, localization, cacheDir, wikiImages, wikiItemImages = { items: [] }, acquisitionOverrides = {}, previousItems = [], imageRejections = [] }) {
+  const live = trades[0]?.gameVersion;
   const byId = new Map();
   for (const trade of trades) {
     for (const [role, items] of [["requirement", trade.requirements], ["reward", trade.rewards]]) {
@@ -240,10 +283,10 @@ export async function buildItemIndex({ trades, localization, cacheDir, wikiImage
   for (let offset = 0; offset < entries.length; offset += 8) {
     const chunk = entries.slice(offset, offset + 8);
     const enriched = await Promise.all(chunk.map(async (entry) => {
-      const record = entry.id.startsWith("bp_reward_") ? null : await apiRecord(entry, cacheDir);
+      const record = entry.id.startsWith("bp_reward_") ? null : await apiRecord(entry, cacheDir, live);
       const hasBuiltInRoute = Boolean(record?.uex_prices?.purchase?.length || record?.is_lootable || record?.is_craftable || entry.rewardedBy.length || acquisitionOverrides[entry.id]?.acquisition?.length);
-      const commodity = entry.requiredBy.length && !hasBuiltInRoute ? await commodityRecord(entry, cacheDir) : null;
-      const crafting = await craftingFrom(record, cacheDir, localization);
+      const commodity = entry.requiredBy.length && !hasBuiltInRoute ? await commodityRecord(entry, cacheDir, live) : null;
+      const crafting = await craftingFrom(record, cacheDir, localization, live);
       const rewardTradeImage = entry.rewardedBy.map((relation) => wikiImageByTitle.get(relation.tradeName.en.toLowerCase()))
         .find(image => image?.itemIds?.includes(entry.id));
       const pinnedItemImage = wikiItemImageById.get(entry.id);

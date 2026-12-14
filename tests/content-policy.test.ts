@@ -54,6 +54,16 @@ describe("LIVE first, official Chinese when available", () => {
       gameVersion: "4.10.2 LIVE.2", trades: Array.from({ length: 50 }, () => ({ rewards: [{}], reputationGain: 1 })) })).toEqual([]);
   });
 
+  it("detects partial source loss, missing indexed items and dropped crafting data", () => {
+    const stable = { ...item(), crafting: { ingredients: [{ id: "a", name: official }], unlocks: [{ title: "a" }] },
+      acquisition: [...item().acquisition, { type: "craft", sourceUrl: "fixture" }] };
+    const check = (items: unknown[]) => detectSupplementRegressions({ previousItems: [stable], trades: [{ requirements: [stable] }], items });
+    expect(check([])).toContain("Referenced item missing: fixture");
+    expect(check([item()])).toEqual(["Crafting details lost: fixture", "Acquisition route lost: fixture:craft"]);
+    expect(check([{ ...stable, crafting: { ...stable.crafting, unlocks: [] } }])).toContain("Crafting details lost: fixture");
+    expect(check([stable])).toEqual([]);
+  });
+
   it("blocks loss of existing localization, images, acquisition and Chinese descriptions", () => {
     const stable = item();
     const degraded = { ...stable, name: english, imagePath: null, descriptionZh: null, acquisition: [{ type: "unknown", sourceUrl: null }] };
@@ -69,7 +79,7 @@ describe("LIVE first, official Chinese when available", () => {
     const code = item("code", { zh: null, en: "RCMBNT-XTL-1", localizationSource: "official_global_ini" });
     const results = detectSupplementRegressions({ previousTrades: [trade], previousItems: [stable, code],
       trades: [{ ...trade, name: english, requirements: [{ id: "r", name: english }] }],
-      items: [{ ...stable, crafting: { ingredients: [{ id: "i", name: english }] } }, { ...code, name: english }] });
+      items: [{ ...stable, crafting: { ingredients: [{ id: "i", name: english }] } }, { ...code, name: english }, item("r")] });
     expect(results).toHaveLength(4);
     expect(results.every((reason: string) => reason.startsWith("Verified localization lost:"))).toBe(true);
   });

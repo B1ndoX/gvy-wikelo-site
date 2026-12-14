@@ -24,7 +24,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: wikelo-data-refresh
+  group: wikelo-data-refresh-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -37,6 +37,15 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Pin production baseline before installing dependencies
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || {
+            echo "::error::main advanced before installation; run a fresh check."
+            exit 1
+          }
+
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
@@ -48,11 +57,6 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Integrate remote updates before refreshing
-        run: |
-          git fetch origin main
-          git rebase origin/main
 
       - name: Check the Dumper's Repo Wikelo LIVE version
         id: live_version
@@ -110,6 +114,7 @@ jobs:
         id: refresh_data
         if: steps.live_version.outputs.current_version != steps.live_version.outputs.remote_version || steps.primary_review.outputs.primary_changed == 'true' || (steps.live_version.outputs.changed == 'true' && steps.localization_review.outputs.cache-hit != 'true') || inputs.force_refresh
         env:
+          GVY_EXPECTED_LIVE: ${{ steps.live_version.outputs.remote_version }}
           GVY_LOCALIZATION_COMMIT: ${{ steps.live_version.outputs.localization_commit }}
         run: npm run refresh:data:publish-check
 
@@ -157,14 +162,21 @@ jobs:
             src/data/generated/
             data/audits/
             data/backups/
+            data/localization/official-global-derived.json
             data/source-snapshots/automatic-item-images.json
           if-no-files-found: warn
           retention-days: 14
 
       - name: Commit only verified data changes
-        if: steps.candidate.outputs.changed == 'true'
+        if: github.ref == 'refs/heads/main' && steps.candidate.outputs.changed == 'true'
         run: |
-          git add src/data/generated data/audits data/localization data/source-snapshots public/images
+          test "$GITHUB_REF" = "refs/heads/main"
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || {
+            echo "::error::main changed during verification; discard candidate and rerun against main."
+            exit 1
+          }
+          git add src/data/generated data/audits data/localization data/source-snapshots/automatic-item-images.json public/images
           if git diff --cached --quiet; then
             echo "No verified data changes."
             exit 0
@@ -172,12 +184,7 @@ jobs:
           git config user.name "gvy-wikelo-data-bot"
           git config user.email "actions@users.noreply.github.com"
           git commit -m "data: refresh Wikelo records"
-          git fetch origin main
-          git rebase origin/main
-          npm run audit:data
-          npm test
-          npm run lint:data
-          npm run build
+          # Same verified base; never rebase a candidate onto untested code.
           git push origin HEAD:main
 
       - name: Mark a no-op input as reviewed without a production commit

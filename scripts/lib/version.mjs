@@ -10,6 +10,11 @@ export function semanticPatch(version) {
   return match ? match[0].split(".").map(Number) : [0, 0, 0];
 }
 
+export function acceptableLive(version, ceiling) {
+  return /^\d+\.\d+\.\d+[- ]LIVE\.\d+$/i.test(version ?? "")
+    && (!ceiling || !isVersionOlder(ceiling, version));
+}
+
 export function isVersionOlder(next, previous) {
   const a = semanticPatch(next);
   const b = semanticPatch(previous);

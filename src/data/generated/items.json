@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-11-21T04:37:53.562Z",
+  "generatedAt": "2026-12-14T10:11:49.850Z",
   "items": [
     {
       "id": "basl_combat_light_helmet_02_01_01",
@@ -9600,7 +9600,7 @@
       "imageSourceUrl": "https://api.star-citizen.wiki/items/killshot-rifle",
       "imageKind": "exact",
       "sourceUrl": "https://api.star-citizen.wiki/items/killshot-rifle",
-      "sourceUpdatedAt": "2026-11-20T00:02:13.000000Z",
+      "sourceUpdatedAt": "2026-12-14T00:02:34.000000Z",
       "sourceGameVersion": "4.10.3-LIVE.13165946",
       "isLootable": true,
       "isCraftable": true,
@@ -9609,10 +9609,10 @@
           "type": "purchase",
           "label": "商店购买",
           "location": "可购买地点：尽职之物 · 列夫斯基",
-          "price": 4074,
+          "price": 3752,
           "currency": "aUEC",
           "sourceUrl": "https://uexcorp.space/items/info?name=killshot-rifle&tab=about",
-          "sourceUpdatedAt": "2026-10-12T15:22:31+00:00"
+          "sourceUpdatedAt": "2026-11-30T22:16:56+00:00"
         },
         {
           "type": "craft",
@@ -9621,7 +9621,7 @@
           "price": null,
           "currency": null,
           "sourceUrl": "https://api.star-citizen.wiki/blueprints/killshot-rifle",
-          "sourceUpdatedAt": "2026-11-20T00:02:13.000000Z"
+          "sourceUpdatedAt": "2026-12-14T00:02:34.000000Z"
         }
       ],
       "crafting": {
@@ -12808,7 +12808,7 @@
       "imageSourceUrl": "https://media.starcitizen.tools/d/df/Monolith_Helmet_Shadowflux_-_infobox.png",
       "imageKind": "exact",
       "sourceUrl": "https://api.star-citizen.wiki/items/monolith-helmet-shadowflux",
-      "sourceUpdatedAt": "2026-11-13T10:45:53.000000Z",
+      "sourceUpdatedAt": "2026-12-10T08:41:41.000000Z",
       "sourceGameVersion": "4.10.3-LIVE.13165946",
       "isLootable": false,
       "isCraftable": true,
@@ -12820,7 +12820,7 @@
           "price": null,
           "currency": null,
           "sourceUrl": "https://api.star-citizen.wiki/blueprints/monolith-helmet-shadowflux",
-          "sourceUpdatedAt": "2026-11-13T10:45:53.000000Z"
+          "sourceUpdatedAt": "2026-12-10T08:41:41.000000Z"
         },
         {
           "type": "wikelo",
@@ -12871,7 +12871,12 @@
             "sourceUrl": "https://api.star-citizen.wiki/commodities/64978449-1d87-4a16-ba55-4b5f94fee217"
           }
         ],
-        "unlocks": []
+        "unlocks": [
+          {
+            "title": "Monolith Armor Very Smooth",
+            "sourceUrl": "https://api.star-citizen.wiki/missions/c99e22e9-643c-4822-9f06-8c119722caee"
+          }
+        ]
       },
       "requiredBy": [],
       "rewardedBy": [

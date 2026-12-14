@@ -3,7 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { fetchJson, sha256 } from "./http.mjs";
 import { semanticFingerprint } from "./semantic-fingerprint.mjs";
-import { isVersionOlder } from "./version.mjs";
+import { acceptableLive } from "./version.mjs";
 
 const API = "https://api.star-citizen.wiki/api";
 export const IMAGE_BATCH_SIZE = 4;
@@ -30,8 +30,7 @@ export function exactImageRecord(item, record, gameVersion) {
   const id = String(item.id).toLowerCase();
   return Boolean(record?.uuid
     && [record.class_name, record.uuid].some(value => String(value ?? "").toLowerCase() === id)
-    && /^\d+\.\d+\.\d+[- ]LIVE\.\d+$/i.test(record.version ?? "")
-    && (!gameVersion || !isVersionOlder(gameVersion, record.version)));
+    && acceptableLive(record.version, gameVersion));
 }
 
 export function imageCandidates(record) {

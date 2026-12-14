@@ -25,7 +25,7 @@ export async function fetchText(url, options = {}) {
     try {
       const info = await stat(missFile);
       if (Date.now() - info.mtimeMs < (options.cacheMaxAgeMs ?? 24 * 60 * 60 * 1000)) {
-        throw new Error(`Cached not-found response for ${url}`);
+        if ((await readFile(missFile, "utf8")) === "404") throw new Error(`Cached not-found response for ${url}`);
       }
     } catch (error) {
       if (String(error).includes("Cached not-found")) throw error;
@@ -43,7 +43,7 @@ export async function fetchText(url, options = {}) {
       if (!response.ok) {
         const error = new Error(`${response.status} ${response.statusText}`);
         error.nonRetryable = response.status >= 400 && response.status < 500 && response.status !== 429;
-        if (error.nonRetryable && missFile) {
+        if (response.status === 404 && missFile) {
           await mkdir(cacheDir, { recursive: true });
           await writeFile(missFile, String(response.status), "utf8");
         }

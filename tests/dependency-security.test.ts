@@ -7,12 +7,13 @@ const lock = JSON.parse(readFileSync(`${process.cwd()}/package-lock.json`, "utf8
 // Offline guards for the reviewed advisories; registry audit is still required
 // before release because this list cannot predict future vulnerabilities.
 const patches = [
-  ["fast-uri", "3.1.8"],
+  ["vite", "8.4.3"],
+  ["fast-uri", "3.1.9"],
   ["nanoid", "3.3.18"],
   ["source-map-js", "1.2.2"],
-  ["undici", "8.10.2"],
-  ["vitest", "4.1.11"],
-  ["@vitest/mocker", "4.1.11"],
+  ["undici", "8.14.1"],
+  ["vitest", "4.1.12"],
+  ["@vitest/mocker", "4.1.12"],
 ];
 
 function atLeast(version: string, minimum: string) {

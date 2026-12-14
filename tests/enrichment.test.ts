@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  verifiedRecord,
   apiLookupCandidates,
   baseItemLookupCandidates,
   baseVehicleLookupCandidates,
@@ -12,6 +13,16 @@ import { detectSupplementRegressions } from "../scripts/lib/content-policy.mjs";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("item enrichment lookup fallbacks", () => {
+  it("rejects wrong identities, test channels and future builds", () => {
+    const item = { id: "armor_a", name: { en: "Armor" } };
+    const record = { uuid: "a", class_name: "ARMOR_A", version: "4.10.3-LIVE.1" };
+    expect(verifiedRecord(item, record, "4.10.3 LIVE.2")).toBe(true);
+    expect(verifiedRecord(item, { ...record, class_name: "armor_b" }, "4.10.3 LIVE.2")).toBe(false);
+    for (const version of ["4.10.3-PTU.1", "4.10.3-EPTU.1", "4.10.3-LIVE.3", ""]) {
+      expect(verifiedRecord(item, { ...record, version }, "4.10.3 LIVE.2")).toBe(false);
+    }
+  });
+
   it("looks up public records by both internal id and English-name slug", () => {
     expect(apiLookupCandidates({
       id: "carryable_1h_sq_pyro_serverblade_5",
@@ -56,7 +67,7 @@ describe("item enrichment lookup fallbacks", () => {
 
 describe("vehicle acquisition from its canonical resource", () => {
   const vehicle = {
-    uuid: "09c9fa95-5b5a-4200-9ff8-3b288df9925b", class_name: "ARGO_ATLS",
+    uuid: "09c9fa95-5b5a-4200-9ff8-3b288df9925b", class_name: "ARGO_ATLS", version: "4.10.3-LIVE.1",
     name: "ATLS", is_vehicle: true, web_url: "https://api.star-citizen.wiki/vehicles/argo-atls",
     uex_prices: { purchase: [] },
   };
@@ -108,7 +119,7 @@ describe("vehicle acquisition from its canonical resource", () => {
 
   it("keeps ordinary items on the item resource without querying vehicles", async () => {
     const fetcher = vi.fn(async (_input: string) => new Response(JSON.stringify({ data: {
-      uuid: "fixture-rifle", class_name: "FIXTURE_RIFLE", name: "Fixture rifle", is_vehicle: false,
+      uuid: "fixture-rifle", class_name: "FIXTURE_RIFLE", version: "4.10.3-LIVE.1", name: "Fixture rifle", is_vehicle: false,
       uex_prices: { purchase: [{ terminal_name: "Fixture shop", price_buy: 250,
         uex_link: "https://uexcorp.space/fixture-rifle" }] },
     } })));

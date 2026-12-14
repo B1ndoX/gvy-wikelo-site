@@ -1,9 +1,10 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile, cp, symlink } from "node:fs/promises";
+import { mkdtemp, mkdir, utimes, readFile, readdir, rm, writeFile, cp, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import sharp from "sharp";
+import { semanticFingerprint } from "../scripts/lib/semantic-fingerprint.mjs";
 import { sha256 } from "../scripts/lib/http.mjs";
 import { exactImageRecord, fillMissingImages, imageCandidates, imageOnlyDocuments, imageQueue, imageUrl, inspectImage, rejectedImage, IMAGE_RETRY_MS } from "../scripts/lib/image-refresh.mjs";
 import { buildItemIndex } from "../scripts/lib/enrich.mjs";
@@ -137,7 +138,8 @@ describe("image byte validation and immutable assets", () => {
 function baseline() {
   const tradeDocument = { schemaVersion: "1.0.0", gameVersion: LIVE, generatedAt: "old", sourceStatus: [], trades: [] };
   const itemDocument = { schemaVersion: "1.0.0", generatedAt: "old", items: [item()] };
-  const metadata = { gameVersion: LIVE, generatedAt: "old", totalTrades: 0, totalItems: 1 };
+  const metadata = { gameVersion: LIVE, generatedAt: "old", totalTrades: 0, totalItems: 1,
+    sourceFingerprint: semanticFingerprint({ gameVersion: LIVE, trades: [], items: itemDocument.items, localizationDictionary: { [item().id]: item().name } }) };
   const localization = { entries: { [item().id]: item().name } };
   const versionedData = { schemaVersion: "1.0.0", generatedAt: "old", datasets: [{ gameVersion: LIVE, generatedAt: "old", sourceStatus: [], trades: [], items: itemDocument.items }] };
   return { tradeDocument, itemDocument, metadata, localization, versionedData };
@@ -212,13 +214,25 @@ describe("image-only persistence guards", () => {
     const command = path.join(root, "scripts/refresh-data.mjs");
     const run = () => execFileSync(process.execPath, ["--import", preload, command, "--images-only", "--expected-live-version", LIVE], { cwd: root, encoding: "utf8" });
     expect(JSON.parse(run()).changed).toBe(true);
+    const old = path.join(root, "data/backups", "2020-01-01T00-00-00-000Z");
+    await mkdir(old);
+    await writeFile(path.join(old, "keep.txt"), "retained");
+    await utimes(old, 1, 1);
     const hashes = await Promise.all(Object.keys(documents).map(async name => sha256(await readFile(path.join(root, "src/data/generated", name)))));
     expect(JSON.parse(run()).changed).toBe(false);
     expect(await Promise.all(Object.keys(documents).map(async name => sha256(await readFile(path.join(root, "src/data/generated", name)))))).toEqual(hashes);
     for (const name of ["trades.json", "localization.json"]) expect(await readFile(path.join(root, "src/data/generated", name), "utf8")).toBe(JSON.stringify(documents[name as keyof typeof documents]));
-    const backups = await readdir(path.join(root, "data/backups")); expect(backups).toHaveLength(1);
+    expect(await readFile(path.join(old, "keep.txt"), "utf8")).toBe("retained");
+    const backups = (await readdir(path.join(root, "data/backups"))).filter(name => name !== path.basename(old)); expect(backups).toHaveLength(1);
     expect(JSON.parse(await readFile(path.join(root, "data/backups", backups[0], "automatic-item-images.json"), "utf8"))).toEqual(mapping());
-    execFileSync(process.execPath, [path.join(root, "scripts/restore-data.mjs"), backups[0]], { cwd: root });
+    const snapshot = path.join(root, "data/backups", backups[0], "versioned-data.json");
+    const original = await readFile(snapshot);
+    await writeFile(snapshot, JSON.stringify({ datasets: [] }));
+    const restore = () => execFileSync(process.execPath, [path.join(root, "scripts/restore-data.mjs"), backups[0]], { cwd: root, stdio: "pipe" });
+    expect(restore).toThrow();
+    expect(JSON.parse(await readFile(mappingPath, "utf8")).items).toHaveLength(1);
+    await writeFile(snapshot, original);
+    restore();
     expect(JSON.parse(await readFile(mappingPath, "utf8"))).toEqual(mapping());
     expect(JSON.parse(await readFile(path.join(root, "src/data/generated/items.json"), "utf8"))).toEqual(before.itemDocument);
     expect(() => execFileSync(process.execPath, [command, "--images-only", "--expected-live-version", "4.11.0 LIVE.1"], { cwd: root, stdio: "pipe" })).toThrow();

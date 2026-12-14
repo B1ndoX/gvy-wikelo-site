@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  comparePatch,
   activeLiveVersion,
   anomalyBaselineForVersion,
   buildStableVersionDataset,
@@ -56,6 +57,12 @@ describe("LIVE-only Wikelo dataset isolation", () => {
     const previous = dataset("4.10.0 LIVE.12400000", "current");
     const incoming = dataset("4.9.0 LIVE.12344265", "old");
     expect(mergeVersionDatasets([previous], incoming)).toEqual([previous]);
+  });
+
+  it("sorts double-digit patches numerically and preserves the fallback baseline", () => {
+    expect(comparePatch("4.10.0", "4.9.1")).toBeGreaterThan(0);
+    const live = dataset("4.10.3 LIVE.100");
+    expect(anomalyBaselineForVersion([], live, "4.9.0 LIVE.1")).toEqual(live);
   });
 
   it("always compares anomalies against the newest stable LIVE", () => {
