@@ -1,65 +1,65 @@
 {
-  "gameVersion": "4.10.3 LIVE.13220821",
+  "gameVersion": "5.0.0 LIVE.13468618",
   "availableVersions": [
-    "4.10.3 LIVE.13220821"
+    "5.0.0 LIVE.13468618"
   ],
-  "generatedAt": "2026-12-14T10:11:49.850Z",
-  "totalTrades": 88,
-  "totalItems": 289,
-  "imageCoverage": 0.9273356401384083,
-  "localizationCoverage": 0.9450381679389313,
+  "generatedAt": "2026-12-19T05:25:20.887Z",
+  "totalTrades": 93,
+  "totalItems": 298,
+  "imageCoverage": 0.8993288590604027,
+  "localizationCoverage": 0.9126637554585153,
   "validation": {
-    "verified": 46,
-    "single_source": 26,
-    "conflict": 16,
+    "verified": 45,
+    "single_source": 31,
+    "conflict": 17,
     "pending": 0
   },
   "sources": [
     {
       "url": "https://dumpers-repo.com/wikelo/",
       "status": "ok",
-      "updatedAt": "2026-11-20T00:34:24.537Z",
-      "checkedAt": "2026-12-14T10:11:49.850Z",
+      "updatedAt": "2026-12-19T02:05:27.881Z",
+      "checkedAt": "2026-12-19T05:25:20.887Z",
       "note": null
     },
     {
       "url": "https://wikelotrades.com/how-it-works",
       "status": "ok",
       "updatedAt": "2026-06-04 06:59:50 UTC",
-      "checkedAt": "2026-12-14T10:11:49.850Z",
+      "checkedAt": "2026-12-19T05:25:20.887Z",
       "note": "Latest published secondary patch: 4.8.1"
     },
     {
       "url": "https://starcitizen.tools/Wikelo",
       "status": "ok",
       "updatedAt": "2026-07-14T14:39:00.000Z",
-      "checkedAt": "2026-12-14T10:11:49.850Z",
+      "checkedAt": "2026-12-19T05:25:20.887Z",
       "note": null
     },
     {
       "url": "https://starcitizen.tools/Wikelo_Emporium",
       "status": "snapshot",
       "updatedAt": "2025-08-09T16:35:00.000Z",
-      "checkedAt": "2026-12-14T10:11:49.850Z",
+      "checkedAt": "2026-12-19T05:25:20.887Z",
       "note": "Station list cross-check snapshot."
     },
     {
       "url": "https://api.star-citizen.wiki",
       "status": "ok",
       "updatedAt": null,
-      "checkedAt": "2026-12-14T10:11:49.850Z",
+      "checkedAt": "2026-12-19T05:25:20.887Z",
       "note": "Default API version: 4.10.3-LIVE.13165946"
     },
     {
       "url": "https://api.sc-market.space/api/v2",
       "status": "snapshot",
       "updatedAt": "2026-11-19T01:53:04.605Z",
-      "checkedAt": "2026-12-14T10:11:49.850Z",
+      "checkedAt": "2026-12-19T05:25:20.887Z",
       "note": "Public secondary game-data API: 4.10-LIVE (Data.p4k 2026-11-14). Player listing prices are not imported into fixed Wikelo recipes."
     }
   ],
   "anomalies": [],
   "publishEligible": true,
   "usageMode": "offline query; no account or upload",
-  "sourceFingerprint": "ad329280214e9c885a2c4516711a621c4bcbe00b3127cf6da3c0a3921f883bb5"
+  "sourceFingerprint": "327e19f5a3d6618a872e205abea9d47f3be4f2e4c1108bdbe5a5bd55f7cdf69d"
 }

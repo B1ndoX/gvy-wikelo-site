@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-14T10:11:49.850Z",
-  "gameVersion": "4.10.3 LIVE.13220821",
+  "generatedAt": "2026-12-19T05:25:20.887Z",
+  "gameVersion": "5.0.0 LIVE.13468618",
   "totals": {
-    "trades": 88,
-    "items": 289,
-    "requirementItems": 123,
+    "trades": 93,
+    "items": 298,
+    "requirementItems": 125,
     "localizedItems": 289,
     "localizedTrades": 88,
     "localizedCraftingIngredients": 294,
@@ -14,6 +14,37 @@
   },
   "errors": [],
   "warnings": [
+    {
+      "code": "trade-localization-fallback",
+      "ids": [
+        "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+        "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+        "f6f90f0d-7916-4901-821d-8d0ff4129901",
+        "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
+        "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934"
+      ]
+    },
+    {
+      "code": "item-localization-fallback",
+      "ids": [
+        "aegs_tiburon_collector_military",
+        "bp_reward_collectormaterial_003",
+        "bp_reward_collectormaterial_006",
+        "drak_ironclad_assault_collector_military",
+        "drak_ironclad_collector_industrial",
+        "drak_pitbull_collector_stealth",
+        "carryable_2h_cy_collectormaterial_003",
+        "carryable_2h_cy_collectormaterial_006",
+        "misc_starlite_collector_industrial"
+      ]
+    },
+    {
+      "code": "unknown-requirement-acquisition",
+      "ids": [
+        "carryable_2h_cy_collectormaterial_003",
+        "carryable_2h_cy_collectormaterial_006"
+      ]
+    },
     {
       "code": "reviewed-location-alias-unresolved",
       "entries": [
@@ -112,8 +143,11 @@
     },
     {
       "code": "missing-requirement-images",
-      "count": 0,
-      "ids": [],
+      "count": 2,
+      "ids": [
+        "carryable_2h_cy_collectormaterial_003",
+        "carryable_2h_cy_collectormaterial_006"
+      ],
       "note": "Image gaps are reported, not filled with an invented or mismatched image."
     }
   ],

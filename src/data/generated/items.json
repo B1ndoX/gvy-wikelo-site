@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-14T10:11:49.850Z",
+  "generatedAt": "2026-12-19T05:25:20.887Z",
   "items": [
     {
       "id": "basl_combat_light_helmet_02_01_01",
@@ -1155,6 +1155,49 @@
             "zh": "游隼维科洛改款",
             "en": "Peregrine Wikelo Mod",
             "localizationSource": "official_global_ini"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ]
+    },
+    {
+      "id": "aegs_tiburon_collector_military",
+      "name": {
+        "zh": null,
+        "en": "Aegis Tiburon Wikelo War Special",
+        "localizationSource": "english_fallback"
+      },
+      "category": "vehicle",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "wikelo",
+          "label": "完成维科洛合同",
+          "location": "可从 1 笔交易获得，具体交易见下方",
+          "price": null,
+          "currency": null,
+          "sourceUrl": "https://starcitizen.tools/Wikelo",
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [],
+      "rewardedBy": [
+        {
+          "tradeId": "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "tradeName": {
+            "zh": null,
+            "en": "Tiburon? You want?",
+            "localizationSource": "english_fallback"
           },
           "quantity": 1,
           "unit": "x"
@@ -3066,49 +3109,6 @@
       "rewardedBy": []
     },
     {
-      "id": "bp_reward_collectormaterial_002",
-      "name": {
-        "zh": "蓝图",
-        "en": "Blueprint",
-        "localizationSource": "official_global_ini"
-      },
-      "category": "blueprint",
-      "descriptionZh": null,
-      "imagePath": null,
-      "imageSourceUrl": null,
-      "imageKind": "none",
-      "sourceUrl": null,
-      "sourceUpdatedAt": null,
-      "sourceGameVersion": null,
-      "isLootable": false,
-      "isCraftable": false,
-      "acquisition": [
-        {
-          "type": "wikelo",
-          "label": "完成维科洛合同",
-          "location": "可从 1 笔交易获得，具体交易见下方",
-          "price": null,
-          "currency": null,
-          "sourceUrl": "https://starcitizen.tools/Wikelo",
-          "sourceUpdatedAt": null
-        }
-      ],
-      "crafting": null,
-      "requiredBy": [],
-      "rewardedBy": [
-        {
-          "tradeId": "41231c57-f186-4c5e-ae51-524fc1e1d9a3",
-          "tradeName": {
-            "zh": "快帆现在主打战斗",
-            "en": "Clipper Fight Now",
-            "localizationSource": "official_global_ini"
-          },
-          "quantity": 1,
-          "unit": "x"
-        }
-      ]
-    },
-    {
       "id": "bp_reward_collectormaterial_001",
       "name": {
         "zh": "蓝图",
@@ -3129,7 +3129,70 @@
         {
           "type": "wikelo",
           "label": "完成维科洛合同",
-          "location": "可从 1 笔交易获得，具体交易见下方",
+          "location": "可从 3 笔交易获得，具体交易见下方",
+          "price": null,
+          "currency": null,
+          "sourceUrl": "https://starcitizen.tools/Wikelo",
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [],
+      "rewardedBy": [
+        {
+          "tradeId": "41231c57-f186-4c5e-ae51-524fc1e1d9a3",
+          "tradeName": {
+            "zh": "快帆现在主打战斗",
+            "en": "Clipper Fight Now",
+            "localizationSource": "official_global_ini"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Work Harder",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
+          "tradeName": {
+            "zh": null,
+            "en": "Starlite Shine Brighter",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ]
+    },
+    {
+      "id": "bp_reward_collectormaterial_002",
+      "name": {
+        "zh": "蓝图",
+        "en": "Blueprint",
+        "localizationSource": "official_global_ini"
+      },
+      "category": "blueprint",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "wikelo",
+          "label": "完成维科洛合同",
+          "location": "可从 3 笔交易获得，具体交易见下方",
           "price": null,
           "currency": null,
           "sourceUrl": "https://starcitizen.tools/Wikelo",
@@ -3145,6 +3208,162 @@
             "zh": "格外特别的狼",
             "en": "Extra Special Wolf",
             "localizationSource": "official_global_ini"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Fight Better",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
+          "tradeName": {
+            "zh": null,
+            "en": "Starlite Shine Brighter",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ]
+    },
+    {
+      "id": "bp_reward_collectormaterial_003",
+      "name": {
+        "zh": "蓝图",
+        "en": "Blueprint",
+        "localizationSource": "english_fallback"
+      },
+      "category": "blueprint",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "wikelo",
+          "label": "完成维科洛合同",
+          "location": "可从 4 笔交易获得，具体交易见下方",
+          "price": null,
+          "currency": null,
+          "sourceUrl": "https://starcitizen.tools/Wikelo",
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [],
+      "rewardedBy": [
+        {
+          "tradeId": "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Fight Better",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Work Harder",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "f6f90f0d-7916-4901-821d-8d0ff4129901",
+          "tradeName": {
+            "zh": null,
+            "en": "Pitbull No Bark",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "tradeName": {
+            "zh": null,
+            "en": "Tiburon? You want?",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ]
+    },
+    {
+      "id": "bp_reward_collectormaterial_006",
+      "name": {
+        "zh": "蓝图",
+        "en": "Blueprint",
+        "localizationSource": "english_fallback"
+      },
+      "category": "blueprint",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "wikelo",
+          "label": "完成维科洛合同",
+          "location": "可从 3 笔交易获得，具体交易见下方",
+          "price": null,
+          "currency": null,
+          "sourceUrl": "https://starcitizen.tools/Wikelo",
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [],
+      "rewardedBy": [
+        {
+          "tradeId": "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Fight Better",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Work Harder",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "tradeName": {
+            "zh": null,
+            "en": "Tiburon? You want?",
+            "localizationSource": "english_fallback"
           },
           "quantity": 1,
           "unit": "x"
@@ -6438,6 +6657,135 @@
             "zh": "魔像石头",
             "en": "Golem Rocks",
             "localizationSource": "official_global_ini"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ]
+    },
+    {
+      "id": "drak_ironclad_assault_collector_military",
+      "name": {
+        "zh": null,
+        "en": "Drake Ironclad Assault Wikelo War Special",
+        "localizationSource": "english_fallback"
+      },
+      "category": "vehicle",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "wikelo",
+          "label": "完成维科洛合同",
+          "location": "可从 1 笔交易获得，具体交易见下方",
+          "price": null,
+          "currency": null,
+          "sourceUrl": "https://starcitizen.tools/Wikelo",
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [],
+      "rewardedBy": [
+        {
+          "tradeId": "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Fight Better",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ]
+    },
+    {
+      "id": "drak_ironclad_collector_industrial",
+      "name": {
+        "zh": null,
+        "en": "Drake Ironclad Wikelo Work Special",
+        "localizationSource": "english_fallback"
+      },
+      "category": "vehicle",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "wikelo",
+          "label": "完成维科洛合同",
+          "location": "可从 1 笔交易获得，具体交易见下方",
+          "price": null,
+          "currency": null,
+          "sourceUrl": "https://starcitizen.tools/Wikelo",
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [],
+      "rewardedBy": [
+        {
+          "tradeId": "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Work Harder",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ]
+    },
+    {
+      "id": "drak_pitbull_collector_stealth",
+      "name": {
+        "zh": null,
+        "en": "Drake Pitbull Wikelo Sneak Special",
+        "localizationSource": "english_fallback"
+      },
+      "category": "vehicle",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "wikelo",
+          "label": "完成维科洛合同",
+          "location": "可从 1 笔交易获得，具体交易见下方",
+          "price": null,
+          "currency": null,
+          "sourceUrl": "https://starcitizen.tools/Wikelo",
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [],
+      "rewardedBy": [
+        {
+          "tradeId": "f6f90f0d-7916-4901-821d-8d0ff4129901",
+          "tradeName": {
+            "zh": null,
+            "en": "Pitbull No Bark",
+            "localizationSource": "english_fallback"
           },
           "quantity": 1,
           "unit": "x"
@@ -9989,8 +10337,8 @@
       "imageSourceUrl": "https://starcitizen.tools/Metamaterial_Test",
       "imageKind": "ai_redraw",
       "sourceUrl": "https://api.star-citizen.wiki/items/metamaterial-test-146",
-      "sourceUpdatedAt": "2026-09-22T07:32:30.000000Z",
-      "sourceGameVersion": "4.10.1-LIVE.12660092",
+      "sourceUpdatedAt": "2026-12-10T08:21:13.000000Z",
+      "sourceGameVersion": "4.10.3-LIVE.13165946",
       "isLootable": false,
       "isCraftable": true,
       "acquisition": [
@@ -10001,12 +10349,12 @@
           "price": null,
           "currency": null,
           "sourceUrl": "https://api.star-citizen.wiki/blueprints/metamaterial-test-146",
-          "sourceUpdatedAt": "2026-09-22T07:32:30.000000Z"
+          "sourceUpdatedAt": "2026-12-10T08:21:13.000000Z"
         }
       ],
       "crafting": {
         "sourceUrl": "https://api.star-citizen.wiki/blueprints/metamaterial-test-146",
-        "gameVersion": "4.10.1-LIVE.12660092",
+        "gameVersion": "4.10.3-LIVE.13165946",
         "craftTimeSeconds": 70,
         "ingredients": [
           {
@@ -10052,11 +10400,31 @@
       },
       "requiredBy": [
         {
-          "tradeId": "d4d26850-d4f4-4549-a0af-a478ee0be480",
+          "tradeId": "41231c57-f186-4c5e-ae51-524fc1e1d9a3",
           "tradeName": {
-            "zh": "格外特别的狼",
-            "en": "Extra Special Wolf",
+            "zh": "快帆现在主打战斗",
+            "en": "Clipper Fight Now",
             "localizationSource": "official_global_ini"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Work Harder",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 15,
+          "unit": "x"
+        },
+        {
+          "tradeId": "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
+          "tradeName": {
+            "zh": null,
+            "en": "Starlite Shine Brighter",
+            "localizationSource": "english_fallback"
           },
           "quantity": 1,
           "unit": "x"
@@ -10077,8 +10445,8 @@
       "imageSourceUrl": "https://api.star-citizen.wiki/blueprints/metamaterial-test-152",
       "imageKind": "ai_redraw",
       "sourceUrl": "https://api.star-citizen.wiki/items/metamaterial-test-152",
-      "sourceUpdatedAt": "2026-09-22T07:32:30.000000Z",
-      "sourceGameVersion": "4.10.1-LIVE.12660092",
+      "sourceUpdatedAt": "2026-12-10T08:21:30.000000Z",
+      "sourceGameVersion": "4.10.3-LIVE.13165946",
       "isLootable": false,
       "isCraftable": true,
       "acquisition": [
@@ -10089,12 +10457,12 @@
           "price": null,
           "currency": null,
           "sourceUrl": "https://api.star-citizen.wiki/blueprints/metamaterial-test-152",
-          "sourceUpdatedAt": "2026-09-22T07:32:30.000000Z"
+          "sourceUpdatedAt": "2026-12-10T08:21:30.000000Z"
         }
       ],
       "crafting": {
         "sourceUrl": "https://api.star-citizen.wiki/blueprints/metamaterial-test-152",
-        "gameVersion": "4.10.1-LIVE.12660092",
+        "gameVersion": "4.10.3-LIVE.13165946",
         "craftTimeSeconds": 10,
         "ingredients": [
           {
@@ -10129,13 +10497,169 @@
       },
       "requiredBy": [
         {
-          "tradeId": "41231c57-f186-4c5e-ae51-524fc1e1d9a3",
+          "tradeId": "d4d26850-d4f4-4549-a0af-a478ee0be480",
           "tradeName": {
-            "zh": "快帆现在主打战斗",
-            "en": "Clipper Fight Now",
+            "zh": "格外特别的狼",
+            "en": "Extra Special Wolf",
             "localizationSource": "official_global_ini"
           },
           "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Fight Better",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 12,
+          "unit": "x"
+        },
+        {
+          "tradeId": "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
+          "tradeName": {
+            "zh": null,
+            "en": "Starlite Shine Brighter",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ],
+      "rewardedBy": []
+    },
+    {
+      "id": "carryable_2h_cy_collectormaterial_003",
+      "name": {
+        "zh": null,
+        "en": "Metamaterial Test #173",
+        "localizationSource": "english_fallback"
+      },
+      "category": "item",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "unknown",
+          "label": "获取方式暂无",
+          "location": "具体获取路径暂无",
+          "price": null,
+          "currency": null,
+          "sourceUrl": null,
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [
+        {
+          "tradeId": "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Fight Better",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 7,
+          "unit": "x"
+        },
+        {
+          "tradeId": "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Work Harder",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 7,
+          "unit": "x"
+        },
+        {
+          "tradeId": "f6f90f0d-7916-4901-821d-8d0ff4129901",
+          "tradeName": {
+            "zh": null,
+            "en": "Pitbull No Bark",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 1,
+          "unit": "x"
+        },
+        {
+          "tradeId": "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "tradeName": {
+            "zh": null,
+            "en": "Tiburon? You want?",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 11,
+          "unit": "x"
+        }
+      ],
+      "rewardedBy": []
+    },
+    {
+      "id": "carryable_2h_cy_collectormaterial_006",
+      "name": {
+        "zh": null,
+        "en": "Metamaterial Test #188",
+        "localizationSource": "english_fallback"
+      },
+      "category": "item",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "unknown",
+          "label": "获取方式暂无",
+          "location": "具体获取路径暂无",
+          "price": null,
+          "currency": null,
+          "sourceUrl": null,
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [
+        {
+          "tradeId": "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Fight Better",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 10,
+          "unit": "x"
+        },
+        {
+          "tradeId": "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "tradeName": {
+            "zh": null,
+            "en": "Ironclad Work Harder",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 3,
+          "unit": "x"
+        },
+        {
+          "tradeId": "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "tradeName": {
+            "zh": null,
+            "en": "Tiburon? You want?",
+            "localizationSource": "english_fallback"
+          },
+          "quantity": 11,
           "unit": "x"
         }
       ],
@@ -10612,6 +11136,49 @@
             "zh": "新技巧大型星际枪骑兵飞船",
             "en": "New Move Big Starlancer Ship",
             "localizationSource": "official_global_ini"
+          },
+          "quantity": 1,
+          "unit": "x"
+        }
+      ]
+    },
+    {
+      "id": "misc_starlite_collector_industrial",
+      "name": {
+        "zh": null,
+        "en": "MISC Starlite Wikelo Work Special",
+        "localizationSource": "english_fallback"
+      },
+      "category": "vehicle",
+      "descriptionZh": null,
+      "imagePath": null,
+      "imageSourceUrl": null,
+      "imageKind": "none",
+      "sourceUrl": null,
+      "sourceUpdatedAt": null,
+      "sourceGameVersion": null,
+      "isLootable": false,
+      "isCraftable": false,
+      "acquisition": [
+        {
+          "type": "wikelo",
+          "label": "完成维科洛合同",
+          "location": "可从 1 笔交易获得，具体交易见下方",
+          "price": null,
+          "currency": null,
+          "sourceUrl": "https://starcitizen.tools/Wikelo",
+          "sourceUpdatedAt": null
+        }
+      ],
+      "crafting": null,
+      "requiredBy": [],
+      "rewardedBy": [
+        {
+          "tradeId": "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
+          "tradeName": {
+            "zh": null,
+            "en": "Starlite Shine Brighter",
+            "localizationSource": "english_fallback"
           },
           "quantity": 1,
           "unit": "x"
@@ -17022,7 +17589,7 @@
       "id": "rsi_zeus_cl_collector_indust",
       "name": {
         "zh": "RSI 宙斯 MK II CL 维科洛 工作特别版",
-        "en": "RSI Zeus Mk II CL",
+        "en": "RSI Zeus Mk II CL Wikelo Work Special",
         "localizationSource": "official_global_ini"
       },
       "category": "运输船",
@@ -17031,8 +17598,8 @@
       "imageSourceUrl": "https://media.starcitizen.tools/f/f4/Zeus_MK_II_CL_Wikelo.png",
       "imageKind": "exact",
       "sourceUrl": "https://api.star-citizen.wiki/vehicles/rsi-zeus-cl-collector-indust",
-      "sourceUpdatedAt": "2026-10-28T21:15:15.000000Z",
-      "sourceGameVersion": "4.10.2-LIVE.12881860",
+      "sourceUpdatedAt": "2026-12-10T08:40:41.000000Z",
+      "sourceGameVersion": "4.10.3-LIVE.13165946",
       "isLootable": false,
       "isCraftable": false,
       "acquisition": [

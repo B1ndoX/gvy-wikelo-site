@@ -7,10 +7,12 @@
   "sourceVersion": {
     "label": "4.10.2",
     "series": "4.10",
-    "matchedLiveVersion": "4.10.3 LIVE.13220821",
-    "verification": "series-only; source does not identify an exact LIVE build"
+    "matchedLiveVersion": null,
+    "targetLiveVersion": "5.0.0 LIVE.13468618",
+    "localizationPending": true,
+    "verification": "older localization series; use verified keyed names and English fallback, not exact LIVE localization"
   },
-  "generatedAt": "2026-11-14T01:29:39.586Z",
+  "generatedAt": "2026-12-19T05:25:20.887Z",
   "entries": {
     "basl_combat_light_helmet_02_01_01": {
       "zh": "王牌截击者 头盔",
@@ -56,6 +58,11 @@
       "zh": "圣盾 军刀 游隼 维科洛 极速特别版",
       "en": "Aegis Sabre Peregrine Wikelo Speedy Special",
       "localizationSource": "official_global_ini"
+    },
+    "aegs_tiburon_collector_military": {
+      "zh": null,
+      "en": "Aegis Tiburon Wikelo War Special",
+      "localizationSource": "english_fallback"
     },
     "qrt_combat_heavy_arms_02_02_01": {
       "zh": "阿纳 臂甲 大地",
@@ -197,15 +204,25 @@
       "en": "Bluemoon Fungus",
       "localizationSource": "official_global_ini"
     },
+    "bp_reward_collectormaterial_001": {
+      "zh": "蓝图",
+      "en": "Blueprint",
+      "localizationSource": "official_global_ini"
+    },
     "bp_reward_collectormaterial_002": {
       "zh": "蓝图",
       "en": "Blueprint",
       "localizationSource": "official_global_ini"
     },
-    "bp_reward_collectormaterial_001": {
+    "bp_reward_collectormaterial_003": {
       "zh": "蓝图",
       "en": "Blueprint",
-      "localizationSource": "official_global_ini"
+      "localizationSource": "english_fallback"
+    },
+    "bp_reward_collectormaterial_006": {
+      "zh": "蓝图",
+      "en": "Blueprint",
+      "localizationSource": "english_fallback"
     },
     "qrt_combat_heavy_arms_02_01_01": {
       "zh": "授卫 臂甲",
@@ -452,6 +469,21 @@
       "en": "Drake Golem Wikelo Work Special",
       "localizationSource": "official_global_ini"
     },
+    "drak_ironclad_assault_collector_military": {
+      "zh": null,
+      "en": "Drake Ironclad Assault Wikelo War Special",
+      "localizationSource": "english_fallback"
+    },
+    "drak_ironclad_collector_industrial": {
+      "zh": null,
+      "en": "Drake Ironclad Wikelo Work Special",
+      "localizationSource": "english_fallback"
+    },
+    "drak_pitbull_collector_stealth": {
+      "zh": null,
+      "en": "Drake Pitbull Wikelo Sneak Special",
+      "localizationSource": "english_fallback"
+    },
     "food_icecream_eff_01_fatfree_a": {
       "zh": "埃尔默农庄无脂冰淇淋",
       "en": "Ermer Family Farms Fat Free Ice Cream",
@@ -687,6 +719,16 @@
       "en": "Metamaterial Test #152",
       "localizationSource": "official_global_ini"
     },
+    "carryable_2h_cy_collectormaterial_003": {
+      "zh": null,
+      "en": "Metamaterial Test #173",
+      "localizationSource": "english_fallback"
+    },
+    "carryable_2h_cy_collectormaterial_006": {
+      "zh": null,
+      "en": "Metamaterial Test #188",
+      "localizationSource": "english_fallback"
+    },
     "carryable_1h_cy_physical_currency_scrip_merc_1": {
       "zh": "雇佣兵公会凭证",
       "en": "MG Scrip",
@@ -731,6 +773,11 @@
       "zh": "武藏 星际枪骑兵 TAC 维科洛 战争特别版",
       "en": "MISC Starlancer TAC Wikelo War Special",
       "localizationSource": "official_global_ini"
+    },
+    "misc_starlite_collector_industrial": {
+      "zh": null,
+      "en": "MISC Starlite Wikelo Work Special",
+      "localizationSource": "english_fallback"
     },
     "kap_combat_heavy_arms_02_01_01": {
       "zh": "蒙德 臂甲",
@@ -1109,7 +1156,7 @@
     },
     "rsi_zeus_cl_collector_indust": {
       "zh": "RSI 宙斯 MK II CL 维科洛 工作特别版",
-      "en": "RSI Zeus Mk II CL",
+      "en": "RSI Zeus Mk II CL Wikelo Work Special",
       "localizationSource": "official_global_ini"
     },
     "rsi_zeus_es_collector_indust": {

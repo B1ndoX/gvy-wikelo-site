@@ -6,10 +6,12 @@
   "sourceVersion": {
     "label": "4.10.2",
     "series": "4.10",
-    "matchedLiveVersion": "4.10.3 LIVE.13220821",
-    "verification": "series-only; source does not identify an exact LIVE build"
+    "matchedLiveVersion": null,
+    "targetLiveVersion": "5.0.0 LIVE.13468618",
+    "localizationPending": true,
+    "verification": "older localization series; use verified keyed names and English fallback, not exact LIVE localization"
   },
-  "generatedAt": "2026-11-21T04:35:08.108Z",
+  "generatedAt": "2026-12-19T05:25:49.861Z",
   "note": "Project-scoped derivative of the read-only official Simplified Chinese global.ini. It keeps all official item/vehicle names and Wikelo contract keys so remote LIVE refreshes can localize newly introduced records without the local source file.",
   "entries": {
     "bitzeros_recoveritem_generic_desc_001": {
