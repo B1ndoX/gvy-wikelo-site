@@ -1,18 +1,16 @@
 {
   "sourcePath": "nas:/volume1/docker/starcitizen-shared-input/localization/data/localization/chinese_(simplified)/global.ini",
-  "sourceSha256": "07ced37f52a41f45f2f6dee1cae551bbc8c660a66264617987a39d039f670818",
-  "sourceUpdatedAt": "2026-11-13T14:24:20+00:00",
-  "sourceCommit": "f0e903dadf729a46d24c4e83ea41503f5dfb42be",
+  "sourceSha256": "9f819a354bb1d0eba91a002957af96a333277a93a8d3eefc0524dab3484f6456",
+  "sourceUpdatedAt": "2026-12-19T13:19:35+00:00",
+  "sourceCommit": "492c0b9be6af3bac2affbdd59b37e914695960c9",
   "usingDerivedSnapshot": false,
   "sourceVersion": {
-    "label": "4.10.2",
-    "series": "4.10",
-    "matchedLiveVersion": null,
-    "targetLiveVersion": "5.0.0 LIVE.13468618",
-    "localizationPending": true,
-    "verification": "older localization series; use verified keyed names and English fallback, not exact LIVE localization"
+    "label": "5.0：新视野",
+    "series": "5.0",
+    "matchedLiveVersion": "5.0.0 LIVE.13468618",
+    "verification": "series-only; source does not identify an exact LIVE build"
   },
-  "generatedAt": "2026-12-19T05:25:20.887Z",
+  "generatedAt": "2026-12-21T00:23:23.669Z",
   "entries": {
     "basl_combat_light_helmet_02_01_01": {
       "zh": "王牌截击者 头盔",
@@ -60,9 +58,9 @@
       "localizationSource": "official_global_ini"
     },
     "aegs_tiburon_collector_military": {
-      "zh": null,
+      "zh": "圣盾 狂鲨 维科洛 战争特别版",
       "en": "Aegis Tiburon Wikelo War Special",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "qrt_combat_heavy_arms_02_02_01": {
       "zh": "阿纳 臂甲 大地",
@@ -470,19 +468,19 @@
       "localizationSource": "official_global_ini"
     },
     "drak_ironclad_assault_collector_military": {
-      "zh": null,
+      "zh": "德雷克 铁甲 突袭 维科洛 战争特别版",
       "en": "Drake Ironclad Assault Wikelo War Special",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "drak_ironclad_collector_industrial": {
-      "zh": null,
+      "zh": "德雷克 铁甲 维科洛 工作特别版",
       "en": "Drake Ironclad Wikelo Work Special",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "drak_pitbull_collector_stealth": {
-      "zh": null,
+      "zh": "德雷克 斗牛犬 维科洛 鬼祟特别版",
       "en": "Drake Pitbull Wikelo Sneak Special",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "food_icecream_eff_01_fatfree_a": {
       "zh": "埃尔默农庄无脂冰淇淋",
@@ -720,14 +718,14 @@
       "localizationSource": "official_global_ini"
     },
     "carryable_2h_cy_collectormaterial_003": {
-      "zh": null,
+      "zh": "超材料测试 #173",
       "en": "Metamaterial Test #173",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "carryable_2h_cy_collectormaterial_006": {
-      "zh": null,
+      "zh": "超材料测试 #188",
       "en": "Metamaterial Test #188",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "carryable_1h_cy_physical_currency_scrip_merc_1": {
       "zh": "雇佣兵公会凭证",
@@ -775,9 +773,9 @@
       "localizationSource": "official_global_ini"
     },
     "misc_starlite_collector_industrial": {
-      "zh": null,
+      "zh": "武藏 星光 维科洛 工作特别版",
       "en": "MISC Starlite Wikelo Work Special",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "kap_combat_heavy_arms_02_01_01": {
       "zh": "蒙德 臂甲",

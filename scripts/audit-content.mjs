@@ -8,7 +8,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const generatedDir = path.join(projectRoot, "src/data/generated");
 const reportPath = path.join(projectRoot, "data/audits/content-audit.json");
 const CJK_RE = /[\u3400-\u9fff]/;
-const INTERNAL_RE = /<\/?(?:EM\d*|TUT\w*)>|\b(?:TheCollector_|carryable_|harvestable_|bp_reward_|fps_consumable_)|(?:static-bundle|source-snapshots|\.cache\/)/i;
+import { INTERNAL_TEXT as INTERNAL_RE } from "./lib/localization.mjs";
 const PLAYER_FACING_INTERNAL_RE = /公开(?:数据|资料|来源|商品接口)|结构化来源|来源合同|来自这些合同|内部任务占位|主数据|交叉校验|单一来源|待核验|物品资料版本/;
 
 async function readJson(name) {
@@ -69,6 +69,9 @@ async function main() {
   if (internalTradeText.length) errors.push({ code: "internal-trade-text", ids: internalTradeText.map((trade) => trade.id) });
   const internalItemText = items.filter((item) => [item.name.zh, item.name.en, item.descriptionZh, ...item.acquisition.flatMap((method) => [method.label, method.location])].filter(Boolean).some((value) => INTERNAL_RE.test(value)));
   if (internalItemText.length) errors.push({ code: "internal-item-text", ids: internalItemText.map((item) => item.id) });
+  const internalMaterials = items.filter(item => item.crafting?.ingredients?.some(({ name }) =>
+    [name.zh, name.en].some(value => value && INTERNAL_RE.test(value))));
+  if (internalMaterials.length) errors.push({ code: "internal-material-text", ids: internalMaterials.map(item => item.id) });
   const internalAcquisitionCopy = items.filter((item) => item.acquisition
     .flatMap((method) => [method.label, method.location])
     .filter(Boolean)

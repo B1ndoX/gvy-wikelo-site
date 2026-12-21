@@ -78,6 +78,8 @@ React + TypeScript + Vite 构建静态前端，生产不需要常驻 Node 服务
 
 ## 官方汉化输入
 
+由用户手动将官方包放入 NAS。本站只读现有同步结果；汉化 SHA 变化由原刷新流程重新检查。名称提取在 localization.mjs 统一处理首行末尾的声望/蓝图附注，异常单项隔离，不改变原始包。reviewed-location-names.json 中 terminalLabels 将已核实的缩写还原为完整英文名后交给原翻译链路，不能用同名店推断终端身份。无星图记录的单品别名额外核对商品 URL。
+
 保留同一NAS官方输入供机器人和两个工具站消费：机器人经共享输入只读挂载读取，两站经既有汉化同步服务进入各自固定commit分支。本站补充映射不改NAS原件、不改变其他项目读取链路。
 
 生产本机 reader 是 [localization.mjs](scripts/lib/localization.mjs) 的 `loadRefreshLocalization`，只读 `nas:/volume1/docker/starcitizen-shared-input/localization/data/localization/chinese_(simplified)/global.ini`。云端锁定本仓 `nas-localization` commit，取同 commit 的 `source.json/global.ini.gz`，验证解压长度、SHA-256、标识/系列；原始 INI 不入 main/dist。

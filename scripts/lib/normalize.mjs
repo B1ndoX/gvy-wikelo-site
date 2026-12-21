@@ -1,4 +1,4 @@
-import { buildContractLocalizationResolver, cleanLocalizedName, resolveEntityLocalization } from "./localization.mjs";
+import { buildContractLocalizationResolver, cleanLocalizedName, resolveEntityLocalization, retainVerifiedName } from "./localization.mjs";
 
 const DUMPERS_URL = "https://dumpers-repo.com/wikelo/";
 const WIKI_URL = "https://starcitizen.tools/Wikelo";
@@ -95,7 +95,9 @@ function compareWithSecondary(primary, secondary, patch) {
   return { status: conflicts.length ? "conflict" : "verified", conflicts };
 }
 
-export function normalizeTrades({ dumperData, secondaryTrades, secondaryPatch = "unknown", localization, gameVersion, fetchedAt }) {
+export function normalizeTrades({ dumperData, secondaryTrades, secondaryPatch = "unknown", localization, gameVersion, fetchedAt, previousTrades = [], previousItems = [] }) {
+  const priorTrades = new Map(previousTrades.map(t => [t.id, t]));
+  const priorItems = new Map(previousItems.map(i => [i.id, i]));
   const standings = dumperData.standings || {};
   const resolveContractName = buildContractLocalizationResolver(localization);
   const secondaryByTitle = new Map((secondaryTrades || []).map((trade) => [normalizeText(trade.missionName), trade]));
@@ -106,6 +108,7 @@ export function normalizeTrades({ dumperData, secondaryTrades, secondaryPatch = 
       ...(trade.rewards || []).map((raw) => lineItem(raw, localization, { isGameBound: raw.kind === "vehicle" })),
       ...blueprintItems(trade, localization),
     ];
+    for (const entry of [...requirements, ...rewards]) retainVerifiedName(entry, priorItems.get(entry.id));
     const name = resolveContractName(trade, rewards.map((reward) => reward.name));
     const standing = trade.minStanding ? standings[trade.minStanding] : null;
     const secondary = secondaryByTitle.get(normalizeText(trade.title));
@@ -128,6 +131,7 @@ export function normalizeTrades({ dumperData, secondaryTrades, secondaryPatch = 
       validationStatus: "pending",
       conflicts: [],
     };
+    retainVerifiedName(record, priorTrades.get(record.id));
     const validation = compareWithSecondary(record, secondary, secondaryPatch);
     record.validationStatus = validation.status;
     record.conflicts = validation.conflicts;

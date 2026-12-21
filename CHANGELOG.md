@@ -1,5 +1,10 @@
 # 维科洛开发与发布日志
 
+## 2026-12-21 · 汉化附注与自动恢复
+
+- [失败运行 50683942565](https://github.com/B1ndoX/gvy-wikelo-site/actions/runs/50683942565)：5.0.0 已发布后，增强汉化首行附加声望标签，涉及 4 笔交易、3 个物品。统一名称处理及稳定身份回退，保留原始证据与公开内容审计。看门狗对近期同提交内容失败退避，主任务频率不变。
+- 对照两批 Wiki 终端记录恢复缩写，区分同名的蒂奇飞船店与物品店。新增 7 个官方中文名；物品图片与交易核心事实不变。真实刷新两次六份文件哈希一致。20 组 196 项、本机审计、Schema、构建和 Chrome 八档检查通过。备份基线 38e1e8a，标签 backup-before-wikelo-l10n-20261221；云端结果查本次交接中的运行入口。
+
 ## 2026-12-14 · 刷新、恢复和查询治理
 
 - 基线 fa8161a；保留原现场及历史 stash，归并既有文档整理。回退标签 `backup-before-governance-20261214`。现场与发布验收文件：`/Users/bindox/Documents/Codex/Backups/wikelo-governance-20261214.SRLjCN/`（before.tar.gz、cleanup-review.md、production.json；以实际核验结果为准）。

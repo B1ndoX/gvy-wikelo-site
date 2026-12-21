@@ -1,12 +1,12 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-19T05:25:20.887Z",
+  "generatedAt": "2026-12-21T00:23:23.669Z",
   "gameVersion": "5.0.0 LIVE.13468618",
   "totals": {
     "trades": 93,
     "items": 298,
     "requirementItems": 125,
-    "localizedItems": 289,
+    "localizedItems": 296,
     "localizedTrades": 88,
     "localizedCraftingIngredients": 294,
     "requirementItemsWithImages": 123,
@@ -27,15 +27,8 @@
     {
       "code": "item-localization-fallback",
       "ids": [
-        "aegs_tiburon_collector_military",
         "bp_reward_collectormaterial_003",
-        "bp_reward_collectormaterial_006",
-        "drak_ironclad_assault_collector_military",
-        "drak_ironclad_collector_industrial",
-        "drak_pitbull_collector_stealth",
-        "carryable_2h_cy_collectormaterial_003",
-        "carryable_2h_cy_collectormaterial_006",
-        "misc_starlite_collector_industrial"
+        "bp_reward_collectormaterial_006"
       ]
     },
     {

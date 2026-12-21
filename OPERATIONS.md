@@ -72,6 +72,8 @@ npm run preview -- --host 127.0.0.1 --port 4175 --strictPort
 
 ## 自动任务检查
 
+同一 main 提交近期失败在 Audit public content 时，看门狗推迟 6 小时内的重复补发，不暂停主调度。其他失败仍按原超时恢复。先查失败 artifact 中交易、物品及审计错误和对应输入 commit；不要重跑旧提交冒充新版本验证。获授权后在 main 使用 force_refresh=true 并绑定 expected_live_version 验证完整抓取。没有候选时检查刷新输出、指纹与无提交，不把跳过的步骤记作已执行。
+
 频率/缓存/分支职责的唯一说明见 [README 刷新链路](README.md#刷新链路与负责人)。只读核对实际运行，不用稳定数据时间代替心跳：
 
 ```bash

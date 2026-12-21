@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import dumperData from "./fixtures/dumper.json";
 import secondaryTrades from "./fixtures/secondary.json";
-import { parseOfficialLocalizationText } from "../scripts/lib/localization.mjs";
+import { firstChineseLine, parseOfficialLocalizationText } from "../scripts/lib/localization.mjs";
 import { normalizeTrades } from "../scripts/lib/normalize.mjs";
 import { parseAssignedLiteral, parseAssignedLiteralBySourceLabel } from "../scripts/lib/parse-static.mjs";
 import { isVersionOlder, versionFromHtml } from "../scripts/lib/version.mjs";
@@ -14,6 +14,35 @@ const localization = {
 };
 
 describe("source parsing and normalization fixtures", () => {
+  it("removes only complete trailing reputation and blueprint annotations from the name line", () => {
+    for (const zh of ["ATLS 冷铁", "ATLS 警示线", "ATLS 雪地", "维科洛抵达这个星系", "珍珠（AAA 级）", "护甲 S2 蓝图"]) {
+      expect(firstChineseLine(zh + "<EM3>20 REP</EM3><EM4>[蓝图]</EM4>\\n[兑换]")).toBe(zh);
+    }
+    for (const invalid of ["ATLS<EM3>20 REP</EM3>", "雪地<EM3>20 REP</EM4>", "雪地<TUT_1>", "雪地<EM2>型号</EM2>", "雪地（"]) {
+      expect(firstChineseLine(invalid + "\\n第二行")).toBeNull();
+    }
+  });
+
+  it("recovers a verified name only for the same id and title, without inheriting old recipe facts", () => {
+    const run = (value: string, previous: any[] = [], title = "ATLS Orange Line") => normalizeTrades({
+      dumperData: { trades: [{ id: "trade", title, debugName: "TheColllector_Vehicle_Ground_ATLS_OrangeNGrey",
+        repReward: 55, rewards: [{ entityClass: "argo_atls_geo_collector_grad02", name: title, amount: 2 }] }] },
+      localization: { entries: parseOfficialLocalizationText("TheCollector_Mod_ATLS_Geo_Grad2_Name,P=" + value) },
+      previousTrades: previous, previousItems: previous.flatMap(t => t.rewards), secondaryTrades: [],
+      gameVersion: "5.0.0 LIVE.13468618", fetchedAt: "fixture",
+    });
+    const fresh = run("ATLS 警示线<EM3>20 REP</EM3>");
+    expect(fresh[0].name.zh).toBe("ATLS 警示线");
+    expect(fresh[0].reputationGain).toBe(55);
+    fresh[0].rewards[0].quantity = 999;
+    const invalid = "坏标签<EM3>20 REP";
+    const retained = run(invalid, fresh);
+    expect(retained[0].name).toEqual(fresh[0].name);
+    expect(retained[0].rewards[0]).toMatchObject({ quantity: 2, name: { zh: "ATLS 警示线" } });
+    expect(run(invalid, fresh, "Other model")[0].name.zh).toBeNull();
+    expect(run(invalid)[0].rewards[0].name.localizationSource).toBe("english_fallback");
+    expect(run("ATLS 新译名", retained)[0].rewards[0].name.zh).toBe("ATLS 新译名");
+  });
   it("parses an assigned JSON literal without executing the source bundle", () => {
     const source = readFileSync(resolve(process.cwd(), "tests/fixtures/static-bundle.js"), "utf8");
     const parsed = parseAssignedLiteral(source, "var Ps=");

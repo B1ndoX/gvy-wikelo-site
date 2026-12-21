@@ -133,7 +133,8 @@ async function main() {
   official.metadata.sourceVersion = assertLocalizationSeries(official.entries, gameVersion);
   setOfficialLocationSource(official.entries);
   console.log(`Localization: ${official.metadata.sourcePath}; SHA256 ${official.metadata.sourceSha256}; ${official.metadata.sourceVersion.verification}`);
-  const trades = normalizeTrades({ dumperData, secondaryTrades, secondaryPatch: secondaryPatch.patch, localization: official, gameVersion, fetchedAt });
+  const trades = normalizeTrades({ dumperData, secondaryTrades, secondaryPatch: secondaryPatch.patch, localization: official, gameVersion, fetchedAt,
+    previousTrades: previousTrades?.trades, previousItems: previousItems?.items });
   const wikiImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/wiki-contract-images.json"));
   const aiRedrawItemImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/ai-redraw-item-images.json"));
   const wikiItemImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/wiki-item-images.json"));

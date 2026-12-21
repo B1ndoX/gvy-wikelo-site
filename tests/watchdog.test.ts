@@ -12,7 +12,7 @@ const script = workflow.split("      - name: Recover an overdue refresh check\n"
 const now = "2026-10-19T05:00:00Z";
 const success = { status: "completed", conclusion: "success", created_at: "2026-10-18T12:00:00Z", updated_at: "2026-10-19T04:00:00Z" };
 
-function runWatchdog(runs: object[], apiFailure = false) {
+function runWatchdog(runs: object[], apiFailure = false, failedStep = "") {
   const directory = mkdtempSync(join(tmpdir(), "wikelo-watchdog-test-"));
   try {
     writeFileSync(join(directory, "runs.json"), JSON.stringify({ workflow_runs: runs }));
@@ -21,7 +21,8 @@ function runWatchdog(runs: object[], apiFailure = false) {
 const fs=require('node:fs');
 if(process.argv[2]==='api'){
   if(process.env.WATCHDOG_TEST_API_FAILURE==='true')process.exit(1);
-  process.stdout.write(fs.readFileSync(process.env.WATCHDOG_TEST_RUNS));
+  if(process.argv[3].endsWith('/jobs'))process.stdout.write(JSON.stringify({jobs:[{steps:[{name:process.env.FAILED_STEP,conclusion:'failure'}]}]}));
+  else process.stdout.write(fs.readFileSync(process.env.WATCHDOG_TEST_RUNS));
 }else if(process.argv.slice(2,4).join(' ')==='workflow run'){
   fs.appendFileSync(process.env.WATCHDOG_TEST_DISPATCH,JSON.stringify(process.argv.slice(2))+'\\n');
 }else process.exit(2);
@@ -38,7 +39,7 @@ console.log(seconds);
       REFRESH_WORKFLOW: "refresh-data.yml", MAX_REFRESH_AGE_SECONDS: "28800",
       GITHUB_STEP_SUMMARY: join(directory, "summary"), WATCHDOG_TEST_NOW: now,
       WATCHDOG_TEST_RUNS: join(directory, "runs.json"), WATCHDOG_TEST_DISPATCH: join(directory, "dispatch"),
-      WATCHDOG_TEST_API_FAILURE: String(apiFailure),
+      WATCHDOG_TEST_API_FAILURE: String(apiFailure), FAILED_STEP: failedStep, GITHUB_SHA: "current",
     } });
     let dispatch = "";
     try { dispatch = readFileSync(join(directory, "dispatch"), "utf8"); } catch { /* No dispatch expected on healthy/blocked paths. */ }
@@ -49,6 +50,18 @@ console.log(seconds);
 }
 
 describe("existing refresh watchdog recovery", () => {
+  it("backs off only a recent content rejection on the same revision, then retries", () => {
+    const failure = { ...success, conclusion: "failure", id: 42, head_sha: "current" };
+    const audit = "Audit public content";
+    expect(primary).toContain("name: " + audit);
+    const deferred = runWatchdog([failure], false, audit);
+    expect(deferred.status).toBe(0);
+    expect(deferred.stdout).toContain("defer duplicate");
+    expect(deferred.dispatch).toBe("");
+    expect(runWatchdog([failure], false, "Fetch sources").dispatch).not.toBe("");
+    expect(runWatchdog([{ ...failure, head_sha: "old" }], false, audit).dispatch).not.toBe("");
+    expect(runWatchdog([{ ...failure, updated_at: "2026-10-18T23:00:00Z" }], false, audit).dispatch).not.toBe("");
+  });
   it("checks only GitHub metadata hourly while preserving the primary 6-hour cadence", () => {
     expect(workflow).toContain('cron: "53 * * * *"');
     expect(primary).toContain('cron: "23 */6 * * *"');

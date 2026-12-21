@@ -67,6 +67,20 @@ jobs:
             exit 0
           fi
 
+          # A public-content failure is deterministic for the same inputs.
+          # Leave scheduled checks untouched; never turn a failed run green.
+          latest="$(jq -c '[.workflow_runs[] | select(.status == "completed")] | max_by(.updated_at // .created_at)' <<<"$runs_json")"
+          if jq -e '.conclusion == "failure" and .head_sha == env.GITHUB_SHA and .id != null' <<<"$latest" >/dev/null; then
+            failed_epoch="$(date -u -d "$(jq -r '.updated_at // .created_at' <<<"$latest")" +%s)"
+            if (( now_epoch - failed_epoch < 21600 )); then
+              run_id="$(jq -r '.id' <<<"$latest")"
+              jobs="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/jobs")"
+              if jq -e 'any(.jobs[].steps[]?; .name == "Audit public content" and .conclusion == "failure")' <<<"$jobs" >/dev/null; then
+                echo "::warning::Content audit blocked run $run_id; defer duplicate recovery until the next six-hour check."
+                exit 0
+              fi
+            fi
+          fi
           echo "The primary refresh check is overdue; dispatching a recovery run."
           gh workflow run "$REFRESH_WORKFLOW" \
             --repo "$GITHUB_REPOSITORY" \

@@ -255,6 +255,11 @@ export function parseOfficialLocalizationText(text) {
   return entries;
 }
 
+// Presentation annotations in enhanced global.ini are not recipe facts.
+// Only consume known, paired suffixes. Unknown markup invalidates this name,
+// never the verified raw input or the other names in the same release.
+export const INTERNAL_TEXT = /[<>]|\b(?:TheCollector_|carryable_|harvestable_|bp_reward_|fps_consumable_)|(?:static-bundle|source-snapshots|\.cache\/)/i;
+
 export function firstChineseLine(value) {
   const lines = String(value ?? "")
     .split(/\\n|\r?\n/)
@@ -263,8 +268,9 @@ export function firstChineseLine(value) {
   // Approved enhanced / fully Chinese inputs put the name on the first line.
   // Later lines are specifications, exchange annotations, or descriptions;
   // never promote them to a name when the actual name is an English model.
-  const line = lines[0];
-  if (!line || !CJK_RE.test(line)) return null;
+  const line = lines[0]?.replace(/(?:\s*<(EM\d*)>\s*(?:[+-]?\d+(?:[.,]\d+)*\s*REP|\[蓝图\])\s*<\/\1>)+$/i, "").trim();
+  if (!line || !CJK_RE.test(line) || INTERNAL_TEXT.test(line)) return null;
+  if ((line.match(/[（(]/g)?.length ?? 0) !== (line.match(/[）)]/g)?.length ?? 0)) return null;
   // A name line can contain an English brand followed by [中文].
   // Only unwrap an entirely non-Chinese prefix and a complete Chinese bracket;
   // preserve manufacturer codes and brackets within a real Chinese name.
@@ -401,6 +407,15 @@ export function buildContractLocalizationResolver(localization) {
     if (zh) return { zh, en: trade.title, localizationSource: "official_global_ini", key: entry.key };
     return { zh: null, en: trade.title, localizationSource: "english_fallback", key: null };
   };
+}
+
+export function retainVerifiedName(entry, previous) {
+  if (!previous || !entry.id || entry.id !== previous.id || !entry.name.en?.trim() ||
+      entry.name.en !== previous.name.en || entry.name.localizationSource !== "english_fallback" ||
+      !["official_global_ini", "manual", "citizen_zh"].includes(previous.name.localizationSource) ||
+      !previous.name.zh || firstChineseLine(previous.name.zh) !== previous.name.zh) return;
+  console.warn("Retaining previously verified translation:", entry.id);
+  entry.name = { ...previous.name };
 }
 
 export function cleanLocalizedName(name) {

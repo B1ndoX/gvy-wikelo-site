@@ -108,6 +108,20 @@ export const TERMINAL_ALIASES = {
   "Guns Starlight": { canonical: "Guns - Starlight Service Station", terminalId: 452, locationId: "a8b1ec44-6287-4687-9a56-476663db591a" },
 };
 
+export function terminalLabel(shop) {
+  const match = reviewedNames.terminalLabels[shop.terminal_id];
+  if (Array.isArray(match)) {
+    const [code, uuid, compact, full, itemUrl] = match;
+    // Some item-only rows never carried a starmap UUID. Require the exact
+    // reviewed product URL as well as terminal ID and label in that case.
+    const identity = uuid ? shop.terminal_code === code && shop.starmap_location?.uuid === uuid
+      : itemUrl && shop.uex_link === itemUrl && shop.starmap_location == null &&
+        (shop.terminal_code === null || shop.terminal_code === code);
+    if (identity && shop.terminal_name === compact) return full;
+  }
+  return shop.terminal_name || shop.starmap_location?.name;
+}
+
 export function deriveOfficialLocations(entries) {
   const locations = Object.fromEntries(Object.entries(LOCATION_KEYS).map(([english, key]) => {
     const entry = entries.get(key.toLowerCase());

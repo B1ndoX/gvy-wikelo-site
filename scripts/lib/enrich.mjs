@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { fetchJson, sha256 } from "./http.mjs";
-import { resolveEntityLocalization } from "./localization.mjs";
+import { resolveEntityLocalization, retainVerifiedName } from "./localization.mjs";
 import { localizeLocationText } from "./location-localization.mjs";
+import { terminalLabel } from "./official-location-source.mjs";
 import { acceptableLive } from "./version.mjs";
 import { rejectedImage } from "./image-refresh.mjs";
 
@@ -212,7 +213,7 @@ function acquisitionFrom(record, commodity, rewardTrades, crafting, overrides = 
   const methods = [...overrides];
   const purchases = record?.uex_prices?.purchase || [];
   if (purchases.length) {
-    const { locations, total } = stableLocationSummary(purchases.map((shop) => shop.terminal_name || shop.starmap_location?.name));
+    const { locations, total } = stableLocationSummary(purchases.map(terminalLabel));
     const prices = purchases.map((shop) => shop.price_buy).filter(Number.isFinite);
     const first = purchases[0];
     methods.push({
@@ -287,6 +288,10 @@ export async function buildItemIndex({ trades, localization, cacheDir, wikiImage
       const hasBuiltInRoute = Boolean(record?.uex_prices?.purchase?.length || record?.is_lootable || record?.is_craftable || entry.rewardedBy.length || acquisitionOverrides[entry.id]?.acquisition?.length);
       const commodity = entry.requiredBy.length && !hasBuiltInRoute ? await commodityRecord(entry, cacheDir, live) : null;
       const crafting = await craftingFrom(record, cacheDir, localization, live);
+      const priorIngredients = previousById.get(entry.id)?.crafting?.ingredients;
+      for (const ingredient of crafting?.ingredients ?? []) {
+        retainVerifiedName(ingredient, priorIngredients?.find(old => old.id === ingredient.id));
+      }
       const rewardTradeImage = entry.rewardedBy.map((relation) => wikiImageByTitle.get(relation.tradeName.en.toLowerCase()))
         .find(image => image?.itemIds?.includes(entry.id));
       const pinnedItemImage = wikiItemImageById.get(entry.id);

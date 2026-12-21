@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { localizeLocationText, remainingUnlocalizedLocationTokens, reviewedLocationExceptions } from "../scripts/lib/location-localization.mjs";
-import { assertLocalizationSeries, deriveOfficialLocations } from "../scripts/lib/official-location-source.mjs";
+import { assertLocalizationSeries, deriveOfficialLocations, terminalLabel } from "../scripts/lib/official-location-source.mjs";
 import source from "../data/localization/official-global-derived.json";
 import items from "../src/data/generated/items.json";
 import shopTerminals from "./fixtures/shop-terminals.json";
@@ -12,6 +12,20 @@ import { sameOfficialEntries, sameOfficialSnapshot } from "../scripts/generate-l
 const currentLocations = deriveOfficialLocations(new Map(Object.entries(source.entries)));
 
 describe("official location localization", () => {
+  it("resolves shortened terminal labels by verified identity, not shared display text", () => {
+    const shop = { terminal_name: "Teach's Levski", terminal_id: 791, terminal_code: "TSSLEV",
+      starmap_location: { uuid: "468d4102-a210-47b5-8bc3-084f791a173c" } };
+    expect(terminalLabel(shop)).toBe("Teach's Ship Shop - Levski");
+    expect(terminalLabel({ ...shop, terminal_id: 790, terminal_code: "TISLEV" })).toBe("Teach's Item Shop - Levski");
+    for (const changed of [{ terminal_id: 790 }, { terminal_code: "other" }, { starmap_location: { uuid: "other" } }]) {
+      expect(terminalLabel({ ...shop, ...changed })).toBe(shop.terminal_name);
+    }
+    expect(terminalLabel({ ...shop, terminal_name: "new" })).toBe("new");
+    const counter = { terminal_id: 554, terminal_name: "Torpedo Area 18", terminal_code: null,
+      starmap_location: null, uex_link: "https://uexcorp.space/items/info?name=vestal-water&tab=about" };
+    expect(terminalLabel(counter)).toBe("Torpedo Burrito - Area 18");
+    expect(terminalLabel({ ...counter, uex_link: "other" })).toBe(counter.terminal_name);
+  });
   it("uses official keys for the reported frontier shops", () => {
     expect(localizeLocationText("可购买地点：Shop Terminal - Bullock's Reach、Shop Terminal - Kinder Plots、Shop Terminal - The Yard、Shop Terminal - Shepherd's Rest"))
       .toBe("可购买地点：商店终端 - 犍牛原、商店终端 - 容善镇、商店终端 - “庭院”、商店终端 - 牧人驿站");
