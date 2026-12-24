@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "sourcePath": "/volume1/docker/starcitizen-shared-input/localization/data/localization/chinese_(simplified)/global.ini",
-  "sha256": "9f819a354bb1d0eba91a002957af96a333277a93a8d3eefc0524dab3484f6456",
-  "byteLength": 11497362,
+  "sha256": "b670096b46a87358c0b2b52f8296cd45a095836c6331c2eb4e9c63b067035ecb",
+  "byteLength": 11463366,
   "versionLabel": "5.0：新视野",
   "versionPrecision": "major-minor-only",
-  "sourceUpdatedAt": "2026-12-19T13:19:35+00:00"
+  "sourceUpdatedAt": "2026-12-24T16:23:02+00:00"
 }
