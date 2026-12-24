@@ -3,7 +3,7 @@
   "availableVersions": [
     "5.0.0 LIVE.13468618"
   ],
-  "generatedAt": "2026-12-21T00:23:23.669Z",
+  "generatedAt": "2026-12-24T23:02:41.015Z",
   "totalTrades": 93,
   "totalItems": 298,
   "imageCoverage": 0.8993288590604027,
@@ -19,47 +19,47 @@
       "url": "https://dumpers-repo.com/wikelo/",
       "status": "ok",
       "updatedAt": "2026-12-19T02:05:27.881Z",
-      "checkedAt": "2026-12-21T00:23:23.669Z",
+      "checkedAt": "2026-12-24T23:02:41.015Z",
       "note": null
     },
     {
       "url": "https://wikelotrades.com/how-it-works",
       "status": "ok",
       "updatedAt": "2026-06-04 06:59:50 UTC",
-      "checkedAt": "2026-12-21T00:23:23.669Z",
+      "checkedAt": "2026-12-24T23:02:41.015Z",
       "note": "Latest published secondary patch: 4.8.1"
     },
     {
       "url": "https://starcitizen.tools/Wikelo",
       "status": "ok",
       "updatedAt": "2026-07-14T14:39:00.000Z",
-      "checkedAt": "2026-12-21T00:23:23.669Z",
+      "checkedAt": "2026-12-24T23:02:41.015Z",
       "note": null
     },
     {
       "url": "https://starcitizen.tools/Wikelo_Emporium",
       "status": "snapshot",
       "updatedAt": "2025-08-09T16:35:00.000Z",
-      "checkedAt": "2026-12-21T00:23:23.669Z",
+      "checkedAt": "2026-12-24T23:02:41.015Z",
       "note": "Station list cross-check snapshot."
     },
     {
       "url": "https://api.star-citizen.wiki",
       "status": "ok",
       "updatedAt": null,
-      "checkedAt": "2026-12-21T00:23:23.669Z",
+      "checkedAt": "2026-12-24T23:02:41.015Z",
       "note": "Default API version: 4.10.3-LIVE.13165946"
     },
     {
       "url": "https://api.sc-market.space/api/v2",
       "status": "ok",
       "updatedAt": "2026-12-20T03:26:36.215Z",
-      "checkedAt": "2026-12-21T00:23:23.669Z",
+      "checkedAt": "2026-12-24T23:02:41.015Z",
       "note": "Public secondary game-data API: 5.0.0-LIVE.13459838. Player listing prices are not imported into fixed Wikelo recipes."
     }
   ],
   "anomalies": [],
   "publishEligible": true,
   "usageMode": "offline query; no account or upload",
-  "sourceFingerprint": "010ea7a08d60bb7cc89e0fe0317259465a23235f0328fdd6e8feb3cc942a8a5f"
+  "sourceFingerprint": "7e9a5dba3e3c07882226dc1c5b0e3311df7e1687a8180169b68a27dbbd8a8dd1"
 }

@@ -1,8 +1,8 @@
 {
   "sourcePath": "nas:/volume1/docker/starcitizen-shared-input/localization/data/localization/chinese_(simplified)/global.ini",
-  "sourceSha256": "9f819a354bb1d0eba91a002957af96a333277a93a8d3eefc0524dab3484f6456",
-  "sourceUpdatedAt": "2026-12-19T13:19:35+00:00",
-  "sourceCommit": "492c0b9be6af3bac2affbdd59b37e914695960c9",
+  "sourceSha256": "b670096b46a87358c0b2b52f8296cd45a095836c6331c2eb4e9c63b067035ecb",
+  "sourceUpdatedAt": "2026-12-24T16:23:02+00:00",
+  "sourceCommit": "738afdf85d9f78a30041fd890a9358f3e7407e1d",
   "usingDerivedSnapshot": false,
   "sourceVersion": {
     "label": "5.0：新视野",
@@ -10,7 +10,7 @@
     "matchedLiveVersion": "5.0.0 LIVE.13468618",
     "verification": "series-only; source does not identify an exact LIVE build"
   },
-  "generatedAt": "2026-12-21T00:23:23.669Z",
+  "generatedAt": "2026-12-24T23:02:41.015Z",
   "entries": {
     "basl_combat_light_helmet_02_01_01": {
       "zh": "王牌截击者 头盔",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-21T00:23:23.669Z",
+  "generatedAt": "2026-12-24T23:02:41.015Z",
   "items": [
     {
       "id": "basl_combat_light_helmet_02_01_01",
@@ -8553,7 +8553,7 @@
       "imageSourceUrl": "https://api.star-citizen.wiki/items/grassland-quasi-grazer-egg",
       "imageKind": "exact",
       "sourceUrl": "https://api.star-citizen.wiki/items/grassland-quasi-grazer-egg",
-      "sourceUpdatedAt": "2026-11-20T00:22:45.000000Z",
+      "sourceUpdatedAt": "2026-12-24T00:01:55.000000Z",
       "sourceGameVersion": "4.10.3-LIVE.13165946",
       "isLootable": false,
       "isCraftable": false,
@@ -8570,11 +8570,11 @@
         {
           "type": "purchase",
           "label": "商店购买",
-          "location": "可购买地点：商店终端 - “庭院”、商店终端 - 容善镇、商店终端 - 牧人驿站、商店终端 - 犍牛原",
+          "location": "可购买地点：商店 “庭院”、商店 容善镇、商店 牧人驿站、商店 犍牛原",
           "price": 56,
           "currency": "aUEC",
           "sourceUrl": "https://uexcorp.space/items/info?name=grassland-quasi-grazer-egg&tab=about",
-          "sourceUpdatedAt": "2026-09-04T18:51:39+00:00"
+          "sourceUpdatedAt": "2026-12-22T19:03:09+00:00"
         }
       ],
       "crafting": null,
@@ -9483,7 +9483,7 @@
       "imageSourceUrl": "https://api.star-citizen.wiki/items/karna-rifle",
       "imageKind": "exact",
       "sourceUrl": "https://api.star-citizen.wiki/items/karna-rifle",
-      "sourceUpdatedAt": "2026-11-20T00:34:44.000000Z",
+      "sourceUpdatedAt": "2026-12-24T00:01:51.000000Z",
       "sourceGameVersion": "4.10.3-LIVE.13165946",
       "isLootable": true,
       "isCraftable": true,
@@ -9491,7 +9491,7 @@
         {
           "type": "purchase",
           "label": "商店购买",
-          "location": "可购买地点：坦姆尼父子 - 地铁中心 - 罗威尔、护甲店 - 埃弗勒斯空间站、护甲店 - 尼克斯星门 (斯坦顿)、护甲店 - 尼克斯星门 (派罗)、护甲店 - 斯坦顿星门 (尼克斯)、护甲店 - 斯坦顿星门 (派罗)、护甲店 - 泰拉星门 (斯坦顿)、护甲店 - 派罗星门 (尼克斯) 等 11 处",
+          "location": "可购买地点：坦姆尼父子 - 地铁中心 - 罗威尔、护甲店 埃弗勒斯空间站、护甲店 尼克斯星门 (斯坦顿)、护甲店 尼克斯星门 (派罗)、护甲店 斯坦顿星门 (尼克斯)、护甲店 斯坦顿星门 (派罗)、护甲店 泰拉星门 (斯坦顿)、护甲店 派罗星门 (尼克斯) 等 11 处",
           "price": null,
           "currency": "aUEC",
           "sourceUrl": "https://uexcorp.space/items/info?name=karna-rifle&tab=about",
@@ -9504,7 +9504,7 @@
           "price": null,
           "currency": null,
           "sourceUrl": "https://api.star-citizen.wiki/blueprints/karna-rifle",
-          "sourceUpdatedAt": "2026-11-20T00:34:44.000000Z"
+          "sourceUpdatedAt": "2026-12-24T00:01:51.000000Z"
         }
       ],
       "crafting": {
@@ -9553,11 +9553,11 @@
           },
           {
             "title": "Call for Help: [Location]",
-            "sourceUrl": "https://api.star-citizen.wiki/missions/234e8d71-7ae0-4987-94fc-cb7d4ff113d4"
+            "sourceUrl": "https://api.star-citizen.wiki/missions/94be848a-e2a8-4a3e-99f9-f88e1b2a4a7a"
           },
           {
             "title": "Call for Help: [Location]",
-            "sourceUrl": "https://api.star-citizen.wiki/missions/94be848a-e2a8-4a3e-99f9-f88e1b2a4a7a"
+            "sourceUrl": "https://api.star-citizen.wiki/missions/234e8d71-7ae0-4987-94fc-cb7d4ff113d4"
           },
           {
             "title": "Defend Remote Outpost near [NearbyLocation] from Outlaws",
