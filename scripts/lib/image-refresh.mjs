@@ -3,6 +3,7 @@ import path from "node:path";
 import sharp from "sharp";
 import { fetchJson, sha256 } from "./http.mjs";
 import { semanticFingerprint } from "./semantic-fingerprint.mjs";
+import { assertStableDataset } from "./version-datasets.mjs";
 import { acceptableLive } from "./version.mjs";
 
 const API = "https://api.star-citizen.wiki/api";
@@ -33,13 +34,25 @@ export function exactImageRecord(item, record, gameVersion) {
     && acceptableLive(record.version, gameVersion));
 }
 
+// MediaWiki thumbnail paths wrap the original path. Normalize for identity
+// comparisons only; downloads still use the URL supplied by the API.
+function mediaKey(value) {
+  const safe = imageUrl(value);
+  if (!safe) return null;
+  const pathname = decodeURIComponent(new URL(safe).pathname).replaceAll(" ", "_");
+  return pathname.replace(/^\/thumb(\/[^/]+\/[^/]+\/[^/]+)\/[^/]+$/, "$1");
+}
+
 export function imageCandidates(record) {
   const originals = [], thumbnails = [];
   for (const candidate of record?.images ?? []) {
     const original = imageUrl(candidate.original_url);
+    if (candidate.original_url && !original) continue;
     const thumbnail = imageUrl(candidate.thumbnail_url);
     if (original) originals.push({ url: original, sourceUrl: original });
-    if (thumbnail) thumbnails.push({ url: thumbnail, sourceUrl: original || thumbnail });
+    if (thumbnail && (!original || mediaKey(thumbnail) === mediaKey(original))) {
+      thumbnails.push({ url: thumbnail, sourceUrl: original || thumbnail });
+    }
   }
   const unique = new Map();
   for (const entry of [...originals.sort((a, b) => cmp(a.url, b.url)), ...thumbnails.sort((a, b) => cmp(a.url, b.url))]) {
@@ -49,10 +62,12 @@ export function imageCandidates(record) {
 }
 
 export function rejectedImage(item, candidate, rules = []) {
-  return rules.some(rule => rule.id === item.id && (
-    (candidate.localPath && candidate.localPath === rule.localPath)
-    || (candidate.sourceUrl && imageUrl(candidate.sourceUrl) && imageUrl(candidate.sourceUrl) === imageUrl(rule.sourceUrl))
-  ));
+  return rules.some(rule => {
+    if (rule.id !== item.id) return false;
+    if (candidate.localPath && candidate.localPath === rule.localPath) return true;
+    const blocked = mediaKey(rule.sourceUrl);
+    return blocked && (mediaKey(candidate.sourceUrl) === blocked || mediaKey(candidate.url) === blocked);
+  });
 }
 
 export async function inspectImage(bytes, contentType) {
@@ -120,11 +135,7 @@ export function imageQueue(items, state, gameVersion, reviewItemIds = [], now = 
 }
 
 export function imageOnlyDocuments({ tradeDocument, itemDocument, metadata, localization, versionedData, items, generatedAt }) {
-  const version = tradeDocument.gameVersion;
-  if (!/^\d+\.\d+\.\d+ LIVE\.\d+$/.test(version) || metadata.gameVersion !== version
-    || versionedData.datasets?.length !== 1 || versionedData.datasets[0].gameVersion !== version
-    || JSON.stringify(versionedData.datasets[0].items) !== JSON.stringify(itemDocument.items)
-    || JSON.stringify(versionedData.datasets[0].trades) !== JSON.stringify(tradeDocument.trades)) throw new Error("Image refresh requires synchronized LIVE data");
+  assertStableDataset({ tradeDocument, itemDocument, metadata, localization, versionedData });
   if (items.length !== itemDocument.items.length) throw new Error("Images cannot change the item set");
   const withoutImage = ({ imagePath, imageSourceUrl, imageKind, ...rest }) => rest;
   for (let index = 0; index < items.length; index++) {
@@ -137,7 +148,9 @@ export function imageOnlyDocuments({ tradeDocument, itemDocument, metadata, loca
     itemDocument: { ...itemDocument, generatedAt, items },
     versionedData: { ...versionedData, generatedAt, datasets: [{ ...versionedData.datasets[0], generatedAt, items }] },
     metadata: { ...metadata, generatedAt, imageCoverage: items.filter(item => item.imagePath).length / items.length,
-      sourceFingerprint: semanticFingerprint({ gameVersion: version, trades: tradeDocument.trades, items, localizationDictionary: localization.entries }) },
+      sourceFingerprint: items === itemDocument.items ? metadata.sourceFingerprint : semanticFingerprint({
+        gameVersion: tradeDocument.gameVersion, trades: tradeDocument.trades, items, localizationDictionary: localization.entries,
+      }) },
   };
 }
 

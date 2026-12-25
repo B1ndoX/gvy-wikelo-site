@@ -4,13 +4,22 @@ import { createHash } from "node:crypto";
 
 const workflow = readFileSync(`${process.cwd()}/.github/workflows/refresh-data.yml`, "utf8");
 // Exercise the actual checked-in GitHub expressions, not a duplicate policy.
-function condition(name: string, options: { ref?: string; current?: string; remote?: string; changed?: string; candidate?: string; hit?: string; outcome?: string; force?: boolean; primary?: string; primaryCache?: string; cacheable?: string; imageOutcome?: string } = {}) {
+function condition(name: string, options: { ref?: string; current?: string; remote?: string; changed?: string; candidate?: string; hit?: string; outcome?: string; force?: boolean; primary?: string; primaryCache?: string; cacheable?: string; imageOutcome?: string; localizationOutcome?: string; markerOutcome?: string } = {}): boolean {
   const { current = "4.10.1 LIVE.12660092", remote = current, changed = "true", candidate = "false", hit = "false", outcome = "success", force = false, primary = "false", primaryCache = "false", cacheable = "true", imageOutcome = "skipped" } = options;
   const block = workflow.split(`- name: ${name}\n`)[1]?.split("\n      - name:")[0];
   const expression = block?.match(/^\s*if: (.+)$/m)?.[1]?.replace(/^\$\{\{\s*/, "").replace(/\s*\}\}$/, "");
   if (!expression) throw new Error(`Missing workflow condition: ${name}`);
   const evaluate = new Function("github", "steps", "inputs", "success", "always", `return (${expression.replaceAll("outputs.cache-hit", 'outputs["cache-hit"]')})`);
-  return evaluate({ ref: options.ref ?? "refs/heads/main" }, { live_version: { outputs: { current_version: current, remote_version: remote, changed, primary_cacheable: cacheable } }, primary_review: { outcome, outputs: { primary_changed: primary } }, primary_cache: { outputs: { "cache-hit": primaryCache } }, candidate: { outputs: { changed: candidate } }, localization_review: { outputs: { "cache-hit": hit } }, refresh_data: { outcome }, image_refresh: { outcome: imageOutcome } }, { force_refresh: force }, () => outcome === "success", () => true);
+  const restore = "Recall successfully reviewed localization input";
+  const marker = "Mark a no-op input as reviewed without a production commit";
+  const localizationOutcome = options.localizationOutcome ?? (name !== restore && condition(restore, options) ? "success" : "skipped");
+  const markerOutcome = options.markerOutcome ?? (name === "Remember successfully reviewed input" && condition(marker, options) ? "success" : "skipped");
+  return evaluate({ ref: options.ref ?? "refs/heads/main" }, {
+    live_version: { outputs: { current_version: current, remote_version: remote, changed, primary_cacheable: cacheable } },
+    primary_review: { outcome, outputs: { primary_changed: primary } }, primary_cache: { outputs: { "cache-hit": primaryCache } },
+    candidate: { outputs: { changed: candidate } }, localization_review: { outcome: localizationOutcome, outputs: { "cache-hit": hit } },
+    localization_marker: { outcome: markerOutcome }, refresh_data: { outcome }, image_refresh: { outcome: imageOutcome },
+  }, { force_refresh: force }, () => outcome === "success", () => true);
 }
 
 describe("localization no-op cache workflow policy", () => {
@@ -33,6 +42,16 @@ describe("localization no-op cache workflow policy", () => {
     for (const change of [{ candidate: "true" }, { outcome: "failure" }, { outcome: "skipped" }, { force: true }]) {
       expect(condition("Mark a no-op input as reviewed without a production commit", change)).toBe(false);
       expect(condition("Remember successfully reviewed input", change)).toBe(false);
+    }
+  });
+  it("treats failed localization caches as misses and never saves incomplete checkpoints", () => {
+    const failed = { localizationOutcome: "failure", hit: "true" };
+    expect(condition("Refresh staging data and enforce publish gates", failed)).toBe(true);
+    expect(condition("Remember successfully reviewed input", { localizationOutcome: "failure" })).toBe(false);
+    expect(condition("Remember successfully reviewed input", { markerOutcome: "failure" })).toBe(false);
+    for (const id of ["localization_review", "localization_marker", "Remember successfully reviewed input"]) {
+      const block = workflow.split("\n      - name:").find(section => section.includes("id: " + id) || section.startsWith(" " + id + "\n"));
+      expect(block).toContain("continue-on-error: true");
     }
   });
   it("scopes historical no-op reviews to the applied dataset on A -> B -> A switches", () => {
@@ -69,6 +88,28 @@ describe("localization no-op cache workflow policy", () => {
     const name = "Keep a 14-day recoverable stable-data artifact";
     expect(condition(name, { changed: "false", primary: "true", outcome: "failure" })).toBe(true);
     expect(condition(name, { changed: "false", primary: "false" })).toBe(false);
+  });
+  it("skips duplicate artifacts after a localization no-op cache hit unless images change or fail", () => {
+    const name = "Keep a 14-day recoverable stable-data artifact";
+    const cached = { changed: "true", hit: "true", outcome: "skipped", imageOutcome: "success" };
+    expect(condition(name, cached)).toBe(false);
+    expect(condition(name, { ...cached, candidate: "true" })).toBe(true);
+    expect(condition(name, { ...cached, imageOutcome: "failure" })).toBe(true);
+    expect(condition(name, { changed: "true", outcome: "failure" })).toBe(true);
+  });
+
+  it("passes the reviewed semantic fingerprint to the mandatory full-refresh check", () => {
+    const inspect = readFileSync("scripts/check-live-version.mjs", "utf8");
+    const refresh = readFileSync("scripts/refresh-data.mjs", "utf8");
+    expect(inspect).toContain('primary_source_fingerprint=${result.primarySourceFingerprint');
+    expect(workflow).toContain("GVY_EXPECTED_PRIMARY_FINGERPRINT: ${{ steps.primary_review.outputs.primary_source_fingerprint }}");
+    const guard = refresh.indexOf("assertPrimaryRefresh(trades, process.env.GVY_EXPECTED_PRIMARY_FINGERPRINT)");
+    expect(guard).toBeGreaterThan(refresh.indexOf("const trades = normalizeTrades("));
+    expect(guard).toBeLessThan(refresh.indexOf("await buildItemIndex("));
+    for (const name of ["dumperPage", "dumperBundle", "manifest", "secondarySource"]) {
+      const call = refresh.split("const " + name + " = await fetchText(")[1]?.split(";")[0];
+      expect(call).toContain("allowStaleCache: false");
+    }
   });
 
   it("only recalls same-LIVE publications and uses exactly the same code-scoped save key", () => {

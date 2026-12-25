@@ -1,6 +1,7 @@
 import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { inspectImage } from "./lib/image-refresh.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const artifactDir = process.argv[2];
@@ -20,6 +21,7 @@ const importSnapshot = async (snapshotName, label) => {
   let imported = 0;
 
   for (const item of snapshot.items) {
+    if (!item.imageUrl) continue; // User-provided local assets have no remote URL.
     const originalName = sourceName(item.imageUrl);
     const asset = assetList.find((candidate) => decodeURIComponent(candidate.url).includes(originalName));
     if (!asset) continue;
@@ -43,4 +45,8 @@ await importSnapshot("wiki-contract-images.json", "contract");
 await importSnapshot("wiki-item-images.json", "item");
 
 const portrait = assetList.find((asset) => /Wikelo_Hologram/i.test(asset.url));
-if (portrait) await copyFile(portrait.path, path.join(projectRoot, "public/images/wikelo.webp"));
+if (portrait) {
+  const bytes = await readFile(portrait.path);
+  await inspectImage(bytes, "image/webp");
+  await writeFile(path.join(projectRoot, "public/images/wikelo.webp"), bytes);
+}

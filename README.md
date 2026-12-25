@@ -44,7 +44,7 @@ React + TypeScript + Vite 构建静态前端，生产不需要常驻 Node 服务
 | `public/images/`、`public/assets/` | 发布图片、品牌、备案与图标 |
 | `tests/`、`tests/fixtures/` | 数据、刷新、汉化、依赖与查询交互回归 |
 
-默认只展示已发布交易；“交易状态 → 含未发布”可查完整记录，未发布项明确标注。查询覆盖上交和奖励物品的购买地点，地点不是合同交付站点。关联交易跳转不重置原查询；需求数量依次比较 x、SCU、件、套各自合计，不跨单位相加。
+默认只展示已发布交易；“交易状态 → 含未发布”可查完整记录，未发布项明确标注。查询覆盖上交和奖励物品的购买地点、获取说明中明确标记的地点、路线和矿点，不推断合同交付站点。关联交易跳转保留查询、新详情从顶部打开；需求数量依次比较 x、SCU、件、套各自合计，不跨单位相加。
 
 视觉沿用 GVY 青金/深蓝语言，内部模型独立。卡片按可用宽度重排；详情采用紧凑宽度和可用视口高度，长内容内部滚动，少内容不强制满高。载具、护甲、武器/物品按类别和自然画幅适配；现役参数以主题源码为准，旧试调数值只作历史。
 
@@ -65,7 +65,7 @@ React + TypeScript + Vite 构建静态前端，生产不需要常驻 Node 服务
 ## 刷新链路与负责人
 
 1. [主工作流](.github/workflows/refresh-data.yml) 每 6 小时第 23 分钟调用 [check-live-version.mjs](scripts/check-live-version.mjs)，先查精确 LIVE、主 bundle HEAD 发布标识及 NAS 清单；北京时间计划 02:23/08:23/14:23/20:23。
-2. 同 LIVE 未知/变化 bundle 由 [primary-review.mjs](scripts/lib/primary-review.mjs) 安全解析一次、比较配方语义，成功无变化只记可丢弃缓存；相同已审发布无需重取完整 bundle。HEAD/GET 竞态、坏缓存、无验证头按现有防线处理。
+2. 同 LIVE 未知/变化 bundle 由 [primary-review.mjs](scripts/lib/primary-review.mjs) 安全解析、比较配方语义；相同已审发布无需重取完整 bundle。若同轮进入全抓则核对预审指纹，不一致停止、下轮重新读取。强制或新 LIVE 没有同版预审时仍校验完整交易身份、数量与单位。汉化清单每轮刷新，短暂的 Git 连接故障有限重试，后续阶段只复用固定提交。
 3. 新 LIVE、真实配方变化、待校准汉化或显式强制进入 [refresh-data.mjs](scripts/refresh-data.mjs)。[enrich.mjs](scripts/lib/enrich.mjs) 补资料：物品/蓝图按明确身份校验，辅助 LIVE 不得超前，不据此改写主源版本。通用 items 响应若明确 `is_vehicle:true`，同一查找标识继续查询 vehicles 资源，避免把缺少载具商店的通用响应当最终结果；普通物品仍使用 items。 [anomalies.mjs](scripts/lib/anomalies.mjs)/[content-policy.mjs](scripts/lib/content-policy.mjs) 检查异常及旧资料退化。新增地点的英文原名可随有效来源先发布，待汉化项只记刷新日志和内容审计提醒；两处共用 `localizationGaps`，不把翻译覆盖率当精确 LIVE 或来源有效性。
 4. [semantic-fingerprint.mjs](scripts/lib/semantic-fingerprint.mjs) 归一化产品语义、复用未变对象；[version-datasets.mjs](scripts/lib/version-datasets.mjs) 保持唯一 LIVE 与稳定交易/物品同步。旧页面快照不同步，即使语义未变也会先备份再只修复快照。
 5. 完整刷新后或该阶段跳过时，调用同一 [image-refresh.mjs](scripts/lib/image-refresh.mjs)：每轮最多 4 件缺图实体，失败/缺图冷却 24 小时、最早检查优先；身份/精确 LIVE 变化重新排队。已有图不自动替换，蓝图不生成封面。

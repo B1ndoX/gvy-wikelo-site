@@ -79,6 +79,22 @@ describe("bounded image discovery policy", () => {
     expect(imageCandidates(record())[0].url).toBe(url);
     for (const bad of ["http://media.starcitizen.tools/a.png", "https://evil.test/a.png", "https://media.starcitizen.tools:999/a.png", "https://user@media.starcitizen.tools/a.png", "https://media.starcitizen.tools/%50laceholder.png"]) expect(imageUrl(bad)).toBeNull();
   });
+  it("does not restore rejected pictures through aliases, missing originals or thumbnail URLs", async () => {
+    const rules = [{ id: item().id, sourceUrl: url }];
+    const thumb = record().images[0].thumbnail_url;
+    const other = "https://media.starcitizen.tools/b/bb/Other.png";
+    expect(rejectedImage(item(), { url, sourceUrl: other }, rules)).toBe(true);
+    expect(rejectedImage(item(), { sourceUrl: url.replace("Shadowflux_", "%53hadowflux%20") }, rules)).toBe(true);
+    expect(rejectedImage(item(), { sourceUrl: other }, rules)).toBe(false);
+    expect(rejectedImage(item("another"), { sourceUrl: thumb }, rules)).toBe(false);
+    expect(imageCandidates(record()).map((candidate: any) => candidate.url)).toEqual([url, thumb]);
+    expect(imageCandidates({ images: [{ original_url: other, thumbnail_url: thumb }] })).toEqual([{ url: other, sourceUrl: other }]);
+    expect(imageCandidates({ images: [{ original_url: "https://media.starcitizen.tools/placeholder.png", thumbnail_url: other }] })).toEqual([]);
+    const download = vi.fn();
+    await fillMissingImages({ items: [item()], mapping: { ...mapping(), rejectedImages: rules }, gameVersion: LIVE,
+      projectRoot: await temporary(), lookup: async () => ({ ...record(), images: [{ thumbnail_url: thumb }] }), download });
+    expect(download).not.toHaveBeenCalled();
+  });
 });
 
 describe("image byte validation and immutable assets", () => {
@@ -136,12 +152,18 @@ describe("image byte validation and immutable assets", () => {
 });
 
 function baseline() {
-  const tradeDocument = { schemaVersion: "1.0.0", gameVersion: LIVE, generatedAt: "old", sourceStatus: [], trades: [] };
-  const itemDocument = { schemaVersion: "1.0.0", generatedAt: "old", items: [item()] };
-  const metadata = { gameVersion: LIVE, generatedAt: "old", totalTrades: 0, totalItems: 1,
-    sourceFingerprint: semanticFingerprint({ gameVersion: LIVE, trades: [], items: itemDocument.items, localizationDictionary: { [item().id]: item().name } }) };
-  const localization = { entries: { [item().id]: item().name } };
-  const versionedData = { schemaVersion: "1.0.0", generatedAt: "old", datasets: [{ gameVersion: LIVE, generatedAt: "old", sourceStatus: [], trades: [], items: itemDocument.items }] };
+  const generatedAt = new Date(now).toISOString();
+  const sourceStatus = [{ url, status: "ok", checkedAt: generatedAt }];
+  const trades = [{ id: "t", gameVersion: LIVE, debugName: "trade", name: item().name, category: "armor", status: "active",
+    minReputation: null, reputationGain: 1, station: { zh: null, en: null, status: "missing" },
+    requirements: [{ id: item().id, name: item().name, quantity: 1, unit: "x", category: "armor", isBlueprint: false, isGameBound: false }],
+    rewards: [], hasBlueprint: false, sourceUrls: [url], sourceUpdatedAt: null, fetchedAt: generatedAt, validationStatus: "verified", conflicts: [] }];
+  const tradeDocument = { schemaVersion: "1.0.0", gameVersion: LIVE, generatedAt, sourceStatus, trades };
+  const itemDocument = { schemaVersion: "1.0.0", generatedAt, items: [item()] };
+  const localization = { entries: { [item().id]: item().name }, sourceSha256: sha256("fixture"), sourceVersion: { matchedLiveVersion: LIVE } };
+  const metadata = { gameVersion: LIVE, availableVersions: [LIVE], generatedAt, totalTrades: 1, totalItems: 1,
+    sourceFingerprint: semanticFingerprint({ gameVersion: LIVE, trades, items: itemDocument.items, localizationDictionary: localization.entries }) };
+  const versionedData = { schemaVersion: "1.0.0", generatedAt, datasets: [{ gameVersion: LIVE, generatedAt, sourceStatus, trades, items: itemDocument.items }] };
   return { tradeDocument, itemDocument, metadata, localization, versionedData };
 }
 
@@ -155,14 +177,40 @@ describe("image-only persistence guards", () => {
     expect(result.itemDocument.items[0].acquisition).toEqual(item().acquisition);
     for (const change of [{ acquisition: [] }, { id: "wrong" }, { name: { en: "wrong" } }, { crafting: { ingredients: [{ quantity: 3 }] } }, { imageKind: "base_model" }]) expect(() => imageOnlyDocuments({ ...before, items: [{ ...updated, ...change }], generatedAt: "new" })).toThrow();
     expect(() => imageOnlyDocuments({ ...before, items: [], generatedAt: "new" })).toThrow();
-    before.itemDocument.items[0] = updated as any; before.versionedData.datasets[0].items = before.itemDocument.items;
-    expect(() => imageOnlyDocuments({ ...before, items: [{ ...updated, imagePath: "/different.png" }], generatedAt: "new" })).toThrow();
+    expect(() => imageOnlyDocuments({ ...before, ...result, items: [{ ...updated, imagePath: "/different.png" }], generatedAt: "new" })).toThrow("Forbidden image-only change");
   });
   it("rejects stale version snapshots and PTU before persistence", () => {
     const before = baseline(); before.versionedData.datasets[0].items = [];
     expect(() => imageOnlyDocuments({ ...before, items: before.itemDocument.items, generatedAt: "new" })).toThrow("synchronized LIVE");
     before.tradeDocument.gameVersion = "4.11.0 EPTU.1";
     expect(() => imageOnlyDocuments({ ...before, items: before.itemDocument.items, generatedAt: "new" })).toThrow("LIVE");
+  });
+  it("never re-signs a mismatched LIVE baseline during an image-only refresh", () => {
+    for (const corrupt of [{ sourceFingerprint: "stale" }, { totalItems: 2 }, { totalTrades: 2 }, { availableVersions: [LIVE, "4.11.0 PTU.1"] }]) {
+      const before = baseline();
+      Object.assign(before.metadata, corrupt);
+      expect(() => imageOnlyDocuments({ ...before, items: before.itemDocument.items, generatedAt: "new" })).toThrow("synchronized LIVE");
+    }
+    const before = baseline();
+    before.localization.entries[item().id].zh = "其他名称";
+    expect(() => imageOnlyDocuments({ ...before, items: before.itemDocument.items, generatedAt: "new" })).toThrow("synchronized LIVE");
+  });
+  it("rejects a matching fingerprint over wrong LIVE, duplicate, missing or unresolved IDs", () => {
+    for (const change of [
+      (b: ReturnType<typeof baseline>) => { b.tradeDocument.trades[0].gameVersion = "4.11.0 LIVE.2"; },
+      (b: ReturnType<typeof baseline>) => { b.tradeDocument.trades.push(b.tradeDocument.trades[0]); },
+      (b: ReturnType<typeof baseline>) => { b.tradeDocument.trades[0].id = " "; },
+      (b: ReturnType<typeof baseline>) => { b.tradeDocument.trades[0].requirements[0].id = "unknown"; },
+      (b: ReturnType<typeof baseline>) => { b.itemDocument.items.push(item()); },
+      (b: ReturnType<typeof baseline>) => { b.itemDocument.items[0].id = ""; },
+    ]) {
+      const before = baseline();
+      change(before);
+      const { items } = before.itemDocument, { trades } = before.tradeDocument;
+      Object.assign(before.metadata, { totalTrades: trades.length, totalItems: items.length,
+        sourceFingerprint: semanticFingerprint({ gameVersion: LIVE, trades, items, localizationDictionary: before.localization.entries }) });
+      expect(() => imageOnlyDocuments({ ...before, items, generatedAt: "new" })).toThrow("synchronized LIVE");
+    }
   });
   it("the full enrichment path preserves existing exact and AI images despite an API image change", async () => {
     const root = await temporary(); vi.stubGlobal("fetch", network());
@@ -204,7 +252,11 @@ describe("image-only persistence guards", () => {
     await mkdir(path.join(root, "src/data/generated"), { recursive: true });
     await mkdir(path.join(root, "data/source-snapshots"), { recursive: true });
     await cp(path.join(process.cwd(), "data/source-snapshots/reviewed-location-names.json"), path.join(root, "data/source-snapshots/reviewed-location-names.json"));
-    await cp(path.join(process.cwd(), "data/localization"), path.join(root, "data/localization"), { recursive: true });
+    await cp(path.join(process.cwd(), "data/schema"), path.join(root, "data/schema"), { recursive: true });
+    await mkdir(path.join(root, "data/localization"));
+    const official = JSON.parse(await readFile(path.join(process.cwd(), "data/localization/official-global-derived.json"), "utf8"));
+    await writeFile(path.join(root, "data/localization/official-global-derived.json"), JSON.stringify({ ...official,
+      sourceSha256: before.localization.sourceSha256, sourceVersion: before.localization.sourceVersion }));
     const documents = { "trades.json": before.tradeDocument, "items.json": before.itemDocument, "metadata.json": before.metadata, "localization.json": before.localization, "versioned-data.json": before.versionedData };
     for (const [name, value] of Object.entries(documents)) await writeFile(path.join(root, "src/data/generated", name), JSON.stringify(value));
     const mappingPath = path.join(root, "data/source-snapshots/automatic-item-images.json");
@@ -232,6 +284,28 @@ describe("image-only persistence guards", () => {
     expect(restore).toThrow();
     expect(JSON.parse(await readFile(mappingPath, "utf8")).items).toHaveLength(1);
     await writeFile(snapshot, original);
+    const lint = () => execFileSync(process.execPath, [path.join(root, "scripts/validate-data.mjs")], { cwd: root, stdio: "pipe" });
+    lint();
+    const currentMapping = await readFile(mappingPath);
+    await writeFile(mappingPath, JSON.stringify(mapping()));
+    expect(lint).toThrow("Missing automatic image mapping");
+    await writeFile(mappingPath, currentMapping);
+    const metaPath = path.join(root, "src/data/generated/metadata.json");
+    const meta = await readFile(metaPath);
+    await writeFile(metaPath, JSON.stringify({ ...JSON.parse(meta.toString()), totalItems: 2 }));
+    expect(lint).toThrow("synchronized LIVE");
+    await writeFile(metaPath, meta);
+    const tradePath = path.join(root, "data/backups", backups[0], "trades.json");
+    const trade = JSON.parse(await readFile(tradePath, "utf8"));
+    await writeFile(tradePath, JSON.stringify({ ...trade, generatedAt: "not-a-date" }));
+    expect(restore).toThrow("Schema");
+    expect(JSON.parse(await readFile(mappingPath, "utf8")).items).toHaveLength(1);
+    await writeFile(tradePath, JSON.stringify(trade));
+    const snapshotPath = path.join(root, "data/backups", backups[0], "official-global-derived.json");
+    const source = await readFile(snapshotPath);
+    await writeFile(snapshotPath, JSON.stringify({ ...before.localization, sourceSha256: sha256("other") }));
+    expect(restore).toThrow("inconsistent LIVE backup");
+    await writeFile(snapshotPath, source);
     restore();
     expect(JSON.parse(await readFile(mappingPath, "utf8"))).toEqual(mapping());
     expect(JSON.parse(await readFile(path.join(root, "src/data/generated/items.json"), "utf8"))).toEqual(before.itemDocument);

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import fixtureData from "./fixtures/dumper.json";
 import { normalizeTrades } from "../scripts/lib/normalize.mjs";
 import { fetchText } from "../scripts/lib/http.mjs";
-import { primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewPrimaryTrades } from "../scripts/lib/primary-review.mjs";
+import { assertPrimaryRefresh, primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewPrimaryTrades } from "../scripts/lib/primary-review.mjs";
 
 const version = "4.10.2 LIVE.12913470";
 const fixture = () => JSON.parse(JSON.stringify(fixtureData));
@@ -84,6 +84,25 @@ describe("same LIVE primary recipe review", () => {
     expect(actual.primaryTradesChanged).toBe(true);
     expect((await reviewPrimaryTrades(manifest(a), a, reviewedA.review, reader(ma))).primaryBundleRead).toBe(false);
     await expect(reviewPrimaryTrades(ma, b, reviewedA.review, reader(ma))).rejects.toThrow(/no longer matches/);
+  });
+
+  it("rejects a different recipe between preflight and full refresh but ignores source formatting", async () => {
+    const stable = normalized(), m = manifest(stable), hotfix = fixture();
+    hotfix.trades[0].costs[0].scu++;
+    const review = await reviewPrimaryTrades(m, stable, null, reader(m, hotfix));
+    hotfix.trades[0].costs.reverse();
+    expect(() => assertPrimaryRefresh(normalized(hotfix), review.primarySourceFingerprint)).not.toThrow();
+    expect(() => assertPrimaryRefresh(stable, review.primarySourceFingerprint)).toThrow(/changed after same-LIVE review/);
+    hotfix.trades[0].rewards[0].amount++;
+    expect(() => assertPrimaryRefresh(normalized(hotfix), review.primarySourceFingerprint)).toThrow(/changed after same-LIVE review/);
+  });
+
+  it("validates new LIVE and forced runs even without a preflight fingerprint", () => {
+    const stable = normalized();
+    expect(() => assertPrimaryRefresh(stable, "")).not.toThrow();
+    expect(() => assertPrimaryRefresh([stable[0], stable[0]], "")).toThrow(/duplicate/);
+    stable[0].requirements[0].quantity = 0;
+    expect(() => assertPrimaryRefresh(stable, undefined)).toThrow(/quantity/);
   });
 
   it("does not trust corrupt checkpoints or cache errors as evidence of no change", async () => {

@@ -1,4 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { mkdtempDisposableSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { fetchJson, sha256 } from "../scripts/lib/http.mjs";
 import {
   verifiedRecord,
   apiLookupCandidates,
@@ -13,6 +17,46 @@ import { detectSupplementRegressions } from "../scripts/lib/content-policy.mjs";
 afterEach(() => vi.unstubAllGlobals());
 
 describe("item enrichment lookup fallbacks", () => {
+  it("reads exact blueprint quantities and units from the current API, including changes to a prior recipe", async () => {
+    const live = "5.0.0 LIVE.1", id = "test_material", name = { en: "Test Material" };
+    const ingredients = [
+      { name: "Titanium", quantity_scu: "2" },
+      { name: "Riccite", quantity_scu: 2 },
+      { name: "Yormandi Eye", quantity: 4 },
+    ];
+    const link = "https://api.star-citizen.wiki/api/blueprints/fixture";
+    vi.stubGlobal("fetch", async (url: string) => Response.json({ data: url.startsWith(link) ? {
+      uuid: "fixture", output_item_uuid: id, game_version: live, ingredients,
+    } : { uuid: id, class_name: id, name: name.en, version: live, is_craftable: true, blueprint: [{ uuid: "fixture", link }] } }));
+    const run = async () => (await buildItemIndex({
+      trades: [{ gameVersion: live, id: "trade", name, requirements: [{ id, name, quantity: 1, unit: "x" }], rewards: [] }],
+      localization: { entries: new Map() }, wikiImages: { items: [] },
+    }))[0].crafting;
+    expect((await run()).ingredients).toMatchObject([
+      { name: { en: "Titanium" }, quantity: 2, unit: "SCU" },
+      { name: { en: "Riccite" }, quantity: 2, unit: "SCU" },
+      { name: { en: "Yormandi Eye" }, quantity: 4, unit: "x" },
+    ]);
+    ingredients[0].quantity_scu = "0.75";
+    expect((await run()).ingredients[0]).toMatchObject({ quantity: 0.75, unit: "SCU" });
+    ingredients[0].quantity_scu = "";
+    expect(await run()).toBeNull();
+  });
+  it("recovers a malformed cached API body and never caches a 200 error page over a good response", async () => {
+    using temp = mkdtempDisposableSync(join(tmpdir(), "wikelo-json-"));
+    const url = "https://example.org/item", cacheDir = temp.path;
+    const file = join(cacheDir, sha256(url) + ".txt");
+    writeFileSync(file, "<html>error</html>");
+    const request = vi.fn().mockResolvedValueOnce(new Response('{"ok":true}'))
+      .mockResolvedValueOnce(new Response("<html>outage</html>"));
+    vi.stubGlobal("fetch", request);
+    const options = { cacheDir, retries: 1, preferCache: true };
+    await expect(fetchJson(url, options)).resolves.toMatchObject({ data: { ok: true }, fromCache: false });
+    await expect(fetchJson(url, { ...options, preferCache: false })).rejects.toThrow(/Failed to fetch/);
+    expect(readFileSync(file, "utf8")).toBe('{"ok":true}');
+    await expect(fetchJson(url, options)).resolves.toMatchObject({ data: { ok: true }, fromCache: true });
+    expect(request).toHaveBeenCalledTimes(2);
+  });
   it("rejects wrong identities, test channels and future builds", () => {
     const item = { id: "armor_a", name: { en: "Armor" } };
     const record = { uuid: "a", class_name: "ARMOR_A", version: "4.10.3-LIVE.1" };

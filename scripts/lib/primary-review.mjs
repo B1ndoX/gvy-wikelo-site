@@ -13,7 +13,7 @@ export function primaryTradeFingerprint(trades) {
   const entries = (values) => {
     if (!Array.isArray(values)) throw new Error("Invalid primary trade entries");
     return sorted(values.map((entry) => {
-      if (!text(entry.id) || !Number.isFinite(entry.quantity) || entry.quantity < 0 || !["x", "SCU", "套", "件"].includes(entry.unit)) throw new Error("Invalid primary trade quantity, ID or unit");
+      if (!text(entry.id) || !Number.isFinite(entry.quantity) || entry.quantity <= 0 || !["x", "SCU", "套", "件"].includes(entry.unit)) throw new Error("Invalid primary trade quantity, ID or unit");
       if (!text(entry.category) || typeof entry.isBlueprint !== "boolean" || typeof entry.isGameBound !== "boolean") throw new Error("Invalid primary trade entry category or flags");
       // Names may legitimately be official RCMBNT codes instead of raw ASD
       // labels. Stable IDs, not localized/display labels, identify line items.
@@ -28,6 +28,15 @@ export function primaryTradeFingerprint(trades) {
     return [trade.id, text(trade.name.en), trade.category, trade.status, trade.minReputation === null ? null : text(trade.minReputation), trade.reputationGain,
       entries(trade.requirements), entries(trade.rewards)];
   }))));
+}
+
+// Every full refresh must produce a baseline the next manifest can read, even
+// on new LIVE builds or forced runs where there was no same-LIVE preflight.
+export function assertPrimaryRefresh(trades, reviewedFingerprint) {
+  const fingerprint = primaryTradeFingerprint(trades);
+  if (reviewedFingerprint && fingerprint !== reviewedFingerprint) {
+    throw new Error("Primary recipes changed after same-LIVE review; retry with fresh inputs");
+  }
 }
 
 export function primaryBundleUrl(html) {

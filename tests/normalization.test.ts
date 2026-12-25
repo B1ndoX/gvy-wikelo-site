@@ -26,7 +26,7 @@ describe("source parsing and normalization fixtures", () => {
   it("recovers a verified name only for the same id and title, without inheriting old recipe facts", () => {
     const run = (value: string, previous: any[] = [], title = "ATLS Orange Line") => normalizeTrades({
       dumperData: { trades: [{ id: "trade", title, debugName: "TheColllector_Vehicle_Ground_ATLS_OrangeNGrey",
-        repReward: 55, rewards: [{ entityClass: "argo_atls_geo_collector_grad02", name: title, amount: 2 }] }] },
+        costs: [], blueprintPools: [], repReward: 55, rewards: [{ entityClass: "argo_atls_geo_collector_grad02", name: title, amount: 2 }] }] },
       localization: { entries: parseOfficialLocalizationText("TheCollector_Mod_ATLS_Geo_Grad2_Name,P=" + value) },
       previousTrades: previous, previousItems: previous.flatMap(t => t.rewards), secondaryTrades: [],
       gameVersion: "5.0.0 LIVE.13468618", fetchedAt: "fixture",
@@ -78,6 +78,31 @@ describe("source parsing and normalization fixtures", () => {
     expect(trade.minReputation).toBe("New Customer");
     expect(trade.validationStatus).toBe("conflict");
     expect(trade.conflicts[0].values).toHaveLength(2);
+  });
+
+  it("preserves numeric strings but never invents a unit, a cost or a reward from malformed data", () => {
+    const base = dumperData.trades[0];
+    const run = (fields: object) => normalizeTrades({ dumperData: { trades: [{ ...base, ...fields }] },
+      localization, gameVersion: "5.0.0 LIVE.1", secondaryTrades: [], fetchedAt: "fixture" })[0];
+    const item = { entityClass: "ore", name: "Ore" };
+    const trade = run({ costs: [{ ...item, scu: " 24 " }, { ...item, scu: "0.25" }],
+      rewards: [{ ...item, amount: "2" }], repReward: "0" });
+    expect(trade.requirements).toMatchObject([{ quantity: 24, unit: "SCU" }, { quantity: 0.25, unit: "SCU" }]);
+    expect(trade.rewards[0]).toMatchObject({ quantity: 2, unit: "x" });
+    expect(trade.reputationGain).toBe(0);
+    for (const value of [null, true, false, "", "0", -2, "1e3", "24 SCU", NaN, Infinity]) {
+      expect(() => run({ costs: [{ ...item, scu: value }] })).toThrow(/quantity/);
+      expect(() => run({ rewards: [{ ...item, amount: value }] })).toThrow(/quantity/);
+    }
+    for (const fields of [{}, { scu: 2, amount: 1 }, { amount: 1.5 }]) {
+      expect(() => run({ costs: [{ ...item, ...fields }] })).toThrow(/quantity/);
+    }
+    for (const field of ["costs", "rewards", "blueprintPools"]) {
+      expect(() => run({ [field]: null })).toThrow(field);
+    }
+    const lost = run({ costs: [], rewards: [], blueprintPools: [], repReward: null });
+    expect(detectDataAnomalies({ previousTrades: { trades: [trade] }, trades: [lost],
+      gameVersion: trade.gameVersion })).toEqual([expect.stringMatching(/requirements/), expect.stringMatching(/neither reward/)]);
   });
 
   it("localizes resourceName commodities and standalone blueprint pools", () => {

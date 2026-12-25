@@ -12,6 +12,8 @@ const patches = [
   ["nanoid", "3.3.18"],
   ["source-map-js", "1.2.2"],
   ["undici", "8.14.1"],
+  ["parse5", "8.1.1"],
+  ["semver", "7.8.6"],
   ["vitest", "4.1.12"],
   ["@vitest/mocker", "4.1.12"],
 ];

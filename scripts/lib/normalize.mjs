@@ -23,15 +23,29 @@ function categoryFor(trade) {
   return "other";
 }
 
+function sourceNumber(value, field) {
+  const number = typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value.trim()) ? Number(value) : value;
+  if (!Number.isFinite(number) || Math.abs(number) > Number.MAX_SAFE_INTEGER) throw new Error("Invalid primary " + field);
+  return number;
+}
+
+export function readQuantity(value, hasScu) {
+  const quantity = sourceNumber(value, "quantity");
+  if (quantity <= 0 || (!hasScu && !Number.isInteger(quantity))) throw new Error("Invalid primary quantity");
+  return quantity;
+}
+
 function lineItem(raw, localization, overrides = {}) {
-  const hasScu = Number.isFinite(raw.scu);
+  const hasScu = Object.hasOwn(raw, "scu");
+  if (hasScu === Object.hasOwn(raw, "amount")) throw new Error("Missing or ambiguous primary quantity");
+  const quantity = readQuantity(hasScu ? raw.scu : raw.amount, hasScu);
   const id = raw.entityClass || raw.resourceName || overrides.id || normalizeText(raw.name || overrides.name);
   const english = overrides.name || raw.name || "Blueprint";
   const localized = overrides.localizedName ?? resolveEntityLocalization(localization, id, english);
   return {
     id,
     name: cleanLocalizedName(localized),
-    quantity: Number(hasScu ? raw.scu : raw.amount ?? overrides.quantity ?? 1),
+    quantity,
     unit: hasScu ? "SCU" : overrides.unit ?? "x",
     category: overrides.category || raw.kind || (hasScu ? "commodity" : "item"),
     isBlueprint: Boolean(overrides.isBlueprint),
@@ -40,8 +54,9 @@ function lineItem(raw, localization, overrides = {}) {
 }
 
 function blueprintItems(trade, localization) {
-  return (trade.blueprintPools || []).map((pool, index) => {
-    const relatedReward = (trade.rewards || []).find((reward) => pool.toLowerCase().includes(String(reward.entityClass).toLowerCase()));
+  return trade.blueprintPools.map((pool) => {
+    if (typeof pool !== "string" || !pool.trim()) throw new Error("Invalid blueprint pool for " + trade.id);
+    const relatedReward = trade.rewards.find((reward) => pool.toLowerCase().includes(String(reward.entityClass).toLowerCase()));
     const english = relatedReward ? `${relatedReward.name} Blueprint` : "Blueprint";
     const entityName = relatedReward
       ? resolveEntityLocalization(localization, relatedReward.entityClass, relatedReward.name)
@@ -54,7 +69,7 @@ function blueprintItems(trade, localization) {
     return lineItem(
       { name: english, amount: 1 },
       localization,
-      { id: pool || `${trade.id}-blueprint-${index}`, localizedName, category: "blueprint", isBlueprint: true, isGameBound: true },
+      { id: pool, localizedName, category: "blueprint", isBlueprint: true, isGameBound: true },
     );
   });
 }
@@ -103,9 +118,12 @@ export function normalizeTrades({ dumperData, secondaryTrades, secondaryPatch = 
   const secondaryByTitle = new Map((secondaryTrades || []).map((trade) => [normalizeText(trade.missionName), trade]));
 
   return dumperData.trades.map((trade) => {
-    const requirements = (trade.costs || []).map((raw) => lineItem(raw, localization));
+    for (const field of ["costs", "rewards", "blueprintPools"]) {
+      if (!Array.isArray(trade[field])) throw new Error("Missing or malformed " + field + " for " + trade.id);
+    }
+    const requirements = trade.costs.map((raw) => lineItem(raw, localization));
     const rewards = [
-      ...(trade.rewards || []).map((raw) => lineItem(raw, localization, { isGameBound: raw.kind === "vehicle" })),
+      ...trade.rewards.map((raw) => lineItem(raw, localization, { isGameBound: raw.kind === "vehicle" })),
       ...blueprintItems(trade, localization),
     ];
     for (const entry of [...requirements, ...rewards]) retainVerifiedName(entry, priorItems.get(entry.id));
@@ -120,7 +138,7 @@ export function normalizeTrades({ dumperData, secondaryTrades, secondaryPatch = 
       gameVersion,
       status: trade.notForRelease ? "inactive" : "active",
       minReputation: standing?.name || (trade.requiresIntro ? "New Customer" : null),
-      reputationGain: Number.isFinite(trade.repReward) ? trade.repReward : null,
+      reputationGain: trade.repReward == null ? null : sourceNumber(trade.repReward, "reputation"),
       station: { zh: null, en: null, status: "missing" },
       requirements,
       rewards,

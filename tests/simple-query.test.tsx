@@ -1,26 +1,62 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import App from "../src/App";
-import tradesData from "../src/data/generated/trades.json";
+import { describe, expect, it, vi } from "vitest";
+import LiveApp from "../src/App";
 import itemsData from "../src/data/generated/items.json";
-const itemName = (id: string) => {
-  const item = itemsData.items.find(candidate => candidate.id === id)!;
-  return item.name.zh || item.name.en;
-};
+import tradesData from "../src/data/generated/trades.json";
+import { formatAmount } from "../src/lib/display";
+import { queryDataset } from "./fixtures/query-data";
+
+// LiveApp keeps the real static imports; only the second instance uses known interaction examples.
+vi.resetModules();
+vi.doMock("../src/data/generated/versioned-data.json", () => ({ default: { datasets: [queryDataset] } }));
+const { default: App } = await import("../src/App");
+vi.doUnmock("../src/data/generated/versioned-data.json");
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 describe("simple material query flow", () => {
-  it("uses released trades by default, preserves marked records and searches shop locations", () => {
-    render(<App />);
+  it("uses released LIVE trades by default and preserves marked records", () => {
+    render(<LiveApp />);
     expect(screen.getAllByRole("article")).toHaveLength(tradesData.trades.filter(t => t.status === "active").length);
-    const search = screen.getByRole("textbox");
-    fireEvent.change(search, { target: { value: "十字军探索中心餐饮处" } });
-    expect(screen.getAllByRole("article").length).toBeGreaterThan(0);
-    fireEvent.change(search, { target: { value: "" } });
     fireEvent.click(screen.getByRole("combobox", { name: /交易状态/ }));
     fireEvent.click(screen.getByRole("option", { name: "含未发布" }));
     expect(screen.getAllByRole("article")).toHaveLength(tradesData.trades.length);
     expect(screen.queryAllByText(/^未发布 ·/)).toHaveLength(tradesData.trades.filter(t => t.status === "inactive").length);
+  });
+
+  it("searches shop locations and clears the query", () => {
+    render(<App />);
+    const search = screen.getByRole("textbox");
+    fireEvent.change(search, { target: { value: "十字军探索中心餐饮处" } });
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(screen.getByText("Extra Special Wolf")).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "" } });
+    expect(screen.getAllByRole("article")).toHaveLength(queryDataset.trades.length);
+  });
+
+  it("opens a current LIVE requirement by its English name and displays its own image and name", () => {
+    const requiredIds = new Set(tradesData.trades.filter(t => t.status === "active")
+      .flatMap(t => t.requirements.map(entry => entry.id)));
+    const item = itemsData.items.find(candidate => requiredIds.has(candidate.id) && candidate.imagePath)!;
+    expect(item).toBeDefined();
+    render(<LiveApp />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: item.name.en } });
+    const name = item.name.zh || item.name.en;
+    fireEvent.click(screen.getAllByRole("button", { name: new RegExp(`^${escapeRegExp(name)}，.*查看获取方式$`) })[0]);
+    const dialog = screen.getByRole("dialog", { name });
+    expect(within(dialog).getByRole("img", { name })).toHaveAttribute("src", item.imagePath);
+    expect(dialog).not.toHaveTextContent(/公开来源|内部任务占位|物品资料版本/);
+    expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("finds contracts via material locations without matching unrelated recipe text", () => {
+    render(<App />);
+    const search = screen.getByRole("textbox");
+    fireEvent.change(search, { target: { value: "玛瑙设施" } });
+    expect(screen.queryByText("Asgard Fight Mod")).toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "反应物-01代码" } });
+    expect(screen.queryByText("Asgard Fight Mod")).not.toBeInTheDocument();
+    fireEvent.change(search, { target: { value: "样本采集区" } });
+    expect(screen.getByText("Armor with Vanduul")).toBeInTheDocument();
   });
 
   it("opens linked trades outside the search without replacing the query", () => {
@@ -33,6 +69,52 @@ describe("simple material query flow", () => {
     fireEvent.keyDown(window, { key: "Escape" });
     expect(search).toHaveValue("Scorpius");
   });
+  it("preserves scroll on return but starts linked trades at the top", () => {
+    render(<App />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Scorpius" } });
+    const card = screen.getByRole("button", { name: /查看交易/ });
+    card.focus();
+    fireEvent.click(card);
+    const trade = screen.getByRole("dialog", { name: "交易详情" });
+    const content = trade.querySelector(".detail-content")!;
+    content.scrollTop = 100;
+    const favor = within(trade).getByRole("button", { name: /维科洛人情.*查看获取方式/ });
+    favor.focus();
+    fireEvent.click(favor);
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(trade.querySelector(".detail-content")?.scrollTop).toBe(100);
+    expect(favor).toHaveFocus();
+    fireEvent.click(favor);
+    fireEvent.click(screen.getByRole("button", { name: /Asgard Fight Mod/ }));
+    const linked = screen.getByRole("dialog", { name: "交易详情" });
+    expect(linked).toHaveTextContent("Asgard Fight Mod");
+    expect(linked.querySelector(".detail-content")?.scrollTop).toBe(0);
+    expect(within(linked).getByRole("button", { name: "关闭详情" })).toHaveFocus();
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(card).toHaveFocus();
+  });
+
+  it("does not offer zoom on failed images or leak the failure to a linked trade", () => {
+    render(<App />);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Scorpius" } });
+    fireEvent.click(screen.getByRole("button", { name: /查看交易/ }));
+    const trade = screen.getByRole("dialog", { name: "交易详情" });
+    const zoom = within(trade).getByRole("button", { name: /放大查看/ });
+    fireEvent.error(within(zoom).getByRole("img"));
+    expect(trade.querySelector(".detail-hero")).toHaveTextContent("暂无可靠实图");
+    expect(within(trade).queryByRole("button", { name: /放大查看/ })).not.toBeInTheDocument();
+    fireEvent.click(within(trade).getByRole("button", { name: /维科洛人情.*查看获取方式/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Asgard Fight Mod/ }));
+    const nextZoom = screen.getByRole("button", { name: /放大查看/ });
+    expect(within(nextZoom).getByRole("img")).toHaveAttribute("src");
+    nextZoom.focus();
+    fireEvent.click(nextZoom);
+    const preview = screen.getByRole("dialog", { name: /图片预览/ });
+    fireEvent.error(within(preview).getByRole("img"));
+    expect(preview).not.toBeInTheDocument();
+    expect(nextZoom).toHaveFocus();
+  });
+
   it("contains keyboard focus in the top dialog and restores each nested opener", () => {
     render(<App />);
     const card = within(screen.getAllByRole("article")[0]).getByRole("button", { name: /查看交易/ });
@@ -97,19 +179,20 @@ describe("simple material query flow", () => {
   });
 
   it("keeps the compact header links and removes the obsolete data strip", () => {
-    render(<App />);
+    render(<LiveApp />);
 
     expect(screen.getByRole("link", { name: "星远舰队" })).toHaveAttribute("href", "https://www.gvyvoyagers.vip");
     expect(screen.getByRole("link", { name: "蓝图站" })).toHaveAttribute("href", "https://lantu.gvyvoyagers.vip");
     expect(screen.getByRole("link", { name: "蓝图站" })).not.toHaveAttribute("target", "_blank");
     expect(screen.getByText("星远", { selector: ".footer-brand strong" })).toBeInTheDocument();
     expect(screen.getAllByText("星远舰队")).toHaveLength(1);
-    expect(screen.queryByText("星际远航者")).not.toBeInTheDocument();
+    expect(document.querySelector(".site-footer")).not.toHaveTextContent("星际远航者");
+    expect(screen.getByRole("banner")).not.toHaveTextContent("星际远航者");
     expect(screen.queryByText("数据说明")).not.toBeInTheDocument();
   });
 
   it("shows the single LIVE version after search and removes the version filter", () => {
-    render(<App />);
+    render(<LiveApp />);
 
     const versionBadge = screen.getByLabelText(/^\d+\.\d+\.\d+ LIVE，更新 \d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/);
     expect(versionBadge).toHaveTextContent(/^\d+\.\d+\.\d+ LIVE/);
@@ -131,7 +214,8 @@ describe("simple material query flow", () => {
     }
 
     fireEvent.click(within(tradeDialog).getAllByRole("button", { name: /查看获取方式/ })[0]);
-    const itemDialog = screen.getByRole("dialog", { name: itemName("carryable_1h_cy_banu_favour_wikelo") });
+    const itemDialog = screen.getByRole("dialog", { name: "维科洛人情" });
+    expect(itemDialog).toHaveTextContent("可从 1 笔兑换合同获得");
     expect(within(itemDialog).queryByRole("link", { name: /图片来源|资料来源|配方来源/ })).not.toBeInTheDocument();
     expect(itemDialog).not.toHaveTextContent(/公开来源|内部任务占位|物品资料版本/);
 
@@ -165,7 +249,7 @@ describe("simple material query flow", () => {
   });
 
   it("keeps the GVY filing footer and opens a complete trade detail", () => {
-    render(<App />);
+    render(<LiveApp />);
 
     expect(screen.getByText("陕ICP备2026017597号-1")).toBeInTheDocument();
     expect(screen.getByText("陕公网安备61019702000690号")).toBeInTheDocument();
@@ -199,21 +283,23 @@ describe("simple material query flow", () => {
     expect(screen.queryByRole("dialog", { name: /图片预览/ })).not.toBeInTheDocument();
   });
 
-  it("shows every requirement directly on long trade cards", () => {
-    render(<App />);
-
-    const longestTrade = [...tradesData.trades]
-      .filter((trade) => trade.requirements.length > 0)
-      .sort((left, right) => right.requirements.length - left.requirements.length)[0];
-    expect(longestTrade).toBeDefined();
-
-    fireEvent.change(screen.getByPlaceholderText("搜索合同、物品、奖励、飞船或地点"), {
-      target: { value: longestTrade.name.en },
+  it("shows every requirement on all LIVE cards, including long and inactive trades", () => {
+    render(<LiveApp />);
+    fireEvent.click(screen.getByRole("combobox", { name: /交易状态/ }));
+    fireEvent.click(screen.getByRole("option", { name: "含未发布" }));
+    const cards = screen.getAllByRole("article").map(card => {
+      expect(within(card).queryByText(/还有\s+\d+\s+项/)).not.toBeInTheDocument();
+      return [
+        card.querySelector(".trade-card-heading strong")?.textContent,
+        ...within(card).queryAllByRole("button", { name: /查看获取方式/ }).map(button => button.getAttribute("aria-label")),
+      ];
     });
-
-    const card = screen.getByRole("article");
-    expect(within(card).getAllByRole("button", { name: /查看获取方式/ })).toHaveLength(longestTrade.requirements.length);
-    expect(within(card).queryByText(/还有\s+\d+\s+项/)).not.toBeInTheDocument();
+    const expected = tradesData.trades.map(trade => [
+      trade.name.zh || trade.name.en,
+      ...trade.requirements.map(({ name, quantity, unit }) =>
+        `${name.zh || name.en}，${formatAmount(quantity)} ${unit}，查看获取方式`),
+    ]);
+    expect(cards.sort()).toEqual(expected.sort());
   });
 
   it("explains a crafted material as a short unlock, materials, and usage flow", () => {
@@ -226,24 +312,24 @@ describe("simple material query flow", () => {
 
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("先解锁制作蓝图")).toBeInTheDocument();
-    const unlockTrade = tradesData.trades.find(trade => trade.name.en === "Extra Special Wolf")!;
+    const unlockTrade = queryDataset.trades.find(trade => trade.name.en === "Extra Special Wolf")!;
     expect(within(dialog).getByText(new RegExp(`完成交易：${escapeRegExp(unlockTrade.name.zh || unlockTrade.name.en)}`))).toBeInTheDocument();
     expect(within(dialog).getByText("准备材料并开始制作")).toBeInTheDocument();
     expect(within(dialog).getByText("钛")).toBeInTheDocument();
     expect(within(dialog).getByText("Titanium")).toBeInTheDocument();
     expect(within(dialog).getByText("愈金")).toBeInTheDocument();
-    expect(within(dialog).getByText(itemName("harvestable_trophy_1h_yormandi_eye"))).toBeInTheDocument();
+    expect(within(dialog).getByText("约曼迪之眼")).toBeInTheDocument();
     expect(within(dialog).getByText("预计制作耗时：70 秒")).toBeInTheDocument();
     expect(within(dialog).getByText("可用于哪些交易")).toBeInTheDocument();
     expect(within(dialog).getAllByText("需要 1 个").length).toBeGreaterThan(0);
   });
 
-  it("shows the complete official AAA pearl name, real image, and acquisition route", () => {
+  it("renders the full AAA pearl grade, image path, and acquisition route", () => {
     render(<App />);
     fireEvent.change(screen.getByPlaceholderText("搜索合同、物品、奖励、飞船或地点"), {
       target: { value: "Irradiated Valakkar Pearl (Grade AAA)" },
     });
-    const pearlName = itemName("carryable_2h_fl_vlk_pearl_irradiated_super_01");
+    const pearlName = "受辐射的瓦拉卡珍珠（AAA 级）";
     fireEvent.click(screen.getAllByRole("button", { name: new RegExp(`${escapeRegExp(pearlName)}.*查看获取方式`) })[0]);
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("heading", { name: pearlName })).toBeInTheDocument();

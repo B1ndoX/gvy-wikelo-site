@@ -1,6 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
+import { setTimeout as delay } from "node:timers/promises";
 import { gunzipSync } from "node:zlib";
 import { sha256 } from "./http.mjs";
 
@@ -30,13 +31,31 @@ export function verifySyncedLocalization(manifest, compressed, commit) {
   return { entries, metadata: { sourcePath: `nas:${manifest.sourcePath}`, sourceSha256: manifest.sha256, sourceUpdatedAt: manifest.sourceUpdatedAt, sourceCommit: commit, usingDerivedSnapshot: false } };
 }
 
-export async function readSyncedLocalizationManifest(pinnedCommit) {
+export async function readSyncedLocalizationManifest(pinnedCommit, run = execute, wait = delay) {
   if (pinnedCommit && !/^[a-f0-9]{40}$/.test(pinnedCommit)) throw new Error("Invalid localization commit");
-  await execute("git", ["fetch", "origin", pinnedCommit || "refs/heads/nas-localization"], { timeout: 45000 });
-  const { stdout } = await execute("git", ["rev-parse", "FETCH_HEAD"]);
+  const branch = "refs/remotes/origin/nas-localization";
+  const ref = pinnedCommit || branch;
+  // The manifest stage always refreshes the branch. Further stages may reuse
+  // only the exact commit from that stage, never a mutable FETCH_HEAD.
+  const available = pinnedCommit && await run("git", ["cat-file", "-e", pinnedCommit + "^{commit}"])
+    .then(() => true, () => false);
+  if (!available) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await run("git", ["fetch", "--no-tags", "origin", pinnedCommit || "+refs/heads/nas-localization:" + branch], { timeout: 45000 });
+        break;
+      } catch (error) {
+        const transient = error.killed || /SSL_ERROR_SYSCALL|connection (reset|timed out)|could not resolve host|temporary failure|unexpected disconnect|early EOF|returned error: (429|5\d\d)/i.test(error.stderr || error.message);
+        if (!transient || attempt >= 3) throw error;
+        console.warn("Transient localization input fetch failure; retrying", attempt);
+        await wait(1000 * attempt);
+      }
+    }
+  }
+  const { stdout } = await run("git", ["rev-parse", "--verify", ref + "^{commit}"]);
   const commit = stdout.trim();
   if (!/^[a-f0-9]{40}$/.test(commit) || (pinnedCommit && pinnedCommit !== commit)) throw new Error("Localization commit mismatch");
-  const { stdout: json } = await execute("git", ["show", `${commit}:source.json`], { timeout: 15000, maxBuffer: 1024 * 1024 });
+  const { stdout: json } = await run("git", ["show", `${commit}:source.json`], { timeout: 15000, maxBuffer: 1024 * 1024 });
   const manifest = JSON.parse(json);
   if (manifest.schemaVersion !== 1 || !/^[a-f0-9]{64}$/.test(manifest.sha256 || "")) throw new Error("Invalid NAS source manifest");
   return { commit, manifest };

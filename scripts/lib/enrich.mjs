@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { fetchJson, sha256 } from "./http.mjs";
+import { readQuantity } from "./normalize.mjs";
 import { resolveEntityLocalization, retainVerifiedName } from "./localization.mjs";
 import { localizeLocationText } from "./location-localization.mjs";
 import { terminalLabel } from "./official-location-source.mjs";
@@ -193,7 +194,7 @@ async function craftingFrom(record, cacheDir, localization, live) {
         return {
           id,
           name: localizedName,
-          quantity: Number(ingredient.quantity_scu ?? ingredient.quantity ?? 0),
+          quantity: readQuantity(ingredient.quantity_scu ?? ingredient.quantity, ingredient.quantity_scu != null),
           unit: ingredient.quantity_scu !== null && ingredient.quantity_scu !== undefined ? "SCU" : "x",
           sourceUrl: ingredient.web_url || null,
         };
@@ -210,7 +211,10 @@ async function craftingFrom(record, cacheDir, localization, live) {
 }
 
 function acquisitionFrom(record, commodity, rewardTrades, crafting, overrides = []) {
-  const methods = [...overrides];
+  const rewardCount = new Set(rewardTrades.map(relation => relation.tradeId)).size;
+  const methods = overrides.filter(method => method.type !== "barter" || rewardCount)
+    .map(method => method.type === "barter"
+      ? { ...method, location: `可从 ${rewardCount} 笔兑换合同获得，${method.location}` } : method);
   const purchases = record?.uex_prices?.purchase || [];
   if (purchases.length) {
     const { locations, total } = stableLocationSummary(purchases.map(terminalLabel));
@@ -248,7 +252,7 @@ function acquisitionFrom(record, commodity, rewardTrades, crafting, overrides = 
     });
   }
   if (rewardTrades.length && !methods.some((method) => method.type === "wikelo" || method.type === "barter")) {
-    methods.push({ type: "wikelo", label: "完成维科洛合同", location: `可从 ${rewardTrades.length} 笔交易获得，具体交易见下方`, price: null, currency: null, sourceUrl: "https://starcitizen.tools/Wikelo", sourceUpdatedAt: null });
+    methods.push({ type: "wikelo", label: "完成维科洛合同", location: `可从 ${rewardCount} 笔交易获得，具体交易见下方`, price: null, currency: null, sourceUrl: "https://starcitizen.tools/Wikelo", sourceUpdatedAt: null });
   }
   if (record?.is_lootable && !methods.length) {
     methods.push({ type: "loot", label: "随机战利品", location: "可从战利品箱或敌人身上获得，但没有已确认的固定掉落点", price: null, currency: null, sourceUrl: record.web_url || null, sourceUpdatedAt: record.updated_at || null });

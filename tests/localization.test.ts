@@ -1,8 +1,28 @@
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildContractLocalizationResolver, loadOfficialLocalization, parseOfficialLocalizationText, resolveEntityLocalization } from "../scripts/lib/localization.mjs";
 import source from "../data/localization/official-global-derived.json";
-import { firstChineseLine } from "../scripts/lib/localization.mjs";
+import { firstChineseLine, readSyncedLocalizationManifest } from "../scripts/lib/localization.mjs";
+
+it("retries transient manifest fetches, never substitutes stale input or refetches available pinned commits", async () => {
+  const sha = "a".repeat(40), wait = vi.fn();
+  const run = vi.fn(async (_git: string, args: string[]) => ({
+    stdout: args[0] === "show" ? JSON.stringify({ schemaVersion: 1, sha256: "b".repeat(64) }) : sha,
+  }));
+  run.mockRejectedValueOnce(new Error("SSL_ERROR_SYSCALL"));
+  await expect(readSyncedLocalizationManifest(undefined, run, wait)).resolves.toMatchObject({ commit: sha });
+  expect(run.mock.calls.map(([, args]) => args[0])).toEqual(["fetch", "fetch", "rev-parse", "show"]);
+  expect(wait).toHaveBeenCalledTimes(1);
+  run.mockClear();
+  await readSyncedLocalizationManifest(sha, run, wait);
+  expect(run.mock.calls.map(([, args]) => args[0])).toEqual(["cat-file", "rev-parse", "show"]);
+  await expect(readSyncedLocalizationManifest("c".repeat(40), run, wait)).rejects.toThrow("mismatch");
+  for (const [message, count] of [["Authentication failed", 1], ["Connection reset", 3]] as const) {
+    run.mockClear().mockRejectedValue(new Error(message));
+    await expect(readSyncedLocalizationManifest(undefined, run, wait)).rejects.toThrow(message);
+    expect(run).toHaveBeenCalledTimes(count);
+  }
+});
 
 describe("official localization parser", () => {
   it("uses the committed derivative on remote runners and covers top-level and crafting names", async () => {

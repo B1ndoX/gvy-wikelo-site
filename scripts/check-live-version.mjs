@@ -33,6 +33,7 @@ async function writeGithubOutput(result) {
     `primary_review_key=${result.primaryReviewKey}`,
     `primary_cacheable=${result.primaryPublication.cacheable}`,
     `primary_changed=${Boolean(result.primaryTradesChanged)}`,
+    `primary_source_fingerprint=${result.primarySourceFingerprint || ""}`,
   ].join("\n") + "\n", "utf8");
 }
 

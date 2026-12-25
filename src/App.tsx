@@ -89,6 +89,15 @@ function entrySearchText(entry: TradeEntry) {
   return `${entry.name.zh ?? ""} ${entry.name.en} ${entry.id} ${entry.category}`.toLocaleLowerCase("zh-CN");
 }
 
+function acquisitionLocations(item: ItemRecord) {
+  return normalizedSearch(item.acquisition.flatMap(({ type, location }) => {
+    if (!location) return [];
+    if (type === "purchase") return [location];
+    // Mission and gathering instructions also contain recipes, rewards and amounts.
+    return location.split("\n").filter(line => /^(?:地点|优先地点|已报告地点|已确认地点|矿点|路线)：/.test(line));
+  }).join(" "));
+}
+
 function readableUnit(unit: string) {
   return unit === "x" ? "个" : unit;
 }
@@ -131,10 +140,7 @@ export default function App() {
   const items = activeDataset?.items ?? [];
   const itemById = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
   const tradeById = useMemo(() => new Map(trades.map((trade) => [trade.id, trade])), [trades]);
-  const searchLocations = useMemo(() => new Map(items.map(item => [
-    item.id, normalizedSearch(item.acquisition.filter(method => method.type === "purchase")
-      .map(method => method.location).join(" ")),
-  ])), [items]);
+  const searchLocations = useMemo(() => new Map(items.map(item => [item.id, acquisitionLocations(item)])), [items]);
   const repOptions = useMemo<SelectOption[]>(() => [
     { value: "all", label: "全部声望" },
     { value: "none", label: "无要求" },
@@ -341,6 +347,7 @@ export default function App() {
           <section className="modal trade-modal" role="dialog" aria-modal="true" aria-label="交易详情">
             <button className="modal-close" type="button" aria-label="关闭详情" onClick={() => setTradeDetailOpen(false)}><X /></button>
             <TradeDetail
+              key={selectedTrade.id}
               trade={selectedTrade}
               itemById={itemById}
               onItemClick={setSelectedItemId}
@@ -506,9 +513,16 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
   const requiredBy = item.requiredBy.filter(relation => tradeById.get(relation.tradeId)?.status === "active");
   const rewardedBy = item.rewardedBy.filter(relation => tradeById.get(relation.tradeId)?.status === "active");
   const imageLabel = imageKindLabel(item.imageKind);
-  const otherAcquisition = item.acquisition.filter(method => !(item.crafting && method.type === "craft")
-    && (method.type !== "wikelo" || rewardedBy.length > 0))
-    .map(method => method.type === "wikelo" ? { ...method, location: `可从 ${rewardedBy.length} 笔交易获得，具体交易见下方` } : method);
+  const rewardCount = new Set(rewardedBy.map(relation => relation.tradeId)).size;
+  const otherAcquisition = item.acquisition.flatMap(method => {
+    if (item.crafting && method.type === "craft") return [];
+    if (method.type !== "wikelo" && method.type !== "barter") return [method];
+    if (!rewardCount) return [];
+    const location = method.type === "barter"
+      ? `可从 ${rewardCount} 笔兑换合同获得，具体合同与数量见下方`
+      : `可从 ${rewardCount} 笔交易获得，具体交易见下方`;
+    return [{ ...method, location }];
+  });
   const craftingUnlocks = (item.crafting?.unlocks ?? []).map((unlock) => {
     const tradeId = unlock.sourceUrl?.match(/\/missions\/([^/?#]+)/)?.[1] ?? "";
     return { ...unlock, trade: tradeById.get(tradeId) };
@@ -652,27 +666,30 @@ function ClassifiedImageFrame({ className, imageClassName, src, alt, preferredSh
   badge?: ReactNode;
 }) {
   const [shape, setShape] = useState(preferredShape);
+  const [failedSrc, setFailedSrc] = useState<string>();
+  const availableSrc = src === failedSrc ? null : src;
 
   useEffect(() => setShape(preferredShape), [preferredShape, src]);
 
   const image = (
     <ItemImage
       className={imageClassName}
-      src={src}
+      src={availableSrc}
       alt={alt}
+      onImageError={setFailedSrc}
       onNaturalSize={(width, height) => setShape(sourceAwareMediaShape(preferredShape, width, height))}
     />
   );
 
   return (
     <span className={`classified-image ${className} media-${shape}`}>
-      {onOpen && src ? (
+      {onOpen && availableSrc ? (
         <button className="image-zoom-trigger" type="button" aria-label={`放大查看${alt}图片`} onClick={onOpen}>
           {image}
           <Maximize2 className="image-zoom-icon" aria-hidden="true" />
         </button>
       ) : <span className="image-frame-surface">{image}</span>}
-      {badge}
+      {availableSrc && badge}
     </span>
   );
 }
@@ -687,7 +704,7 @@ function ImageLightbox({ image, onClose }: { image: ExpandedImage; onClose: () =
     >
       <section className="image-lightbox-content" role="dialog" aria-modal="true" aria-label={`${image.alt}图片预览`}>
         <button className="image-lightbox-close" type="button" aria-label="关闭图片预览" onClick={onClose}><X /></button>
-        <img className="image-lightbox-image" src={image.src} alt={image.alt} />
+        <img className="image-lightbox-image" src={image.src} alt={image.alt} onError={onClose} />
       </section>
     </div>
   );

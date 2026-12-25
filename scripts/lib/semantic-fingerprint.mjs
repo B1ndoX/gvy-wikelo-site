@@ -35,12 +35,25 @@ export function semanticFingerprint({ gameVersion, trades, items, localizationDi
   })));
 }
 
+// Compare only the known display variants of shop prefixes. Never rewrite
+// published text or weaken the persisted data checksum used for recovery.
+function entityKey(value) {
+  const entity = canonicalize(value, entityNoiseKeys);
+  for (const method of entity.acquisition ?? []) {
+    if (method.type === "purchase" && method.location?.startsWith("可购买地点：")) {
+      method.location = method.location.replace(/(：|、)(商店(?:终端)?|护甲店)\s+(?:-\s+)?/g,
+        (_, separator, shop) => separator + (shop === "商店终端" ? "商店" : shop) + " ");
+    }
+  }
+  return JSON.stringify(entity);
+}
+
 export function preserveSemanticallyUnchangedEntities(previous = [], next = []) {
   const previousById = new Map(previous.map((entry) => [entry.id, entry]));
   return next.map((entry) => {
     const stable = previousById.get(entry.id);
     if (!stable) return entry;
-    return JSON.stringify(canonicalize(stable, entityNoiseKeys)) === JSON.stringify(canonicalize(entry, entityNoiseKeys))
+    return entityKey(stable) === entityKey(entry)
       ? stable
       : entry;
   });
@@ -54,7 +67,7 @@ export function semanticChangeSummary(previous, next) {
     const removed = [...beforeById.keys()].filter((id) => !afterById.has(id));
     const modified = [...afterById.keys()].filter((id) => (
       beforeById.has(id)
-      && JSON.stringify(canonicalize(beforeById.get(id), entityNoiseKeys)) !== JSON.stringify(canonicalize(afterById.get(id), entityNoiseKeys))
+      && entityKey(beforeById.get(id)) !== entityKey(afterById.get(id))
     ));
     return { added: added.length, modified: modified.length, removed: removed.length };
   };

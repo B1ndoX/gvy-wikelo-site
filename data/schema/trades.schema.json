@@ -41,7 +41,7 @@
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "name": { "$ref": "#/$defs/localizedName" },
-        "quantity": { "type": "number", "minimum": 0 },
+        "quantity": { "type": "number", "exclusiveMinimum": 0 },
         "unit": { "enum": ["x", "SCU", "套", "件"] },
         "category": { "type": "string", "minLength": 1 },
         "isBlueprint": { "type": "boolean" },

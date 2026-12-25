@@ -5,16 +5,17 @@ import Ajv from "ajv/dist/2020.js";
 import { blockingRefreshReasons, detectDataAnomalies } from "./lib/anomalies.mjs";
 import { detectSupplementRegressions, localizationGaps } from "./lib/content-policy.mjs";
 import { buildItemIndex, loadWikiImages } from "./lib/enrich.mjs";
-import { downloadBinary, fetchJson, fetchText } from "./lib/http.mjs";
-import { fillMissingImages, imageOnlyDocuments } from "./lib/image-refresh.mjs";
+import { fetchJson, fetchText } from "./lib/http.mjs";
+import { fillMissingImages, imageOnlyDocuments, inspectImage } from "./lib/image-refresh.mjs";
 import { loadRefreshLocalization } from "./lib/localization.mjs";
 import { assertLocalizationSeries } from "./lib/official-location-source.mjs";
 import { setOfficialLocationSource } from "./lib/location-localization.mjs";
 import { syncOfficialSnapshot } from "./generate-localization-source.mjs";
 import { normalizeTrades, summarizeValidation } from "./lib/normalize.mjs";
 import { parseAssignedLiteral, parseAssignedLiteralBySourceLabel } from "./lib/parse-static.mjs";
+import { assertPrimaryRefresh, primaryBundleUrl } from "./lib/primary-review.mjs";
 import { preserveSemanticallyUnchangedEntities, semanticChangeSummary, semanticFingerprint } from "./lib/semantic-fingerprint.mjs";
-import { comparePatch, anomalyBaselineForVersion, buildStableVersionDataset, mergeVersionDatasets } from "./lib/version-datasets.mjs";
+import { assertStableDataset, comparePatch, anomalyBaselineForVersion, buildStableVersionDataset, mergeVersionDatasets } from "./lib/version-datasets.mjs";
 import { acceptableLive, versionFromHtml } from "./lib/version.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,8 +48,8 @@ async function writeJsonAtomically(filePath, value) {
   const serialized = `${JSON.stringify(value, null, 2)}\n`;
   try {
     if ((await readFile(filePath, "utf8")) === serialized) return false;
-  } catch {
-    // New file.
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
   }
   await mkdir(path.dirname(filePath), { recursive: true });
   const temporary = `${filePath}.next`;
@@ -108,25 +109,22 @@ async function main() {
   const previousLocalization = await readJson(path.join(generatedDir, "localization.json"));
   const previousVersionedData = await readJson(path.join(generatedDir, "versioned-data.json"));
 
-  const dumperPage = await fetchText(sources.dumper, { cacheDir, timeoutMs: 35_000 });
-  const bundlePath = dumperPage.text.match(/\/assets\/index-[A-Za-z0-9_-]+\.js/)?.[0];
-  if (!bundlePath) throw new Error("Dumper's Repo public bundle path was not found");
-  const dumperBundle = await fetchText(new URL(bundlePath, sources.dumper).href, { cacheDir, timeoutMs: 120_000 });
+  const dumperPage = await fetchText(sources.dumper, { cacheDir, timeoutMs: 35_000, allowStaleCache: false });
+  const gameVersion = versionFromHtml(dumperPage.text);
+  if (process.env.GVY_EXPECTED_LIVE && gameVersion !== process.env.GVY_EXPECTED_LIVE) throw new Error("LIVE changed after manifest; retry with fresh inputs");
+  const dumperBundle = await fetchText(primaryBundleUrl(dumperPage.text), { cacheDir, timeoutMs: 120_000, allowStaleCache: false });
   const dumperData = parseAssignedLiteralBySourceLabel(
     dumperBundle.text,
     "Star Citizen Game Files (TheCollector contract generator)",
     "trades",
   );
   if (!Array.isArray(dumperData.trades) || !dumperData.trades.length) throw new Error("Dumper trade dataset was empty");
-  const gameVersion = versionFromHtml(dumperPage.text);
-
-  if (process.env.GVY_EXPECTED_LIVE && gameVersion !== process.env.GVY_EXPECTED_LIVE) throw new Error("LIVE changed after manifest; retry with fresh inputs");
   const manifest = await fetchText("https://wikelotrades.com/scripts/trades/manifest.js", { cacheDir, allowStaleCache: false });
   const patches = parseAssignedLiteral(manifest.text, "window.tradePatches =").filter((entry) => entry.enabled !== false);
   patches.sort((a, b) => comparePatch(b.patch, a.patch));
   const secondaryPatch = patches[0];
   if (!secondaryPatch) throw new Error("Wikelo Trades patch manifest was empty");
-  const secondarySource = await fetchText(new URL(secondaryPatch.src, "https://wikelotrades.com/").href, { cacheDir });
+  const secondarySource = await fetchText(new URL(secondaryPatch.src, "https://wikelotrades.com/").href, { cacheDir, allowStaleCache: false });
   const secondaryTrades = parseAssignedLiteral(secondarySource.text, "window.trades =");
 
   const official = await loadRefreshLocalization();
@@ -135,6 +133,7 @@ async function main() {
   console.log(`Localization: ${official.metadata.sourcePath}; SHA256 ${official.metadata.sourceSha256}; ${official.metadata.sourceVersion.verification}`);
   const trades = normalizeTrades({ dumperData, secondaryTrades, secondaryPatch: secondaryPatch.patch, localization: official, gameVersion, fetchedAt,
     previousTrades: previousTrades?.trades, previousItems: previousItems?.items });
+  assertPrimaryRefresh(trades, process.env.GVY_EXPECTED_PRIMARY_FINGERPRINT);
   const wikiImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/wiki-contract-images.json"));
   const aiRedrawItemImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/ai-redraw-item-images.json"));
   const wikiItemImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/wiki-item-images.json"));
@@ -162,7 +161,8 @@ async function main() {
     const active = await fetchJson(`${sources.scMarketApi}/game-data/versions/active`, { cacheDir, allowStaleCache: false });
     scMarketVersion = active.data?.LIVE?.version_number || null;
     scMarketUpdatedAt = active.data?.LIVE?.last_data_update || null;
-    if (!scMarketVersion?.startsWith(gameVersion.match(/^\d+\.\d+\.\d+/)?.[0] || "")) scMarketStatus = "snapshot";
+    if (!acceptableLive(scMarketVersion, gameVersion)) scMarketStatus = "partial";
+    else if (comparePatch(scMarketVersion, gameVersion) !== 0) scMarketStatus = "snapshot";
   } catch {
     scMarketStatus = "partial";
   }
@@ -183,16 +183,9 @@ async function main() {
   const items = preserveSemanticallyUnchangedEntities(previousItems?.items, enrichedItems);
   const localizationWarnings = localizationGaps(trades, items);
   if (localizationWarnings.length) console.warn(JSON.stringify({ localizationWarnings }));
-  const portraitPath = path.join(projectRoot, "public/images/wikelo.webp");
-  try {
-    await stat(portraitPath);
-  } catch {
-    try {
-      await downloadBinary("https://media.starcitizen.tools/8/83/Wikelo_Hologram_-_Alpha_4.1.0.jpg", portraitPath);
-    } catch {
-      // The documented manual page-assets import is the compliant fallback.
-    }
-  }
+  // A tracked brand asset is not a data-refresh candidate. Never save a JPEG
+  // or an HTML error page under the WebP path if the checkout is incomplete.
+  await inspectImage(await readFile(path.join(projectRoot, "public/images/wikelo.webp")), "image/webp");
 
   const sourceStatus = [
     { url: sources.dumper, status: dumperPage.fromCache || dumperBundle.fromCache ? "partial" : "ok", updatedAt: dumperData._extracted || null, checkedAt: fetchedAt, note: dumperPage.fromCache ? "Used cached page data." : null },
@@ -303,6 +296,8 @@ async function main() {
     sourceFingerprint,
   };
 
+  const itemDocument = { schemaVersion: "1.0.0", generatedAt: fetchedAt, items };
+  assertStableDataset({ tradeDocument: persistedTradeDocument, itemDocument, metadata, localization: candidateLocalization, versionedData });
   if (previousMetadata?.sourceFingerprint === sourceFingerprint && previousSemanticFingerprint === sourceFingerprint) {
     const previousStableDataset = previousTrades?.trades?.length && previousItems?.items?.length ? {
       gameVersion: previousTrades.gameVersion,
@@ -348,7 +343,7 @@ async function main() {
   if (!official.metadata.usingDerivedSnapshot) await syncOfficialSnapshot(official, gameVersion);
   const changed = [];
   if (await writeJsonAtomically(path.join(generatedDir, "trades.json"), persistedTradeDocument)) changed.push("trades.json");
-  if (await writeJsonAtomically(path.join(generatedDir, "items.json"), { schemaVersion: "1.0.0", generatedAt: fetchedAt, items })) changed.push("items.json");
+  if (await writeJsonAtomically(path.join(generatedDir, "items.json"), itemDocument)) changed.push("items.json");
   if (await writeJsonAtomically(path.join(generatedDir, "versioned-data.json"), versionedData)) changed.push("versioned-data.json");
   if (await writeJsonAtomically(path.join(generatedDir, "localization.json"), candidateLocalization)) changed.push("localization.json");
   if (await writeJsonAtomically(path.join(generatedDir, "metadata.json"), metadata)) changed.push("metadata.json");

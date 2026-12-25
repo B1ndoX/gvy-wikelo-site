@@ -13,6 +13,19 @@ const input = {
 };
 
 describe("semantic data change detection", () => {
+  it("ignores only cosmetic shop prefixes when reusing a record, not changes to places, prices or other routes", () => {
+    const item = (location: string, price = 56, type = "purchase") => ({
+      id: "shop", acquisition: [{ type, location: "可购买地点：" + location, price }],
+    });
+    const before = item("商店终端 - 犍牛原、护甲店 - MIC-L1"), after = item("商店 犍牛原、护甲店 MIC-L1");
+    expect(preserveSemanticallyUnchangedEntities([before], [after])[0]).toBe(before);
+    expect(semanticChangeSummary({ items: [before] }, { items: [after] }).items.modified).toBe(0);
+    expect(semanticFingerprint({ ...input, items: [before] })).not.toBe(semanticFingerprint({ ...input, items: [after] }));
+    for (const real of [item("商店 犍牛原、护甲店 MIC-L2"), item("商店 犍牛原、护甲店 MIC-L1", 55),
+      item("商店 犍牛原"), item("商店 犍牛原、护甲店 MIC-L1", 56, "mission")]) {
+      expect(preserveSemanticallyUnchangedEntities([before], [real])[0]).toBe(real);
+    }
+  });
   it("ignores timestamps, array order, and secondary source version noise", () => {
     const reordered = {
       ...input,

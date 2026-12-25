@@ -6,7 +6,8 @@ const USER_AGENT = "GVY-Wikelo/0.1 (+https://wikelo.gvyvoyagers.vip)";
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export async function fetchText(url, options = {}) {
+async function fetchBody(url, options, decode) {
+  const body = text => decode ? { text, data: decode(text) } : { text };
   const cacheDir = options.cacheDir;
   const cacheKey = createHash("sha256").update(url).digest("hex");
   const cacheFile = cacheDir ? path.join(cacheDir, `${cacheKey}.txt`) : null;
@@ -17,7 +18,7 @@ export async function fetchText(url, options = {}) {
     try {
       const info = await stat(cacheFile);
       if (Date.now() - info.mtimeMs < (options.cacheMaxAgeMs ?? 24 * 60 * 60 * 1000)) {
-        return { text: await readFile(cacheFile, "utf8"), fromCache: true, url };
+        return { ...body(await readFile(cacheFile, "utf8")), fromCache: true, url };
       }
     } catch {
       // No fresh positive cache.
@@ -49,12 +50,13 @@ export async function fetchText(url, options = {}) {
         }
         throw error;
       }
-      const text = await response.text();
+      // A proxy may return a 200 HTML error page. Decode before caching it.
+      const result = body(await response.text());
       if (cacheFile) {
         await mkdir(cacheDir, { recursive: true });
-        await writeFile(cacheFile, text, "utf8");
+        await writeFile(cacheFile, result.text, "utf8");
       }
-      return { text, fromCache: false, url, etag: response.headers.get("etag"), lastModified: response.headers.get("last-modified") };
+      return { ...result, fromCache: false, url, etag: response.headers.get("etag"), lastModified: response.headers.get("last-modified") };
     } catch (error) {
       lastError = error;
       if (error?.nonRetryable) break;
@@ -64,9 +66,9 @@ export async function fetchText(url, options = {}) {
     }
   }
 
-  if (cacheFile && options.allowStaleCache !== false) {
+  if (cacheFile && options.allowStaleCache === true) {
     try {
-      return { text: await readFile(cacheFile, "utf8"), fromCache: true, url, error: String(lastError) };
+      return { ...body(await readFile(cacheFile, "utf8")), fromCache: true, url, error: String(lastError) };
     } catch {
       // No usable cache.
     }
@@ -74,40 +76,12 @@ export async function fetchText(url, options = {}) {
   throw new Error(`Failed to fetch ${url}: ${lastError}`);
 }
 
-export async function fetchJson(url, options = {}) {
-  const result = await fetchText(url, { ...options, accept: "application/json" });
-  return { ...result, data: JSON.parse(result.text) };
+export function fetchText(url, options = {}) {
+  return fetchBody(url, options);
 }
 
-export async function downloadBinary(url, destination, options = {}) {
-  let lastError;
-  for (let attempt = 0; attempt < (options.retries ?? 3); attempt += 1) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), options.timeoutMs ?? 30_000);
-    try {
-      const response = await fetch(url, {
-        signal: controller.signal,
-        headers: { "user-agent": USER_AGENT, accept: "image/*" },
-      });
-      if (!response.ok) {
-        const error = new Error(`${response.status} ${response.statusText}`);
-        error.nonRetryable = response.status >= 400 && response.status < 500 && response.status !== 429;
-        throw error;
-      }
-      const bytes = Buffer.from(await response.arrayBuffer());
-      if (bytes.length < 256) throw new Error("image response was unexpectedly small");
-      await mkdir(path.dirname(destination), { recursive: true });
-      await writeFile(destination, bytes);
-      return { sha256: createHash("sha256").update(bytes).digest("hex"), bytes: bytes.length };
-    } catch (error) {
-      lastError = error;
-      if (error?.nonRetryable) break;
-      if (attempt + 1 < (options.retries ?? 3)) await wait(700 * (attempt + 1));
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  throw new Error(`Failed to download ${url}: ${lastError}`);
+export function fetchJson(url, options = {}) {
+  return fetchBody(url, { ...options, accept: "application/json" }, JSON.parse);
 }
 
 export function sha256(value) {

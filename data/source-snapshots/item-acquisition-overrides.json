@@ -7,7 +7,7 @@
         {
           "type": "barter",
           "label": "完成维科洛兑换合同",
-          "location": "可从 4 笔兑换合同获得，具体合同与数量见下方",
+          "location": "具体合同与数量见下方",
           "price": null,
           "currency": null,
           "sourceUrl": "https://starcitizen.tools/Wikelo_Favor",

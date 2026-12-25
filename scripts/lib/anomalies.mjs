@@ -10,8 +10,11 @@ export function detectDataAnomalies({ previousTrades, trades, gameVersion }) {
   }
   // New English-only LIVE records lower aggregate coverage without losing any
   // translation. refresh-data compares existing names by stable ID instead.
+  const priorCosts = new Set(previousTrades?.trades?.filter(trade => trade?.requirements?.length).map(trade => trade.id));
+  const lostCosts = trades.filter(trade => priorCosts.has(trade.id) && !trade.requirements?.length);
+  if (lostCosts.length) anomalies.push("All requirements disappeared for: " + lostCosts.map(trade => trade.id).join(", "));
   const missingRewardRate = trades.length
-    ? trades.filter((trade) => !trade.rewards.length && trade.reputationGain === 0).length / trades.length
+    ? trades.filter((trade) => !trade.rewards.length && !trade.reputationGain).length / trades.length
     : 1;
   if (missingRewardRate > 0.05) {
     anomalies.push(`Too many records have neither reward items nor reputation: ${(missingRewardRate * 100).toFixed(1)}%`);
