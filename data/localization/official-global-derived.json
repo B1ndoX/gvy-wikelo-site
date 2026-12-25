@@ -6,10 +6,10 @@
   "sourceVersion": {
     "label": "5.0：新视野",
     "series": "5.0",
-    "matchedLiveVersion": "5.0.0 LIVE.13468618",
+    "matchedLiveVersion": "5.0.0 LIVE.13486822",
     "verification": "series-only; source does not identify an exact LIVE build"
   },
-  "generatedAt": "2026-12-24T23:03:20.140Z",
+  "generatedAt": "2026-12-25T23:01:47.489Z",
   "note": "Project-scoped derivative of the read-only official Simplified Chinese global.ini. It keeps all official item/vehicle names and Wikelo contract keys so remote LIVE refreshes can localize newly introduced records without the local source file.",
   "entries": {
     "bitzeros_recoveritem_generic_desc_001": {

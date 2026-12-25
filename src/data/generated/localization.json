@@ -7,10 +7,10 @@
   "sourceVersion": {
     "label": "5.0：新视野",
     "series": "5.0",
-    "matchedLiveVersion": "5.0.0 LIVE.13468618",
+    "matchedLiveVersion": "5.0.0 LIVE.13486822",
     "verification": "series-only; source does not identify an exact LIVE build"
   },
-  "generatedAt": "2026-12-24T23:02:41.015Z",
+  "generatedAt": "2026-12-25T23:01:26.406Z",
   "entries": {
     "basl_combat_light_helmet_02_01_01": {
       "zh": "王牌截击者 头盔",

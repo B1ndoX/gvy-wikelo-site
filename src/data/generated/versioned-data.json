@@ -1,51 +1,51 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-24T23:02:41.015Z",
+  "generatedAt": "2026-12-25T23:01:26.406Z",
   "datasets": [
     {
-      "gameVersion": "5.0.0 LIVE.13468618",
-      "generatedAt": "2026-12-24T23:02:41.015Z",
+      "gameVersion": "5.0.0 LIVE.13486822",
+      "generatedAt": "2026-12-25T23:01:26.406Z",
       "sourceStatus": [
         {
           "url": "https://dumpers-repo.com/wikelo/",
           "status": "ok",
-          "updatedAt": "2026-12-19T02:05:27.881Z",
-          "checkedAt": "2026-12-21T00:23:23.669Z",
+          "updatedAt": "2026-12-24T01:43:21.506Z",
+          "checkedAt": "2026-12-25T23:01:26.406Z",
           "note": null
         },
         {
           "url": "https://wikelotrades.com/how-it-works",
           "status": "ok",
           "updatedAt": "2026-06-04 06:59:50 UTC",
-          "checkedAt": "2026-12-21T00:23:23.669Z",
+          "checkedAt": "2026-12-25T23:01:26.406Z",
           "note": "Latest published secondary patch: 4.8.1"
         },
         {
           "url": "https://starcitizen.tools/Wikelo",
           "status": "ok",
           "updatedAt": "2026-07-14T14:39:00.000Z",
-          "checkedAt": "2026-12-21T00:23:23.669Z",
+          "checkedAt": "2026-12-25T23:01:26.406Z",
           "note": null
         },
         {
           "url": "https://starcitizen.tools/Wikelo_Emporium",
           "status": "snapshot",
           "updatedAt": "2025-08-09T16:35:00.000Z",
-          "checkedAt": "2026-12-21T00:23:23.669Z",
+          "checkedAt": "2026-12-25T23:01:26.406Z",
           "note": "Station list cross-check snapshot."
         },
         {
           "url": "https://api.star-citizen.wiki",
           "status": "ok",
           "updatedAt": null,
-          "checkedAt": "2026-12-21T00:23:23.669Z",
+          "checkedAt": "2026-12-25T23:01:26.406Z",
           "note": "Default API version: 4.10.3-LIVE.13165946"
         },
         {
           "url": "https://api.sc-market.space/api/v2",
           "status": "ok",
           "updatedAt": "2026-12-20T03:26:36.215Z",
-          "checkedAt": "2026-12-21T00:23:23.669Z",
+          "checkedAt": "2026-12-25T23:01:26.406Z",
           "note": "Public secondary game-data API: 5.0.0-LIVE.13459838. Player listing prices are not imported into fixed Wikelo recipes."
         }
       ],
@@ -59,7 +59,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 250,
@@ -234,8 +234,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -248,7 +248,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ground_vehicle",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -319,8 +319,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -337,7 +337,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -350,7 +350,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ground_vehicle",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -460,8 +460,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -488,7 +488,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Requirements differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Requirements differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             },
             {
               "field": "rewards",
@@ -504,7 +504,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -517,7 +517,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ground_vehicle",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -587,8 +587,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -601,7 +601,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -672,8 +672,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -686,7 +686,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -743,8 +743,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -757,7 +757,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 0,
@@ -815,8 +815,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -833,7 +833,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Requirements differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Requirements differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -846,7 +846,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 250,
@@ -930,8 +930,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -954,7 +954,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Requirements differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Requirements differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             },
             {
               "field": "rewards",
@@ -970,7 +970,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -983,7 +983,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -1067,8 +1067,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -1081,7 +1081,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -1139,8 +1139,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -1153,7 +1153,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -1211,8 +1211,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -1225,7 +1225,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -1309,8 +1309,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -1323,7 +1323,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -1407,8 +1407,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -1421,7 +1421,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -1518,8 +1518,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -1532,7 +1532,7 @@
             "localizationSource": "english_fallback"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 500,
@@ -1641,8 +1641,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -1655,7 +1655,7 @@
             "localizationSource": "english_fallback"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 500,
@@ -1764,8 +1764,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -1778,7 +1778,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ground_vehicle",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -1849,8 +1849,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -1863,7 +1863,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ground_vehicle",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -1947,8 +1947,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -1961,7 +1961,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ground_vehicle",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -2058,8 +2058,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -2083,7 +2083,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Requirements differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Requirements differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -2096,7 +2096,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 250,
@@ -2180,8 +2180,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -2194,7 +2194,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 0,
@@ -2304,8 +2304,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -2332,7 +2332,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -2345,7 +2345,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 250,
@@ -2468,8 +2468,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -2482,7 +2482,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 1000,
@@ -2774,8 +2774,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -2788,7 +2788,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ground_vehicle",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -2832,8 +2832,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -2846,7 +2846,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -2904,8 +2904,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -2918,7 +2918,7 @@
             "localizationSource": "english_fallback"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -2975,8 +2975,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -2989,7 +2989,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -3086,8 +3086,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -3100,7 +3100,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 250,
@@ -3197,8 +3197,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -3223,7 +3223,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Requirements differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Requirements differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -3236,7 +3236,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ground_vehicle",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 20,
@@ -3281,8 +3281,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -3295,7 +3295,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -3392,8 +3392,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -3406,7 +3406,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 0,
@@ -3464,8 +3464,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -3478,7 +3478,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -3575,8 +3575,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -3589,7 +3589,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 250,
@@ -3673,8 +3673,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -3691,7 +3691,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -3704,7 +3704,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -3788,8 +3788,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -3802,7 +3802,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 0,
@@ -4093,8 +4093,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -4107,7 +4107,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -4165,8 +4165,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -4179,7 +4179,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -4263,8 +4263,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -4277,7 +4277,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 500,
@@ -4413,8 +4413,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -4427,7 +4427,7 @@
             "localizationSource": "english_fallback"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -4510,8 +4510,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -4524,7 +4524,7 @@
             "localizationSource": "english_fallback"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 500,
@@ -4607,8 +4607,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -4621,7 +4621,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -4679,8 +4679,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -4693,7 +4693,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 250,
@@ -4777,8 +4777,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -4795,7 +4795,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -4808,7 +4808,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -4879,8 +4879,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -4893,7 +4893,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -4977,8 +4977,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -4995,7 +4995,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -5008,7 +5008,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -5092,8 +5092,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -5110,7 +5110,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -5123,7 +5123,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 100,
@@ -5207,8 +5207,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -5221,7 +5221,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "ship",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 30,
@@ -5279,8 +5279,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -5293,7 +5293,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -5467,8 +5467,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -5481,7 +5481,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 25,
@@ -5617,8 +5617,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -5643,7 +5643,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Requirements differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Requirements differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             },
             {
               "field": "rewards",
@@ -5665,7 +5665,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -5678,7 +5678,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 25,
@@ -5853,8 +5853,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -5867,7 +5867,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -5963,8 +5963,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -5977,7 +5977,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -6086,8 +6086,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -6100,7 +6100,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -6184,8 +6184,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -6198,7 +6198,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 25,
@@ -6399,8 +6399,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -6413,7 +6413,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -6496,8 +6496,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -6510,7 +6510,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -6606,8 +6606,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -6620,7 +6620,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -6730,8 +6730,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -6744,7 +6744,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -6853,8 +6853,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -6867,7 +6867,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -6977,8 +6977,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -6991,7 +6991,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -7100,8 +7100,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -7114,7 +7114,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -7262,8 +7262,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -7276,7 +7276,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -7385,8 +7385,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -7399,7 +7399,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 25,
@@ -7561,8 +7561,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -7575,7 +7575,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -7659,8 +7659,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -7673,7 +7673,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -7834,8 +7834,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -7848,7 +7848,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 25,
@@ -7984,8 +7984,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -8010,7 +8010,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Requirements differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Requirements differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -8023,7 +8023,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -8119,8 +8119,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -8133,7 +8133,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -8294,8 +8294,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -8308,7 +8308,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -8392,8 +8392,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -8406,7 +8406,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -8645,8 +8645,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -8659,7 +8659,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -8768,8 +8768,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -8782,7 +8782,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -8957,8 +8957,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -8983,7 +8983,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -8996,7 +8996,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -9080,8 +9080,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -9094,7 +9094,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 0,
@@ -9295,8 +9295,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -9309,7 +9309,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -9380,8 +9380,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -9394,7 +9394,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -9517,8 +9517,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -9531,7 +9531,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 25,
@@ -9706,8 +9706,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -9732,7 +9732,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -9745,7 +9745,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -9828,8 +9828,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -9842,7 +9842,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -9938,8 +9938,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -9952,7 +9952,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 25,
@@ -10087,8 +10087,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -10101,7 +10101,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -10262,8 +10262,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -10276,7 +10276,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "gear",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -10346,8 +10346,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -10360,7 +10360,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "armor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -10469,8 +10469,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -10483,7 +10483,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -10554,8 +10554,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -10572,7 +10572,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Reward names differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Reward names differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -10585,7 +10585,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -10682,8 +10682,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -10696,7 +10696,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "weapon",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "inactive",
           "minReputation": null,
           "reputationGain": 0,
@@ -10792,8 +10792,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -10806,7 +10806,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "favor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": "New Customer",
           "reputationGain": 0,
@@ -10851,8 +10851,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -10865,7 +10865,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "favor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": "New Customer",
           "reputationGain": 0,
@@ -10910,8 +10910,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -10924,7 +10924,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "favor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": "New Customer",
           "reputationGain": 0,
@@ -10969,8 +10969,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -10983,7 +10983,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "favor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": "New Customer",
           "reputationGain": 0,
@@ -11028,8 +11028,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         },
@@ -11042,7 +11042,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "favor",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": "New Customer",
           "reputationGain": 0,
@@ -11087,8 +11087,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "conflict",
           "conflicts": [
             {
@@ -11105,7 +11105,7 @@
                 "https://dumpers-repo.com/wikelo/",
                 "https://wikelotrades.com/how-it-works"
               ],
-              "note": "Requirements differ between 5.0.0 LIVE.13468618 and secondary patch 4.8.1."
+              "note": "Requirements differ between 5.0.0 LIVE.13486822 and secondary patch 4.8.1."
             }
           ]
         },
@@ -11118,7 +11118,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "introduction",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": null,
           "reputationGain": 10,
@@ -11161,8 +11161,8 @@
             "https://dumpers-repo.com/wikelo/",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "single_source",
           "conflicts": []
         },
@@ -11175,7 +11175,7 @@
             "localizationSource": "official_global_ini"
           },
           "category": "food",
-          "gameVersion": "5.0.0 LIVE.13468618",
+          "gameVersion": "5.0.0 LIVE.13486822",
           "status": "active",
           "minReputation": "New Customer",
           "reputationGain": 0,
@@ -11219,8 +11219,8 @@
             "https://wikelotrades.com/how-it-works",
             "https://starcitizen.tools/Wikelo"
           ],
-          "sourceUpdatedAt": "2026-12-19T02:05:27.881Z",
-          "fetchedAt": "2026-12-21T00:23:23.669Z",
+          "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
+          "fetchedAt": "2026-12-25T23:01:26.406Z",
           "validationStatus": "verified",
           "conflicts": []
         }
