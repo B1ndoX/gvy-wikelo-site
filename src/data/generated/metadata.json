@@ -2597,10 +2597,10 @@
   "availableVersions": [
     "5.0.0 LIVE.13486822"
   ],
-  "generatedAt": "2026-12-28T04:13:31.238Z",
+  "generatedAt": "2026-12-28T06:31:15.052Z",
   "totalTrades": 93,
   "totalItems": 298,
-  "imageCoverage": 0.8993288590604027,
+  "imageCoverage": 0.9530201342281879,
   "localizationCoverage": 0.9475982532751092,
   "validation": {
     "verified": 45,
@@ -2613,47 +2613,47 @@
       "url": "https://dumpers-repo.com/wikelo/",
       "status": "ok",
       "updatedAt": "2026-12-24T01:43:21.506Z",
-      "checkedAt": "2026-12-28T04:08:58.335Z",
+      "checkedAt": "2026-12-28T06:31:15.052Z",
       "note": null
     },
     {
       "url": "https://wikelotrades.com/how-it-works",
       "status": "ok",
       "updatedAt": "2026-06-04 06:59:50 UTC",
-      "checkedAt": "2026-12-28T04:08:58.335Z",
+      "checkedAt": "2026-12-28T06:31:15.052Z",
       "note": "Latest published secondary patch: 4.8.1"
     },
     {
       "url": "https://starcitizen.tools/Wikelo",
       "status": "ok",
       "updatedAt": "2026-07-14T14:39:00.000Z",
-      "checkedAt": "2026-12-28T04:08:58.335Z",
+      "checkedAt": "2026-12-28T06:31:15.052Z",
       "note": null
     },
     {
       "url": "https://starcitizen.tools/Wikelo_Emporium",
       "status": "snapshot",
       "updatedAt": "2025-08-09T16:35:00.000Z",
-      "checkedAt": "2026-12-28T04:08:58.335Z",
+      "checkedAt": "2026-12-28T06:31:15.052Z",
       "note": "Station list cross-check snapshot."
     },
     {
       "url": "https://api.star-citizen.wiki",
       "status": "ok",
       "updatedAt": null,
-      "checkedAt": "2026-12-28T04:08:58.335Z",
+      "checkedAt": "2026-12-28T06:31:15.052Z",
       "note": "Default API version: 5.0.0-LIVE.13486822"
     },
     {
       "url": "https://api.sc-market.space/api/v2",
       "status": "ok",
       "updatedAt": "2026-12-20T03:26:36.215Z",
-      "checkedAt": "2026-12-28T04:08:58.335Z",
+      "checkedAt": "2026-12-28T06:31:15.052Z",
       "note": "Public secondary game-data API: 5.0.0-LIVE.13459838. Player listing prices are not imported into fixed Wikelo recipes."
     }
   ],
   "anomalies": [],
   "publishEligible": true,
   "usageMode": "offline query; no account or upload",
-  "sourceFingerprint": "2684c8f7c093450eb2f087e0fa5b37b39d61e47d9717ffa75be9569e43bda23c"
+  "sourceFingerprint": "d5203d48516c3b23d9e173cc57c4460a5f8cfabde9846506f43cc56e72759510"
 }

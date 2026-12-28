@@ -105,6 +105,23 @@ describe("source parsing and normalization fixtures", () => {
       gameVersion: trade.gameVersion })).toEqual([expect.stringMatching(/requirements/), expect.stringMatching(/neither reward/)]);
   });
 
+  it.each(["ship", "ground_vehicle"])("blocks loss of an active %s reward even with bonuses or reputation", category => {
+    const vehicle = { id: "model", category: "vehicle", isBlueprint: false };
+    const bonus = { id: "helmet", category: "item", isBlueprint: false };
+    const plan = { ...vehicle, id: "plan", isBlueprint: true };
+    const prior = { id: "contract", status: "active", category, reputationGain: 25, rewards: [bonus, vehicle, plan] };
+    const check = (change: Partial<typeof prior>) => blockingRefreshReasons(detectDataAnomalies({
+      previousTrades: { trades: [prior] }, trades: [{ ...prior, ...change }], gameVersion: "5.0.0 LIVE.1",
+    }), []);
+    for (const rewards of [[], [bonus], [plan], [bonus, plan]]) {
+      expect(check({ rewards })).toEqual(["Vehicle reward disappeared for: contract"]);
+    }
+    expect(check({ rewards: [bonus, { ...vehicle, id: "new-model" }] })).toEqual([]);
+    expect(check({ status: "inactive", rewards: [] })).toEqual([]);
+    expect(check({ category: "gear", rewards: [bonus] })).toEqual([]);
+    expect(check({ id: "new", category: "introduction", rewards: [] })).toEqual([]);
+  });
+
   it("localizes resourceName commodities and standalone blueprint pools", () => {
     const directLocalization = {
       entries: parseOfficialLocalizationText([

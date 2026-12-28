@@ -66,9 +66,20 @@ export function rejectedImage(item, candidate, rules = []) {
   return rules.some(rule => {
     if (rule.id !== item.id) return false;
     if (candidate.localPath && candidate.localPath === rule.localPath) return true;
+    // Manual sources can share basenames (e.g. RSI's source.jpg). Compare
+    // complete URLs without adding those hosts to the download allowlist.
+    if (rule.sourceUrl && (rule.sourceUrl === candidate.sourceUrl || rule.sourceUrl === candidate.url)) return true;
     const blocked = mediaKey(rule.sourceUrl);
     return blocked && (mediaKey(candidate.sourceUrl) === blocked || mediaKey(candidate.url) === blocked);
   });
+}
+
+export function validAutomaticImageSource(item, image, gameVersion, rejectedImages) {
+  const identity = image.identity;
+  const original = mediaKey(image.imageUrl);
+  return Boolean(image.imageKind === "exact" && original && original === mediaKey(image.downloadedUrl)
+    && exactImageRecord(item, { class_name: identity?.className, uuid: identity?.uuid, version: identity?.sourceVersion }, gameVersion)
+    && !rejectedImage(item, { localPath: image.localPath, sourceUrl: image.imageUrl, url: image.downloadedUrl }, rejectedImages));
 }
 
 export async function inspectImage(bytes, contentType) {

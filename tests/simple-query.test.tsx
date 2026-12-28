@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import LiveApp from "../src/App";
 import itemsData from "../src/data/generated/items.json";
+import metadataData from "../src/data/generated/metadata.json";
 import tradesData from "../src/data/generated/trades.json";
 import { formatAmount } from "../src/lib/display";
 import type { Metadata } from "../src/types";
@@ -59,6 +60,34 @@ vi.doMock("../src/data/generated/metadata.json", () => ({
 }));
 const { default: LinkedApp } = await import("../src/App");
 vi.resetModules();
+const combined = structuredClone(linkedDataset);
+const combinedItem = combined.items.find(i => i.id === "crafted")!;
+combinedItem.crafting!.unlocks = [extraId, acceptId].map(id => ({ title: id, sourceUrl: "/missions/" + id }));
+combinedItem.requiredBy.push({ tradeId: acceptId, tradeName: combined.trades[0].name, quantity: 11, unit: "x" });
+combined.trades[0].requirements.push({ ...combined.trades[2].requirements[1], quantity: 11 });
+const combinedLinks = structuredClone(fixtureLinks);
+combinedLinks.items.crafted.unlocks = [extraId, acceptId];
+combinedLinks.missions[extraId].trigger = "accept";
+const generic = combined.items.find(i => i.id === blueprint.id)!;
+generic.name = { ...generic.name, zh: "蓝图", en: "Blueprint" };
+generic.rewardedBy.push({ tradeId: acceptId, tradeName: combined.trades[0].name, quantity: 1, unit: "x" });
+const rewardEntry = combined.trades[2].rewards[0];
+Object.assign(rewardEntry, { name: generic.name, category: "blueprint", isBlueprint: true });
+combined.trades[0].rewards.push({ ...rewardEntry });
+combined.trades[0].hasBlueprint = combined.trades[2].hasBlueprint = true;
+combinedLinks.items[generic.id].unlocks = [acceptId, extraId];
+vi.doMock("../src/data/generated/versioned-data.json", () => ({ default: { datasets: [combined] } }));
+vi.doMock("../src/data/generated/metadata.json", () => ({
+  default: { gameVersion: combined.gameVersion, blueprintLinks: combinedLinks },
+}));
+const { default: CombinedApp } = await import("../src/App");
+vi.resetModules();
+vi.doMock("../src/data/generated/metadata.json", () => ({
+  default: { gameVersion: combined.gameVersion, blueprintLinks: { ...combinedLinks, gameVersion: "1.0.0 LIVE.2" } },
+}));
+const { default: StalePoolApp } = await import("../src/App");
+vi.resetModules();
+vi.doMock("../src/data/generated/versioned-data.json", () => ({ default: { datasets: [linkedDataset] } }));
 vi.doMock("../src/data/generated/metadata.json", () => ({
   default: { gameVersion: linkedDataset.gameVersion, blueprintLinks: { ...fixtureLinks, gameVersion: "1.0.0 LIVE.2" } },
 }));
@@ -93,7 +122,7 @@ for (const trade of [ship, ground]) {
   trade.rewards.push({ ...trade.rewards[0], id: mixed.id, name: mixed.name });
   mixed.rewardedBy.push({ ...mixed.requiredBy[0], tradeId: trade.id, tradeName: trade.name });
 }
-ship.rewards.push({ ...pendingDataset.trades[2].rewards[0], category: "item" });
+ship.rewards.unshift({ ...pendingDataset.trades[2].rewards[0], category: "item" });
 nonVehicle.rewardedBy.push({ ...nonVehicle.rewardedBy[0], tradeId: ship.id, tradeName: ship.name });
 vi.doMock("../src/data/generated/versioned-data.json", () => ({ default: { datasets: [pendingDataset] } }));
 vi.doMock("../src/data/generated/metadata.json", () => ({
@@ -127,6 +156,17 @@ describe("simple material query flow", () => {
     expect(within(dialog).queryByRole("link", { name: "查看制作蓝图" })).not.toBeInTheDocument();
     expect(dialog).toHaveTextContent("单独获取任务");
     expect(dialog).not.toHaveTextContent(/解锁|完成交易：|制作耗时|材料并开始制作|钛|使用蓝图制作|获取方式暂无|暂无可靠的公开获取方式/);
+  });
+
+  it("shows the vehicle on both covers without reordering its bonus rewards", () => {
+    render(<PendingApp />);
+    const card = screen.getByRole("button", { name: "查看交易 阿斯加德战斗改款" });
+    expect(card).toHaveTextContent("奖励：阿斯加德 等 3 项");
+    expect(within(card).getByAltText("阿斯加德")).toHaveAttribute("src", "/images/asgard.webp");
+    fireEvent.click(card);
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.querySelector(".detail-hero-visual img")).toHaveAttribute("src", "/images/asgard.webp");
+    expect(dialog.querySelector(".reward-list img")).toHaveAttribute("src", "/images/armor.webp");
   });
 
   it("uses only the unique vehicle reward category for the same item, including card and detail frames", () => {
@@ -223,7 +263,24 @@ describe("simple material query flow", () => {
     const dialog = screen.getByRole("dialog", { name });
     expect(within(dialog).getByRole("img", { name })).toHaveAttribute("src", item.imagePath);
     expect(dialog).not.toHaveTextContent(/公开来源|内部任务占位|物品资料版本/);
-    expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
+    const metadata = metadataData as Metadata;
+    const index = metadata.gameVersion === tradesData.gameVersion && metadata.blueprintLinks?.gameVersion === tradesData.gameVersion
+      ? metadata.blueprintLinks : undefined;
+    const targets = index?.items[item.id];
+    const pendingRecipe = metadata.pendingCraftingIds?.includes(item.id);
+    const allowed = new Set<string>();
+    if (!pendingRecipe && targets?.blueprintId) allowed.add(`#blueprint=${targets.blueprintId}`);
+    for (const id of [...(targets?.missions ?? []), ...(pendingRecipe ? [] : targets?.unlocks ?? [])]) {
+      if (index?.missions[id]?.title) allowed.add(`#mission=${id}`);
+    }
+    if (!allowed.size) expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
+    for (const link of within(dialog).queryAllByRole("link")) {
+      const href = link.getAttribute("href")!;
+      expect(href).toMatch(/^https:\/\/lantu\.gvyvoyagers\.vip\/#(?:blueprint|mission)=[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i);
+      expect(allowed.has(new URL(href).hash)).toBe(true);
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
   });
 
   it("finds contracts via material locations without matching unrelated recipe text", () => {
@@ -301,6 +358,9 @@ describe("simple material query flow", () => {
     const trade = screen.getByRole("dialog", { name: "交易详情" });
     const closeTrade = within(trade).getByRole("button", { name: "关闭详情" });
     expect(closeTrade).toHaveFocus();
+    // jsdom doesn't synthesize native button clicks; check that the repeat is cancelled.
+    expect(fireEvent.keyDown(closeTrade, { key: "Enter", repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(closeTrade, { key: "Enter" })).toBe(true);
     expect(screen.getByRole("main", { hidden: true })).toHaveAttribute("inert");
     const controls = within(trade).getAllByRole("button");
     fireEvent.keyDown(closeTrade, { key: "Tab", shiftKey: true });
@@ -504,7 +564,7 @@ describe("simple material query flow", () => {
     expect(within(dialog).getByText("Titanium")).toBeInTheDocument();
     expect(within(dialog).getByText("愈金")).toBeInTheDocument();
     expect(within(dialog).getByText("约曼迪之眼")).toBeInTheDocument();
-    expect(within(dialog).getByText("预计制作耗时：70 秒")).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("预计制作耗时：70 秒")).toHaveTextContent("70 秒");
     expect(within(dialog).getByText("可用于哪些交易")).toBeInTheDocument();
     expect(within(dialog).getAllByText("需要 1 个").length).toBeGreaterThan(0);
     expect(within(dialog).getByText("共 2 组材料")).toBeInTheDocument();
@@ -514,6 +574,45 @@ describe("simple material query flow", () => {
     expect(choice).not.toHaveTextContent("钛");
     expect(within(dialog).getAllByText(/最低品质/)).toHaveLength(1);
     expect(dialog).toHaveTextContent("最低品质 700");
+  });
+
+  it("shows an identical accept/consume list only once, retaining each cost and both actions", () => {
+    render(<CombinedApp />);
+    fireEvent.click(screen.getAllByRole("button", { name: /超材料测试 #146.*查看获取方式/ })[0]);
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("接取任一交易解锁蓝图")).toBeVisible();
+    expect(dialog.queryByText("可用于哪些交易")).not.toBeInTheDocument();
+    const list = within(dialog.getByRole("group", { name: "解锁蓝图" }));
+    expect(list.getAllByRole("button")).toHaveLength(2);
+    expect(list.getByRole("button", { name: /制备护甲.*上交 1 个/ })).toBeVisible();
+    expect(list.getByTitle("阿斯加德")).toHaveAttribute("href", `https://lantu.gvyvoyagers.vip/#mission=${acceptId}`);
+    fireEvent.click(list.getByRole("button", { name: /阿斯加德战斗改款.*上交 11 个/ }));
+    expect(screen.getByRole("dialog", { name: "交易详情" })).toHaveTextContent("Asgard Fight Mod");
+  });
+
+  it("identifies a generic blueprint by its verified LIVE recipe and unlock pool", () => {
+    render(<CombinedApp />);
+    fireEvent.click(screen.getByRole("button", { name: "查看交易 制备护甲" }));
+    const row = screen.getByRole("button", { name: /^超材料测试 #146 蓝图，/ });
+    expect(row).toHaveTextContent("Metamaterial Test #146 Blueprint");
+    fireEvent.click(row);
+    const dialog = screen.getByRole("dialog", { name: "超材料测试 #146 蓝图" });
+    expect(dialog).toHaveTextContent("Metamaterial Test #146 Blueprint");
+    expect(within(dialog).getByRole("link", { name: "查看制作蓝图" }))
+      .toHaveAttribute("href", `https://lantu.gvyvoyagers.vip/#blueprint=${blueprintId}`);
+    expect(dialog).not.toHaveTextContent(/完成维科洛合同|完成以下交易|关联交易/);
+  });
+
+  it("keeps generic blueprint names and neutral trade navigation when the index is stale", () => {
+    render(<StalePoolApp />);
+    fireEvent.click(screen.getByRole("button", { name: "查看交易 制备护甲" }));
+    fireEvent.click(screen.getByRole("button", { name: /^蓝图，/ }));
+    const dialog = screen.getByRole("dialog", { name: "蓝图" });
+    expect(dialog).not.toHaveTextContent(/超材料测试|Metamaterial Test|完成维科洛合同|完成以下交易/);
+    expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
+    expect(within(dialog).getByRole("heading", { name: /关联交易/ })).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole("button", { name: /阿斯加德战斗改款/ }));
+    expect(screen.getByRole("dialog", { name: "交易详情" })).toHaveTextContent("Asgard Fight Mod");
   });
 
   it("separates unlocks from item missions, deduplicates links and keeps the local trade action", () => {

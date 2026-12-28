@@ -1,6 +1,7 @@
 import {
   CheckCircle2,
   ChevronRight,
+  Clock3,
   ExternalLink,
   Maximize2,
   RotateCcw,
@@ -14,27 +15,35 @@ import versionedDataJson from "./data/generated/versioned-data.json";
 import { CustomSelect, type SelectOption } from "./components/CustomSelect";
 import { ItemImage } from "./components/ItemImage";
 import { useDialogFocus } from "./lib/useDialogFocus";
-import { formatAmount, formatUpdateLabel, formatVersion, primaryName, reputationLabel, secondaryName } from "./lib/display";
+import { blueprintRewardNames, formatAmount, formatUpdateLabel, formatVersion, primaryName, primaryRewardFor, reputationLabel, secondaryName, uuid, vehicleRewards } from "./lib/display";
 import type { Crafting, ItemRecord, Metadata, Trade, TradeEntry, VersionedData } from "./types";
 
 const versionedData = versionedDataJson as VersionedData;
 const metadata = metadataJson as Metadata;
 const activeDataset = versionedData.datasets.find((dataset) => /\bLIVE\.\d+$/i.test(dataset.gameVersion));
-const allTrades = activeDataset?.trades ?? [];
-const availableTrades = allTrades.filter(trade => trade.status === "active");
 const pendingCraftingIds = new Set(metadata.pendingCraftingIds);
 const blueprintLinks = metadata.blueprintLinks?.gameVersion === activeDataset?.gameVersion &&
   metadata.gameVersion === activeDataset?.gameVersion ? metadata.blueprintLinks : undefined;
-const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 
 // Derive one public view for search, cards and dialogs. Preserve the original
 // records, including any last verified recipe retained for the next refresh.
+const sourceItems = activeDataset?.items ?? [];
+const rewardNames = blueprintRewardNames(sourceItems, blueprintLinks, pendingCraftingIds);
+const allTrades = (activeDataset?.trades ?? []).map(trade => ({
+  ...trade,
+  rewards: trade.rewards.map(reward => {
+    const name = reward.isBlueprint && rewardNames.get(reward.id);
+    return name ? { ...reward, name } : reward;
+  }),
+}));
+const availableTrades = allTrades.filter(trade => trade.status === "active");
 const tradeIndex = new Map(allTrades.map(trade => [trade.id, trade]));
-const items = (activeDataset?.items ?? []).map(item => {
+const items = sourceItems.map(item => {
+  const name = rewardNames.get(item.id);
+  if (name) return { ...item, name };
   const vehicleCategories = new Set(item.rewardedBy.flatMap(({ tradeId }) => {
     const trade = tradeIndex.get(tradeId);
-    if (trade?.category !== "ship" && trade?.category !== "ground_vehicle") return [];
-    return trade.rewards.some(reward => reward.id === item.id && reward.category === "vehicle" && !reward.isBlueprint)
+    return trade && vehicleRewards(trade).some(reward => reward.id === item.id)
       ? [trade.category] : [];
   }));
   const category = vehicleCategories.size === 1 ? [...vehicleCategories][0] : item.category;
@@ -250,6 +259,10 @@ export default function App() {
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      // Holding Enter on an opener must not click the newly focused Close.
+      if (event.key === "Enter" && event.repeat && !event.isComposing && event.target instanceof HTMLButtonElement) {
+        event.preventDefault();
+      }
       if (event.key !== "Escape" || event.repeat || event.isComposing) return;
       if (expandedImage) setExpandedImage(null);
       else if (selectedItemId) setSelectedItemId(null);
@@ -417,7 +430,7 @@ function TradeCard({ trade, itemById, onOpen, onItemClick }: {
   onOpen: () => void;
   onItemClick: (id: string) => void;
 }) {
-  const primaryReward = trade.rewards[0];
+  const primaryReward = primaryRewardFor(trade);
   const rewardItem = primaryReward ? itemById.get(primaryReward.id) : null;
   const imageLabel = rewardItem ? imageKindLabel(rewardItem.imageKind) : null;
   return (
@@ -465,7 +478,7 @@ function TradeDetail({ trade, itemById, onItemClick, onImageOpen }: {
   onItemClick: (id: string) => void;
   onImageOpen: (image: ExpandedImage) => void;
 }) {
-  const primaryReward = trade.rewards[0];
+  const primaryReward = primaryRewardFor(trade);
   const rewardItem = primaryReward ? itemById.get(primaryReward.id) : null;
   const rewardImage = rewardItem?.imagePath ?? null;
   const imageLabel = rewardItem ? imageKindLabel(rewardItem.imageKind) : null;
@@ -545,15 +558,18 @@ function EntryRow({ entry, itemById, isRequirement, onClick }: {
 function BlueprintLink({ id, mission }: { id: string; mission?: string }) {
   return (
     <a className="blueprint-link" href={`https://lantu.gvyvoyagers.vip/#${mission ? "mission" : "blueprint"}=${id}`}
-      target="_blank" rel="noopener noreferrer" title={mission}>
+      target="_blank" rel="noopener noreferrer" title={mission}
+      aria-description={mission ? `在蓝图站打开任务：${mission}` : "在蓝图站打开这件物品的制作页"}>
       {mission ? "任务详情" : "查看制作蓝图"} <ExternalLink size={13} aria-hidden="true" />
     </a>
   );
 }
 
-function MissionList({ ids, linkedUnlocks, onTradeClick }: {
+function MissionList({ ids, linkedUnlocks, commonAction, costs, onTradeClick }: {
   ids: string[];
   linkedUnlocks?: Set<string>;
+  commonAction?: boolean;
+  costs?: ItemRecord["requiredBy"];
   onTradeClick: (id: string) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
@@ -563,16 +579,19 @@ function MissionList({ ids, linkedUnlocks, onTradeClick }: {
       {(expanded ? ids : ids.slice(0, limit)).map(id => {
         const mission = !linkedUnlocks || linkedUnlocks.has(id) ? blueprintLinks?.missions[id] : undefined;
         const trade = linkedUnlocks ? tradeIndex.get(id) : undefined;
+        const cost = costs?.find(relation => relation.tradeId === id);
         const action = !linkedUnlocks ? "相关" : mission?.trigger === "accept" ? "接受" : mission?.trigger === "complete" ? "完成" : "相关";
         return (
           <div className="item-mission" key={id}>
             {trade ? (
-              <button className="crafting-unlock-trade" type="button" onClick={() => onTradeClick(id)}>
-                <span>{action}交易：{primaryName(trade.name)}</span>
+              <button className="crafting-unlock-trade" type="button" onClick={() => onTradeClick(id)}
+                aria-description="查看本站交易详情">
+                <span>{!commonAction && `${action}交易：`}{primaryName(trade.name)}</span>
                 {secondaryName(trade.name) && <small>{secondaryName(trade.name)}</small>}
-                <ChevronRight size={15} />
+                {cost && <strong>上交 {formatAmount(cost.quantity)} {readableUnit(cost.unit)}</strong>}
+                <ChevronRight size={15} aria-hidden="true" />
               </button>
-            ) : <span>{action}任务：{mission?.title}</span>}
+            ) : <span>{linkedUnlocks && !commonAction && `${action}任务：`}{mission?.title}</span>}
             {mission && <BlueprintLink id={id} mission={mission.title} />}
           </div>
         );
@@ -617,9 +636,21 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
     if (id && tradeById.get(id)?.status === "active") unlocks.add(id);
   }
   for (const id of linkedUnlocks) unlocks.add(id);
+  const unlockIds = [...unlocks];
+  const trigger = blueprintLinks?.missions[unlockIds[0]]?.trigger;
+  const sharedTrigger = trigger && unlockIds.every(id => linkedUnlocks.has(id) &&
+    blueprintLinks?.missions[id]?.trigger === trigger);
+  // A transaction can both unlock a recipe on acceptance and consume its
+  // output later. Combine only an exact one-to-one match, never a subset.
+  const combineCosts = item.crafting && sharedTrigger && trigger === "accept" && requiredBy.length === unlockIds.length &&
+    unlockIds.every(id => requiredBy.filter(r => r.tradeId === id).length === 1);
+  const unlockHeading = !sharedTrigger ? "先解锁制作蓝图"
+    : combineCosts ? (unlocks.size > 1 ? "接取任一交易解锁蓝图" : "接取交易解锁蓝图")
+    : trigger === "accept" ? "蓝图来源 · 任务接取时" : "蓝图来源 · 任务完成时";
   const missions = [...new Set(links?.missions)].filter(id => knownMission(id) && !links?.unlocks?.includes(id) && !unlocks.has(id));
+  const isBlueprintReward = item.id.startsWith("bp_reward_");
   const rewardedBy = item.rewardedBy.filter(({ tradeId }) => tradeById.get(tradeId)?.status === "active" &&
-    !(item.id.startsWith("bp_reward_") && linkedUnlocks.has(tradeId)));
+    !(isBlueprintReward && linkedUnlocks.has(tradeId)));
   const groups = ingredientGroups(item.crafting?.ingredients ?? []);
   const imageLabel = imageKindLabel(item.imageKind);
   const rewardCount = new Set(rewardedBy.map(relation => relation.tradeId)).size;
@@ -627,7 +658,7 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
     if (item.crafting && method.type === "craft") return [];
     if (missions.length && method.type === "unknown") return [];
     if (method.type !== "wikelo" && method.type !== "barter") return [method];
-    if (!rewardCount) return [];
+    if (isBlueprintReward || !rewardCount) return [];
     const location = method.type === "barter"
       ? `可从 ${rewardCount} 笔兑换合同获得，具体合同与数量见下方`
       : `可从 ${rewardCount} 笔交易获得，具体交易见下方`;
@@ -635,8 +666,7 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
   });
   const acquisitionHeading = (
     <div className="section-heading acquisition-heading">
-      <h3>怎么获得</h3>
-      {item.crafting && <span>按 2 步制作</span>}
+      <h3>{item.crafting ? "制作方式" : "怎么获得"}</h3>
       {blueprintId && <BlueprintLink id={blueprintId} />}
     </div>
   );
@@ -663,7 +693,8 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
 
         <div className="item-modal-body" tabIndex={0} role="region" aria-labelledby="item-title">
           {item.descriptionZh && <p className="item-description">{cleanGameMarkup(item.descriptionZh.split("\n\n").slice(-1)[0])}</p>}
-          {!item.crafting && <section>
+          {!item.crafting && (!isBlueprintReward || !rewardCount || blueprintId || unlocks.size > 0 ||
+            pendingCrafting || otherAcquisition.length > 0) && <section>
             {acquisitionHeading}
             {pendingCrafting && <p className="item-description">当前版本制作配方待确认</p>}
             {unlocks.size > 0 && (
@@ -681,7 +712,7 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
                   </div>
                 ))}
               </div>
-            ) : !pendingCrafting && !missions.length && !unlocks.size && <p className="field-empty">暂无可靠的公开获取方式</p>}
+            ) : !pendingCrafting && !missions.length && !unlocks.size && !(isBlueprintReward && rewardCount) && <p className="field-empty">暂无可靠的公开获取方式</p>}
           </section>}
 
           {item.crafting && (
@@ -691,17 +722,23 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
                 <div className="crafting-step">
                   <span className="step-number">1</span>
                   <div className="crafting-step-content">
-                    <strong>先解锁制作蓝图</strong>
-                    {unlocks.size ? <MissionList ids={[...unlocks]} linkedUnlocks={linkedUnlocks} onTradeClick={onTradeClick} />
-                      : <small>请在游戏内查看蓝图解锁条件</small>}
+                    <strong>{unlockHeading}</strong>
+                    {!unlocks.size && <small>请在游戏内查看蓝图解锁条件</small>}
                   </div>
                 </div>
+                {unlocks.size > 0 && <MissionList ids={unlockIds} linkedUnlocks={linkedUnlocks}
+                  commonAction={sharedTrigger} costs={combineCosts ? requiredBy : undefined} onTradeClick={onTradeClick} />}
                 <div className="crafting-step crafting-step-materials">
                   <span className="step-number">2</span>
                   <div className="crafting-step-content">
                     <strong>准备材料并开始制作</strong>
                     <small>共 {groups.length} {groups.some(group => group.length > 1) ? "组材料" : "种材料"}</small>
                   </div>
+                  <span className="crafting-time"><Clock3 size={13} aria-hidden="true" />
+                    {item.crafting.craftTimeSeconds
+                      ? <span aria-label={`预计制作耗时：${item.crafting.craftTimeSeconds} 秒`}>{item.crafting.craftTimeSeconds} 秒</span>
+                      : "耗时暂无"}
+                  </span>
                 </div>
                 <div className="crafting-ingredients">
                   {groups.map((group, index) => (
@@ -718,9 +755,6 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
                       ))}
                     </div>
                   ))}
-                </div>
-                <div className="crafting-meta">
-                  <span>{item.crafting.craftTimeSeconds ? `预计制作耗时：${item.crafting.craftTimeSeconds} 秒` : "制作时间暂无"}</span>
                 </div>
               </div>
             </section>
@@ -747,7 +781,7 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
             </section>
           )}
 
-          {requiredBy.length > 0 && (
+          {requiredBy.length > 0 && !combineCosts && (
             <section>
               <div className="section-heading"><div><h3>可用于哪些交易</h3><p>以下交易会消耗这个物品</p></div><span>{requiredBy.length} 笔交易</span></div>
               <div className="relation-list">
@@ -763,7 +797,10 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
 
           {rewardedBy.length > 0 && (
             <section>
-              <div className="section-heading"><div><h3>可以从哪些交易获得</h3><p>完成以下交易会获得这个物品</p></div><span>{rewardedBy.length} 笔交易</span></div>
+              <div className="section-heading">
+                {isBlueprintReward ? <h3>关联交易</h3> : <div><h3>可以从哪些交易获得</h3><p>完成以下交易会获得这个物品</p></div>}
+                <span>{rewardedBy.length} 笔交易</span>
+              </div>
               <div className="relation-list">
                 {rewardedBy.map((relation) => (
                   <button type="button" key={relation.tradeId} onClick={() => onTradeClick(relation.tradeId)}>

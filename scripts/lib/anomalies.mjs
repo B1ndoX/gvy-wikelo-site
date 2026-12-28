@@ -1,4 +1,5 @@
 import { isVersionOlder } from "./version.mjs";
+import { vehicleRewards } from "../../src/lib/display.ts";
 
 export function detectDataAnomalies({ previousTrades, trades, gameVersion }) {
   const anomalies = [];
@@ -13,6 +14,12 @@ export function detectDataAnomalies({ previousTrades, trades, gameVersion }) {
   const priorCosts = new Set(previousTrades?.trades?.filter(trade => trade?.requirements?.length).map(trade => trade.id));
   const lostCosts = trades.filter(trade => priorCosts.has(trade.id) && !trade.requirements?.length);
   if (lostCosts.length) anomalies.push("All requirements disappeared for: " + lostCosts.map(trade => trade.id).join(", "));
+  // Bonuses, blueprints and reputation can survive a truncated vehicle reward.
+  const priorVehicles = new Set(previousTrades?.trades?.filter(trade =>
+    trade?.status === "active" && vehicleRewards(trade).length).map(trade => trade.id));
+  const lostVehicles = trades.filter(trade => priorVehicles.has(trade.id) && trade.status === "active" &&
+    (trade.category === "ship" || trade.category === "ground_vehicle") && !vehicleRewards(trade).length);
+  if (lostVehicles.length) anomalies.push("Vehicle reward disappeared for: " + lostVehicles.map(trade => trade.id).join(", "));
   const missingRewardRate = trades.length
     ? trades.filter((trade) => !trade.rewards.length && !trade.reputationGain).length / trades.length
     : 1;

@@ -1,6 +1,26 @@
 {
   "items": [
     {
+      "id": "carryable_2h_cy_collectormaterial_003",
+      "title": "Metamaterial Test #173",
+      "pageUrl": "https://romulans.org/items/201c173f-902d-48f7-8312-c48d513a1fed",
+      "imageUrl": "https://romulans.org/item-images/i/201c173f-902d-48f7-8312-c48d513a1fed.png?v=8df5f663d3f2d72",
+      "localPath": "/images/ai-redraw/metamaterial-test-173-ai-redraw.webp",
+      "imageKind": "ai_redraw",
+      "redrawType": "concept",
+      "sourceNote": "按 Wiki LIVE 物品 UUID 核对型号。仅参考公开物品页所见浅黄绿色三角格板特征，用文字独立生成识别插图。未复制来源图片，不是游戏截图。"
+    },
+    {
+      "id": "carryable_2h_cy_collectormaterial_006",
+      "title": "Metamaterial Test #188",
+      "pageUrl": "https://romulans.org/items/6a0f515c-5c09-43a0-b8c7-27fab55301d9",
+      "imageUrl": "https://romulans.org/item-images/i/6a0f515c-5c09-43a0-b8c7-27fab55301d9.png?v=8df5f663d3f2d72",
+      "localPath": "/images/ai-redraw/metamaterial-test-188-ai-redraw.webp",
+      "imageKind": "ai_redraw",
+      "redrawType": "concept",
+      "sourceNote": "按 Wiki LIVE 物品 UUID 核对型号。仅参考公开物品页所见橙色三角格板特征，用文字独立生成识别插图。未复制来源图片，不是游戏截图。"
+    },
+    {
       "id": "kap_combat_heavy_arms_01_01_01",
       "title": "Monolith Arms",
       "pageUrl": "https://www.mmopixel.com/news/star-citizen-4-10-2-leaks-and-reveals",
@@ -326,6 +346,26 @@
     }
   ],
   "assets": [
+    {
+      "localPath": "/images/ai-redraw/metamaterial-test-173-ai-redraw.webp",
+      "sha256": "7a6a862f2732f427950926f23e58291cef72ac17565dc238084fc039d65dfb5d",
+      "generationArtifact": "exec-5b4fb2be-5c02-4024-aaa5-65cc5b8a7566.png",
+      "generationTool": "builtin imagegen; model identifier not exposed",
+      "promptSummary": "Original studio illustration: one pale yellow-green thick triangular metamaterial lattice slab, angled, dark navy backdrop, no text.",
+      "referenceHasWatermark": "unknown",
+      "outputHasWatermark": false,
+      "reviewedAt": "2026-12-28"
+    },
+    {
+      "localPath": "/images/ai-redraw/metamaterial-test-188-ai-redraw.webp",
+      "sha256": "9b7e2c434c0914134eeecf8e4684c76c3fb742381606b0fedb662a6aeccdefa2",
+      "generationArtifact": "exec-763dd533-e603-481b-8d07-7d701665220b.png",
+      "generationTool": "builtin imagegen; model identifier not exposed",
+      "promptSummary": "Original studio illustration: one orange thick triangular metamaterial lattice slab, angled, dark navy backdrop, no text.",
+      "referenceHasWatermark": "unknown",
+      "outputHasWatermark": false,
+      "reviewedAt": "2026-12-28"
+    },
     {
       "localPath": "/images/ai-redraw/monolith-arms-base-ai-redraw.webp",
       "sha256": "eaf7e6626ccd054da363c6ff64569b456fa7ad240c464be037ae4ac6ebd5f811",

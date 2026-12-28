@@ -367,9 +367,10 @@ export async function buildItemIndex({ trades, localization, cacheDir, wikiImage
       const previousImage = previousById.get(entry.id);
       const selectedImage = [
         previousImage?.imagePath && previousImage.imageKind === "ai_redraw" ? { localPath: previousImage.imagePath, sourceUrl: previousImage.imageSourceUrl, kind: "ai_redraw" } : null,
-        pinnedItemImage?.localPath ? { localPath: pinnedItemImage.localPath, sourceUrl: pinnedItemImage.pageUrl || pinnedItemImage.imageUrl, kind: pinnedItemImage.imageKind || "exact" } : null,
+        pinnedItemImage?.localPath ? { localPath: pinnedItemImage.localPath, sourceUrl: pinnedItemImage.pageUrl || pinnedItemImage.imageUrl, url: pinnedItemImage.imageUrl, kind: pinnedItemImage.imageKind || "exact" } : null,
         rewardTradeImage?.localPath ? { localPath: rewardTradeImage.localPath, sourceUrl: rewardTradeImage.imageUrl } : null,
-        previousImage?.imagePath ? { localPath: previousImage.imagePath, sourceUrl: previousImage.imageSourceUrl, kind: previousImage.imageKind } : null,
+        previousImage?.imagePath && previousImage.imagePath !== pinnedItemImage?.localPath
+          ? { localPath: previousImage.imagePath, sourceUrl: previousImage.imageSourceUrl, kind: previousImage.imageKind } : null,
       ].find(image => image && (image.kind === "ai_redraw" || !rejectedImage(entry, image, imageRejections)));
       // Automated downloads run after LIVE facts have passed their gates, in
       // the bounded exact-identity image phase. Never replace verified assets

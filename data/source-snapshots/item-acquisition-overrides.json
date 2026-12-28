@@ -20,7 +20,7 @@
         {
           "type": "loot",
           "label": "Ruin Station 争夺区拾取",
-          "location": "Ghost Arena 宝库的内层房间；开门需要在 Crypt 打印的 Crypt Keycard",
+          "location": "地点：Ghost Arena 宝库的内层房间\n开门需要在 Crypt 打印的 Crypt Keycard",
           "price": null,
           "currency": null,
           "sourceUrl": "https://starcitizen.tools/DCHS-05_Orbital_Positioning_Comp-Board",

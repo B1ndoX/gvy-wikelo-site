@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import sharp from "sharp";
 import { semanticFingerprint } from "../scripts/lib/semantic-fingerprint.mjs";
 import { sha256 } from "../scripts/lib/http.mjs";
-import { exactImageRecord, fillMissingImages, imageCandidates, imageOnlyDocuments, imageQueue, imageUrl, inspectImage, rejectedImage, IMAGE_RETRY_MS } from "../scripts/lib/image-refresh.mjs";
+import { exactImageRecord, fillMissingImages, imageCandidates, imageOnlyDocuments, imageQueue, imageUrl, inspectImage, rejectedImage, validAutomaticImageSource, IMAGE_RETRY_MS } from "../scripts/lib/image-refresh.mjs";
 import { buildItemIndex } from "../scripts/lib/enrich.mjs";
 
 const roots: string[] = [];
@@ -107,6 +107,16 @@ describe("bounded image discovery policy", () => {
     expect(imageCandidates(record())[0].url).toBe(url);
     for (const bad of ["http://media.starcitizen.tools/a.png", "https://evil.test/a.png", "https://media.starcitizen.tools:999/a.png", "https://user@media.starcitizen.tools/a.png", "https://media.starcitizen.tools/%50laceholder.png"]) expect(imageUrl(bad)).toBeNull();
   });
+  it("rejects an exact manual source across renames without blocking other cards or allowing automatic downloads", () => {
+    const sourceUrl = "https://media.robertsspaceindustries.com/one/source.jpg";
+    const rules = [{ id: item().id, sourceUrl, localPath: "/images/wiki/old.jpg" }];
+    const candidate = { localPath: "/images/wiki/new.jpg", sourceUrl: "https://example.org/card", url: sourceUrl };
+    expect(rejectedImage(item(), candidate, rules)).toBe(true);
+    expect(rejectedImage(item(), { sourceUrl }, rules)).toBe(true);
+    expect(rejectedImage(item(), { ...candidate, url: sourceUrl.replace("/one/", "/two/") }, rules)).toBe(false);
+    expect(rejectedImage(item("other"), candidate, rules)).toBe(false);
+    expect(imageUrl(sourceUrl)).toBeNull();
+  });
   it("does not restore rejected pictures through aliases, missing originals or thumbnail URLs", async () => {
     const rules = [{ id: item().id, sourceUrl: url }];
     const thumb = record().images[0].thumbnail_url;
@@ -134,6 +144,39 @@ describe("bounded image discovery policy", () => {
 });
 
 describe("image byte validation and immutable assets", () => {
+  it("imports distinct same-named photos by full URL without touching existing bindings", async () => {
+    const root = await temporary();
+    const snapshots = path.join(root, "data/source-snapshots");
+    await mkdir(snapshots, { recursive: true });
+    await cp(path.resolve("scripts/import-wiki-assets.mjs"), path.join(root, "scripts/import-wiki-assets.mjs"));
+    await symlink(path.resolve("scripts/lib"), path.join(root, "scripts/lib"), "dir");
+    const first = "https://media.example.org/a/source.png", second = "https://media.example.org/b/source.png";
+    const other = await sharp(png).flop().png().toBuffer();
+    const assets = [{ url: first, path: path.join(root, "a.png") }, { url: second, path: path.join(root, "b.png") }];
+    await writeFile(assets[0].path, png);
+    await writeFile(assets[1].path, other);
+    const portraitUrl = "https://media.example.org/Wikelo_Hologram.webp";
+    await writeFile(path.join(snapshots, "wiki-summary.json"), JSON.stringify({ portrait: { imageUrl: portraitUrl } }));
+    const portraitPath = path.join(root, "public/images/wikelo.webp");
+    await mkdir(path.dirname(portraitPath), { recursive: true });
+    const originalPortrait = await sharp(png).webp().toBuffer();
+    await writeFile(portraitPath, originalPortrait);
+    assets.push({ url: first + "?Wikelo_Hologram", path: assets[0].path }, { url: portraitUrl, path: assets[1].path });
+    await writeFile(path.join(root, "manifest.json"), JSON.stringify({ assets }));
+    const pinned = { title: "Pinned", imageUrl: first, localPath: "/images/wiki/pinned.png" };
+    const missing = { title: "Unrelated", imageUrl: "https://media.example.org/c/source.png" };
+    const snapshot = path.join(snapshots, "wiki-item-images.json");
+    await writeFile(snapshot, JSON.stringify({ items: [pinned, missing, { title: "Correct", imageUrl: second }] }));
+    await writeFile(path.join(snapshots, "wiki-contract-images.json"), '{"items":[]}');
+    const run = () => execFileSync(process.execPath, [path.join(root, "scripts/import-wiki-assets.mjs"), root], { encoding: "utf8" });
+    expect(run()).toContain("Imported 1 item images");
+    const after = await readFile(snapshot, "utf8");
+    expect(JSON.parse(after).items).toEqual([pinned, missing, expect.objectContaining({ bundledFromUrl: second, sha256: sha256(other) })]);
+    expect(await readFile(path.join(root, "public/images/wiki/correct.png"))).toEqual(other);
+    expect(run()).toContain("Imported 0 item images");
+    expect(await readFile(portraitPath)).toEqual(originalPortrait);
+    expect(await readFile(snapshot, "utf8")).toBe(after);
+  });
   it("fully decodes PNG/JPEG/WebP while preserving natural dimensions and original hash", async () => {
     for (const [format, mime] of [["png", "image/png"], ["jpeg", "image/jpeg"], ["webp", "image/webp"]]) {
       const bytes = await sharp(png).toFormat(format as any).toBuffer();
@@ -204,6 +247,24 @@ function baseline() {
 }
 
 describe("image-only persistence guards", () => {
+  it("rechecks stored ID, LIVE ceiling, allowed original/thumbnail pair and rejection rules", () => {
+    const identity = { className: item().id, uuid: record().uuid, sourceVersion: "4.10.1-LIVE.1" };
+    const image = { imageKind: "exact", localPath: "/images/auto/existing.png", identity,
+      imageUrl: url, downloadedUrl: record().images[0].thumbnail_url };
+    expect(validAutomaticImageSource(item(), image, LIVE)).toBe(true);
+    expect(validAutomaticImageSource(item(identity.uuid), image, LIVE)).toBe(true);
+    expect(validAutomaticImageSource(item("wrong"), image, LIVE)).toBe(false);
+    for (const sourceVersion of ["4.10.2-PTU.1", "4.10.2-EPTU.1", "4.10.3-LIVE.1"]) {
+      expect(validAutomaticImageSource(item(), { ...image, identity: { ...identity, sourceVersion } }, LIVE)).toBe(false);
+    }
+    for (const change of [{ identity: null }, { imageKind: "community" }, { downloadedUrl: url.replace("Arms", "Legs") },
+      { downloadedUrl: "https://example.org/file.png" }, { imageUrl: "https://example.org/file.png" }]) {
+      expect(validAutomaticImageSource(item(), { ...image, ...change }, LIVE)).toBe(false);
+    }
+    for (const rule of [{ sourceUrl: url }, { sourceUrl: image.downloadedUrl }, { localPath: image.localPath }]) {
+      expect(validAutomaticImageSource(item(), image, LIVE, [{ id: item().id, ...rule }])).toBe(false);
+    }
+  });
   it("keeps snapshot/data synchronized and forbids changing acquisition, quantities, names, IDs or verified pictures", () => {
     const before = baseline();
     const updated = { ...item(), imagePath: "/images/auto/verified.png", imageSourceUrl: url, imageKind: "exact" };
@@ -271,6 +332,12 @@ describe("image-only persistence guards", () => {
     expect(rejectedImage(armor, { sourceUrl: `${url}?cache=1` }, rules)).toBe(true);
     const blocked = await fillMissingImages({ items: [armor], mapping: { ...mapping(), rejectedImages: rules }, gameVersion: LIVE, projectRoot: root, lookup: async () => record(), download: async () => { throw new Error("Should not use rejected original"); } });
     expect(blocked.changed).toBe(false);
+    // A page URL must not hide a rejected original, even via the previous-file fallback.
+    const pinned = { id: armor.id, pageUrl: "https://example.org/armor", imageUrl: url, localPath: "/renamed.png" };
+    const retry = await buildItemIndex({ trades: [trade], localization: { entries: {} }, cacheDir: path.join(root, "http"),
+      wikiImages: images, wikiItemImages: { items: [pinned] }, imageRejections: rules,
+      previousItems: [{ ...wrong, imagePath: pinned.localPath, imageSourceUrl: pinned.pageUrl }] });
+    expect(retry.find((i: any) => i.id === armor.id).imagePath).toBeNull();
   });
   it("locks every current Image2 mapping, even if a contract/pinned source or rejection rule disagrees", async () => {
     const root = await temporary(); vi.stubGlobal("fetch", network());
@@ -284,6 +351,7 @@ describe("image-only persistence guards", () => {
   it("runs the real images-only command twice in an isolated repository, backs up provenance, and restores it", async () => {
     const root = await temporary(); const before = baseline();
     await cp(path.join(process.cwd(), "scripts"), path.join(root, "scripts"), { recursive: true });
+    await cp(path.resolve("src/lib/display.ts"), path.join(root, "src/lib/display.ts"));
     await symlink(path.join(process.cwd(), "node_modules"), path.join(root, "node_modules"), "dir");
     await mkdir(path.join(root, "src/data/generated"), { recursive: true });
     await mkdir(path.join(root, "data/source-snapshots"), { recursive: true });
@@ -325,6 +393,8 @@ describe("image-only persistence guards", () => {
     const currentMapping = await readFile(mappingPath);
     await writeFile(mappingPath, JSON.stringify(mapping()));
     expect(lint).toThrow("Missing automatic image mapping");
+    await writeFile(mappingPath, JSON.stringify({ ...JSON.parse(currentMapping.toString()), rejectedImages: [{ id: item().id, sourceUrl: url }] }));
+    expect(lint).toThrow("Invalid automatic image source");
     await writeFile(mappingPath, currentMapping);
     const metaPath = path.join(root, "src/data/generated/metadata.json");
     const meta = await readFile(metaPath);

@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspectImage } from "./lib/image-refresh.mjs";
@@ -13,7 +13,6 @@ await mkdir(outputDir, { recursive: true });
 
 const assetList = manifest.assets || [];
 const safeSlug = (value) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const sourceName = (url) => decodeURIComponent(new URL(url).pathname.split("/").filter(Boolean).at(-1));
 
 const importSnapshot = async (snapshotName, label) => {
   const snapshotPath = path.join(projectRoot, "data/source-snapshots", snapshotName);
@@ -21,13 +20,22 @@ const importSnapshot = async (snapshotName, label) => {
   let imported = 0;
 
   for (const item of snapshot.items) {
-    if (!item.imageUrl) continue; // User-provided local assets have no remote URL.
-    const originalName = sourceName(item.imageUrl);
-    const asset = assetList.find((candidate) => decodeURIComponent(candidate.url).includes(originalName));
+    // Distinct RSI release cards all use the basename "source.jpg".
+    if (!item.imageUrl || item.localPath) continue;
+    const asset = assetList.find(candidate => candidate.url === item.imageUrl);
     if (!asset) continue;
-    const extension = path.extname(asset.path) || ".webp";
-    const fileName = `${safeSlug(item.fileName || item.title)}${extension}`;
-    await copyFile(asset.path, path.join(outputDir, fileName));
+    const bytes = await readFile(asset.path);
+    const mime = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" }[path.extname(asset.path).toLowerCase()];
+    const { extension, sha256 } = await inspectImage(bytes, mime);
+    if (item.sha256 && item.sha256 !== sha256) throw new Error(`Changed reviewed image: ${item.title}`);
+    const fileName = `${safeSlug(item.fileName || item.title)}.${extension}`;
+    const target = path.join(outputDir, fileName);
+    try {
+      await writeFile(target, bytes, { flag: "wx" });
+    } catch (error) {
+      if (error.code !== "EEXIST" || !(await readFile(target)).equals(bytes)) throw error;
+    }
+    item.sha256 = sha256;
     item.localPath = `/images/wiki/${fileName}`;
     item.bundledFromUrl = asset.url;
     imported += 1;
@@ -44,9 +52,16 @@ const importSnapshot = async (snapshotName, label) => {
 await importSnapshot("wiki-contract-images.json", "contract");
 await importSnapshot("wiki-item-images.json", "item");
 
-const portrait = assetList.find((asset) => /Wikelo_Hologram/i.test(asset.url));
+const { portrait: reviewed } = JSON.parse(await readFile(path.join(projectRoot, "data/source-snapshots/wiki-summary.json"), "utf8"));
+const portrait = reviewed?.imageUrl && assetList.find(asset => asset.url === reviewed.imageUrl);
 if (portrait) {
-  const bytes = await readFile(portrait.path);
-  await inspectImage(bytes, "image/webp");
-  await writeFile(path.join(projectRoot, "public/images/wikelo.webp"), bytes);
+  const target = path.join(projectRoot, "public/images/wikelo.webp");
+  try {
+    await inspectImage(await readFile(target), "image/webp");
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    const bytes = await readFile(portrait.path);
+    await inspectImage(bytes, "image/webp");
+    await writeFile(target, bytes, { flag: "wx" });
+  }
 }

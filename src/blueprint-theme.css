@@ -985,7 +985,6 @@ main {
 }
 
 .acquisition > span,
-.crafting-unlock-name,
 .crafting-unlock-trade span {
   color: var(--cyan);
 }
@@ -1008,6 +1007,7 @@ main {
 .acquisition-heading {
   flex-wrap: wrap;
   gap: 6px;
+  margin-bottom: 10px;
 }
 
 .item-modal-body .acquisition-heading h3 {
@@ -1020,8 +1020,8 @@ main {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  min-height: 30px;
-  padding: 5px 8px;
+  min-height: 36px;
+  padding: 6px 10px;
   border: 1px solid var(--line-strong);
   border-radius: 7px;
   background: var(--surface-control);
@@ -1045,25 +1045,55 @@ main {
 
 .item-missions {
   display: grid;
-  gap: 6px;
+  border-block: 1px solid var(--line);
+}
+
+.crafting-card > .item-missions {
+  border-top: 0;
 }
 
 .item-mission {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
+  min-height: 48px;
   color: var(--text);
   font-size: 13px;
   overflow-wrap: anywhere;
 }
 
-.item-mission:has(> :only-child) {
-  grid-template-columns: minmax(0, 1fr);
+.item-mission + .item-mission {
+  border-top: 1px solid var(--line);
+}
+
+.item-mission > span {
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+
+.item-mission .blueprint-link {
+  min-height: 42px;
+  margin-right: 4px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: -1px 0 var(--line);
+  border-radius: 0 6px 6px 0;
+}
+
+.item-mission .blueprint-link:hover,
+.crafting-unlock-trade:hover {
+  background: var(--surface-hover);
+}
+
+.item-missions :focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: -3px;
 }
 
 .mission-toggle {
-  justify-self: start;
+  justify-self: center;
+  margin-block: 6px;
 }
 
 .crafting-ingredients > .ingredient-group {
@@ -1071,6 +1101,40 @@ main {
   align-items: stretch;
   justify-content: center;
   gap: 6px;
+}
+
+.crafting-card {
+  container-type: inline-size;
+}
+
+@container (min-width: 590px) {
+  .crafting-ingredients:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 312px) {
+  .crafting-unlock-trade:has(strong) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 8px;
+  }
+
+  .crafting-unlock-trade:has(strong) svg {
+    display: none;
+  }
+
+  .crafting-unlock-trade:has(strong) small {
+    grid-column: 1 / -1;
+  }
+
+  .crafting-unlock-trade strong {
+    grid-row: 1;
+  }
+
+  .item-mission .blueprint-link {
+    padding-inline: 6px;
+    margin-right: 0;
+  }
 }
 
 .ingredient-line {
@@ -1092,26 +1156,11 @@ main {
   font-weight: 650;
 }
 
-@media (max-width: 369px) {
-  .item-mission {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .item-mission .blueprint-link {
-    justify-self: end;
-  }
-}
-
-.crafting-unlock-trade {
-  min-width: 0;
-  background: var(--surface-control);
-  box-shadow: var(--shadow-control);
-}
-
-.crafting-unlock-trade:hover {
-  border-color: var(--edge-hover);
-  background: var(--surface-hover);
-  box-shadow: var(--shadow-hover);
+.crafting-unlock-trade small,
+.crafting-step-content > small,
+.crafting-ingredients small {
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .step-number {

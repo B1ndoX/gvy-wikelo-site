@@ -32,9 +32,9 @@ describe("official localization parser", () => {
     );
     expect(localization.metadata.usingDerivedSnapshot).toBe(true);
     expect(resolveEntityLocalization(localization, "harvestable_ore_1h_jacliumore", "Jaclium (Ore)").zh).toBe("杰金矿石");
-    expect(resolveEntityLocalization(localization, "fixture-titanium", "Titanium").zh).toBe("钛");
-    expect(resolveEntityLocalization(localization, "fixture-riccite", "Riccite").zh).toBe("愈金");
-    expect(resolveEntityLocalization(localization, "fixture-ouratite", "Ouratite").zh).toBe("欧拉特烃");
+    expect(resolveEntityLocalization(localization, "Titanium", "Titanium").zh).toBe("钛");
+    expect(resolveEntityLocalization(localization, "Riccite", "Riccite").zh).toBe("愈金");
+    expect(resolveEntityLocalization(localization, "Ouratite", "Ouratite").zh).toBe("欧拉特烃");
     expect(resolveEntityLocalization(localization, "cds_combat_superheavy_suit_01_03_01", "BUL-H4 Armor Snow Camo").zh)
       .toBe("BUL-H4 护甲 雪地迷彩");
     expect(resolveEntityLocalization(localization, "cds_combat_superheavy_helmet_01_03_01", "BUL-H4 Helmet Snow Camo").zh)
@@ -43,6 +43,18 @@ describe("official localization parser", () => {
       .toBe(firstChineseLine(source.entries.item_name_cds_combat_superheavy_backpack_01_03_01.value));
     expect(resolveEntityLocalization(localization, "carryable_2h_sq_collectormaterial_002", "Metamaterial Test #152").zh)
       .toBe("超材料测试 #152");
+  });
+
+  it("matches whole ingredient names regardless of order or package, never suffixes or ambiguous titles", () => {
+    const flowers = ["items_commodities_marigold=万寿菊Marigold", "item_name_jacket=夹克White Gold"];
+    const gold = "items_commodities_gold=金Gold";
+    const resolveGold = (rows: string[], id = "uuid") =>
+      resolveEntityLocalization({ entries: parseOfficialLocalizationText(rows.join("\n")) }, id, "Gold").zh;
+    expect(resolveGold(flowers)).toBeNull();
+    expect(resolveGold([...flowers, gold])).toBe("金");
+    expect(resolveGold([gold, ...flowers])).toBe("金");
+    expect(resolveGold([gold, "item_name_colour=金色\\nGold"])).toBeNull();
+    expect(resolveGold(["items_commodities_gold=金", ...flowers], "Gold")).toBe("金");
   });
 
   it("handles BOM, comments, blank lines, and splits values only at the first equals sign", () => {

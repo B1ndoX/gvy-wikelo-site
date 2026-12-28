@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { reviewedLocationExceptions } from "./lib/location-localization.mjs";
 import { blueprintLinks, supplementalAuditIssues } from "./lib/content-policy.mjs";
+import { primaryRewardFor } from "../src/lib/display.ts";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generatedDir = path.join(projectRoot, "src/data/generated");
@@ -61,8 +62,9 @@ async function main() {
   const links = blueprintLinks(trades);
   const conflicts = items.filter(i => !pending.has(i.id) && !links(i).matches);
   if (conflicts.length) errors.push({ code: "incorrect-unlock-trades", ids: conflicts.map(i => i.id) });
+  const picturedIds = new Set(items.filter(i => i.imagePath).map(i => i.id));
   const noCover = trades.filter(t => t.status === "active" && t.rewards.length &&
-    !items.find(i => i.id === t.rewards[0].id)?.imagePath);
+    !picturedIds.has(primaryRewardFor(t)?.id));
   if (noCover.length) warnings.push({ code: "missing-active-cover", ids: noCover.map(t => t.id) });
 
   const malformedNames = items.filter((item) => hasUnbalancedBrackets(item.name.zh) || hasUnbalancedBrackets(item.name.en));
@@ -96,7 +98,7 @@ async function main() {
   if (locationExceptions.length) warnings.push({ code: "reviewed-location-alias-unresolved", entries: locationExceptions, note: "Green Circle is ambiguous between lobby/apartments; Sharp Shooters has no verified matching official shop key. Preserve rather than guess." });
 
   const missingRequirementImages = requirements.filter((item) => !item.imagePath);
-  warnings.push({
+  if (missingRequirementImages.length) warnings.push({
     code: "missing-requirement-images",
     count: missingRequirementImages.length,
     ids: missingRequirementImages.map((item) => item.id),

@@ -301,7 +301,7 @@ function officialChinese(value, englishName, key = "") {
   const normalizedEnglish = String(englishName ?? "").trim();
   if (normalizedEnglish && line.toLowerCase().endsWith(normalizedEnglish.toLowerCase())) {
     const stripped = line.slice(0, line.length - normalizedEnglish.length).trim();
-    return stripped || line;
+    if (stripped && !/[a-z0-9]$/i.test(stripped)) return stripped;
   }
   // Enhanced commodity values may concatenate Chinese and English. A grade
   // such as “（AAA 级）” must not be mistaken for the start of an English suffix.
@@ -356,11 +356,22 @@ function officialEnglishIndex(entries) {
   const index = new Map();
   for (const entry of entries.values()) {
     if (!/(?:item|vehicle).*name|items_commodities_/i.test(entry.key)) continue;
+    const name = firstChineseLine(entry.value);
+    if (!name) continue;
     const lines = String(entry.value ?? "").split("\\n").map((line) => line.trim()).filter(Boolean);
-    for (const line of lines) {
-      if (CJK_RE.test(line)) continue;
+    // Match the entire English title, never the end of another word or
+    // variant (e.g. "Marigold" or "White Gold" are not "Gold").
+    const bundled = name.match(/.*[\u3400-\u9fff）】」”]\s*([a-z0-9].*)$/i)?.[1];
+    const titles = [lines[1], bundled];
+    for (const line of titles) {
+      if (!line || CJK_RE.test(line)) continue;
       const normalized = normalizedEnglish(line);
-      if (normalized && !index.has(normalized)) index.set(normalized, entry);
+      if (!normalized) continue;
+      const prior = index.get(normalized);
+      if (!index.has(normalized)) index.set(normalized, entry);
+      else if (prior && officialChinese(prior.value, line, prior.key) !== officialChinese(entry.value, line, entry.key)) {
+        index.set(normalized, null);
+      }
     }
   }
   englishIndexCache.set(entries, index);
@@ -370,14 +381,7 @@ function officialEnglishIndex(entries) {
 function officialEntryByEnglish(localization, englishName) {
   const normalized = normalizedEnglish(englishName);
   if (!normalized) return null;
-  const exact = officialEnglishIndex(localization.entries).get(normalized);
-  if (exact) return exact;
-  for (const entry of localization.entries.values()) {
-    if (!/(?:item|vehicle).*name|items_commodities_/i.test(entry.key)) continue;
-    const line = firstChineseLine(entry.value);
-    if (line && normalizedEnglish(line).endsWith(normalized)) return entry;
-  }
-  return null;
+  return officialEnglishIndex(localization.entries).get(normalized) ?? null;
 }
 
 export function resolveEntityLocalization(localization, entityClass, englishName) {

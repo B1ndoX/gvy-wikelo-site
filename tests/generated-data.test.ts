@@ -16,11 +16,12 @@ import { firstChineseLine, resolveEntityLocalization } from "../scripts/lib/loca
 const officialLocalization = { entries: new Map(Object.entries(officialSource.entries)) };
 const officialName = (id: string, en: string) => resolveEntityLocalization(officialLocalization, id, en).zh;
 const liveItems = new Map(itemsData.items.map(item => [item.id, item]));
-type ImageRecord = { id: string; localPath: string; pageUrl?: string; imageUrl?: string; imageKind?: string };
+type ImageRecord = { id: string; localPath: string; pageUrl?: string; imageUrl?: string; imageKind?: string; sha256?: string };
 const reviewedImages = new Map(["wiki", "api", "ai-redraw"].flatMap(prefix => {
   const path = resolve(process.cwd(), "data/source-snapshots/" + prefix + "-item-images.json");
   const rows: ImageRecord[] = JSON.parse(readFileSync(path, "utf8")).items;
   return rows.map(row => [row.id, {
+    sha256: row.sha256,
     imagePath: row.localPath, imageSourceUrl: row.pageUrl || row.imageUrl || null, imageKind: row.imageKind || "exact",
   }] as const);
 }));
@@ -29,8 +30,10 @@ describe("generated stable data", () => {
   it("checks all reviewed assets even after retirement, and every current binding against its reviewed ID", () => {
     const referenced = new Set(tradesData.trades.flatMap(t => [...t.requirements, ...t.rewards].map(r => r.id)));
     expect(new Set(liveItems.keys())).toEqual(referenced);
-    for (const [id, image] of reviewedImages) {
-      expect(readFileSync(resolve(process.cwd(), "public" + image.imagePath)).length).toBeGreaterThan(100);
+    for (const [id, { sha256, ...image }] of reviewedImages) {
+      const bytes = readFileSync(resolve(process.cwd(), "public" + image.imagePath));
+      expect(bytes.length).toBeGreaterThan(100);
+      if (sha256) expect(createHash("sha256").update(bytes).digest("hex"), id).toBe(sha256);
       if (referenced.has(id)) expect(liveItems.get(id), id).toMatchObject(image);
     }
   });
@@ -170,8 +173,11 @@ describe("generated stable data", () => {
     const activeIds = new Set(itemsData.items.map(item => item.id));
     const reviewed = redrawSnapshot.items as { id: string; localPath: string }[];
     expect(redraws.map(item => item.id).sort()).toEqual(reviewed.filter(r => activeIds.has(r.id)).map(r => r.id).sort());
+    const hashes = new Map(redrawSnapshot.assets.map((asset: { localPath: string; sha256: string }) => [asset.localPath, asset.sha256]));
     for (const row of reviewed) {
-      expect(readFileSync(resolve(process.cwd(), `public${row.localPath}`)).byteLength).toBeGreaterThan(10_000);
+      const bytes = readFileSync(resolve(process.cwd(), `public${row.localPath}`));
+      expect(bytes.byteLength).toBeGreaterThan(10_000);
+      expect(createHash("sha256").update(bytes).digest("hex"), row.id).toBe(hashes.get(row.localPath));
     }
 
     for (const item of redraws) {
@@ -286,8 +292,8 @@ describe("generated stable data", () => {
 
   it("keeps explicit acquisition directions and exact crafting quantities", () => {
     const dchs = liveItems.get("carryable_1h_sq_pyro_serverblade_5") ?? acquisitionOverrides.items.carryable_1h_sq_pyro_serverblade_5;
-    expect(dchs?.acquisition[0].location).toContain("Ghost Arena");
-    expect(dchs?.acquisition[0].location).toContain("地穴密钥卡");
+    expect(dchs?.acquisition[0].location).toMatch(/^地点：.*Ghost Arena/);
+    expect(dchs?.acquisition[0].location).toContain(liveItems.has("carryable_1h_sq_pyro_serverblade_5") ? "地穴密钥卡" : "Crypt Keycard");
 
     const favorId = "carryable_1h_cy_banu_favour_wikelo";
     const favor = liveItems.get(favorId);

@@ -1,4 +1,48 @@
-import type { LocalizedName } from "../types";
+import type { ItemRecord, LocalizedName, Metadata, Trade } from "../types";
+
+export const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
+
+// Use the verified link only as a join key. The name must come from this
+// LIVE's own unique recipe output, not a pool suffix or an external title.
+export function blueprintRewardNames(items: ItemRecord[], links: Metadata["blueprintLinks"], pending: Set<string>) {
+  const result = new Map<string, LocalizedName>();
+  if (!links) return result;
+  const outputs = new Map<string, ItemRecord | null>();
+  for (const item of items) {
+    const id = item.crafting?.blueprintId;
+    if (id) outputs.set(id, outputs.has(id) ? null : item);
+  }
+  for (const item of items) {
+    if (item.category !== "blueprint" || !item.id.startsWith("bp_reward_") || pending.has(item.id) ||
+        item.name.en !== "Blueprint" || (item.name.zh && item.name.zh !== "蓝图")) continue;
+    const pool = links.items[item.id];
+    const id = pool?.blueprintId;
+    if (!id || !uuid.test(id) || !item.rewardedBy.length) continue;
+    const output = outputs.get(id);
+    if (!output || pending.has(output.id) || output.crafting?.gameVersion?.replace("-LIVE.", " LIVE.") !== links.gameVersion) continue;
+    const recipe = links.items[output.id];
+    if (recipe?.blueprintId !== id || !item.rewardedBy.every(({ tradeId }) =>
+      uuid.test(tradeId) && links.missions[tradeId]?.title && pool.unlocks?.includes(tradeId) && recipe.unlocks?.includes(tradeId))) continue;
+    result.set(item.id, {
+      ...item.name,
+      zh: output.name.zh && item.name.zh ? output.name.zh + " " + item.name.zh : null,
+      en: output.name.en + " " + item.name.en,
+    });
+  }
+  return result;
+}
+
+type RewardList = Pick<Trade, "category" | "rewards">;
+
+export function vehicleRewards(trade: RewardList) {
+  if (trade.category !== "ship" && trade.category !== "ground_vehicle") return [];
+  return trade.rewards.filter(reward => reward.category === "vehicle" && !reward.isBlueprint);
+}
+
+// A vehicle contract may list its bonus gear before the actual vehicle.
+export function primaryRewardFor(trade: RewardList) {
+  return vehicleRewards(trade)[0] ?? trade.rewards[0];
+}
 
 export function primaryName(name: LocalizedName) {
   return name.zh || name.en;

@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv/dist/2020.js";
 import { assertStableDataset } from "./lib/version-datasets.mjs";
+import { validAutomaticImageSource } from "./lib/image-refresh.mjs";
 import { sha256 } from "./lib/http.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,7 +20,8 @@ export async function validateStableData(documents) {
   for (const document of [tradeDocument, { schemaVersion: "1.0.0", gameVersion, generatedAt, sourceStatus, trades }]) {
     if (!validate(document)) throw new Error("Trade Schema validation failed: " + JSON.stringify(validate.errors));
   }
-  if (mapping?.schemaVersion !== "1.0.0" || !Array.isArray(mapping.items) || !Array.isArray(mapping.reviewItemIds)) {
+  if (mapping?.schemaVersion !== "1.0.0" || !Array.isArray(mapping.items) || !Array.isArray(mapping.reviewItemIds)
+    || (mapping.rejectedImages !== undefined && !Array.isArray(mapping.rejectedImages))) {
     throw new Error("Invalid automatic image mapping");
   }
   const automatic = new Map();
@@ -39,6 +41,9 @@ export async function validateStableData(documents) {
       const image = automatic.get(item.id);
       if (image?.localPath !== item.imagePath || image.imageUrl !== item.imageSourceUrl || item.imageKind !== "exact") {
         throw new Error("Missing automatic image mapping: " + item.id);
+      }
+      if (!validAutomaticImageSource(item, image, gameVersion, mapping.rejectedImages)) {
+        throw new Error("Invalid automatic image source: " + item.id);
       }
     }
   }
