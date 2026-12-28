@@ -1,5 +1,27 @@
 # 维科洛开发与发布日志
 
+## 2026-12-28 · 全站复核与合并发布
+
+- 产品 [4be3bc3](https://github.com/B1ndoX/gvy-wikelo-site/commit/4be3bc3e8329b8f13159d337a824a618336685d4) 包含下方两批制作与图片。回退标签 `backup-before-wikelo-covers-20261228` → `895c0af`。改前 patch、两份归档及浏览器证据在 `/Users/bindox/Documents/Codex/Backups/wikelo-release-20261228.NMJZbdJ6`，发布后核对同目录 `release-check.json` 与正式资源，不以本地构建推断已生效。
+- 更正 8 个 VOLT 配方的 Gold：英文尾缀误中 Marigold，改为完整标题匹配、冲突弃用。DCHS-05 地点按既有搜索标记分行，幽灵竞技场/Ghost Arena 各命中 10 笔。93 笔交易原件不变。原始汉化、数量和单位不变，4 个泛名蓝图仅在已核实同版唯一产物与任务重合时补显示名；触发未知不写完成即得。修复长按 Enter 自动关闭弹窗。
+- 增加载具主奖励防丢、自动图来源与拒图复核、人工头像防覆盖、AI 文件哈希校验；首件物品的链接断言按真实目标验证。按同一主配方指纹连续两次完整刷新，第二次无变化，7 份文件 SHA 不变；数据指纹 `d5203d48516c3b23d9e173cc57c4460a5f8cfabde9846506f43cc56e72759510`。22 组 281 项、内容审计、Schema、构建、两种 npm audit、diff 检查通过。保留两类地点歧义和 JS 大包提醒。
+- Playwright Chromium 本地 8 个视口，93 笔详情共 594 行，241 个图片文件解码和字节核对，15 件物品桌面/手机各走一遍，制作和任务框实点成功。截图 `04-before-rewards.png`、`05-after-rewards.png`、`06-crafting.png`。未测 Safari 真机或原生缩放。14:34 两工作流 active；上次自然主任务 52180930099 于 06:26 成功结束，巡检 52204271774 于 09:43 启动；当时主任务间隔已超 8 小时，非本版云端验证，未改调度。
+
+## 2026-12-28 · 特别版封面与附赠物品（合入上方版本）
+
+- 基线 `895c0af`，保留上一批本地制作详情与两张识别插图。改前归档、原图及 Playwright 证据在 `/Users/bindox/Documents/Codex/Backups/wikelo-covers-20261228.YoAsF7Wg`。用户提供的路线图用于定位 RSI 5.0 的 5 张 Wikelo 专卡；逐款核对斗牛犬、星光、狂鲨、铁甲和铁甲突袭，不取 M80、军刀或基础商品图。
+- Wiki 自动接口没有这 5 艘的可用图片。按精确 ID 补录 14 项、12 个原文件：RSI 特别版 5，Wiki 安腾午夜阳光 4（头盔独照，其余三件同套装图），Cornerstone 电池 2、UEX 火箭及弹匣 3。原始地址、来源、尺寸、哈希和水印见[人工台账](data/source-snapshots/wiki-item-images.json)。不放开自动下载域名，不覆盖 Image2。
+- 修正「最特别的狼」首项是附赠头盔导致封面缺失或错图：列表、详情、审计共用实体载具优先规则，奖励顺序不变。修正手动导入按同名 `source.jpg` 误取首图的风险，跳过已绑定项并校验字节；拒图核对原图地址，防止页面链接和旧文件回退绕过。
+- 精确 LIVE.13486822 完整刷新后复跑无变更，7 份稳定文件 SHA 不变，数据指纹 `dc03d2ec17e4c464d403aba87bb53f3fec7b951551f3f77ca654c959a2dae2ef`。本批物品仅变三项图片字段，未变交易、汉化与配方。22 组 273 项、内容审计、Schema、构建、两项依赖审计和差异检查通过；仍有两种地点歧义和构建大包提醒。
+- 本地预览 241 个引用文件逐一 HTTP/MIME、完整解码、字节比对通过。Playwright Chromium 8 种视口（320 至 3440，含矮屏），桌面和手机各核 14 件新增及 L-21：搜索、交易、奖励、物品图放大、逐层返回与焦点，控制台无警告或错误。证据 `03-ships.png`、`05-pitbull-zoom.png`、`07-wolf-detail-390.png`。未测真机 Safari、原生缩放和本批云端。
+
+## 2026-12-28 · 制作详情排版与超材料配图（本地复验）
+
+- 上批 main `895c0af` 已复验：正式 HTML、JS/CSS MIME 与内容、LIVE 指纹一致；正式浏览器遍历已发布的 106 种上交物，54 个制作入口、14 个任务获取入口，实点 #173 制作及斗牛犬任务。证据见下方归档目录的 `release-check.json`，不是新版云端自然运行证据。
+- 另批改前归档 `before-material-*-895c0af.tar.gz`、`before-audit-ui-895c0af.tar.gz`。修正 390px 任务名末字换行、反复标签、同一交易重复两次和按钮过小。仅接取解锁与消耗逐一吻合时合并显示各自数量；混合解锁条件仍分开。保留交易、蓝图和任务框的独立操作，材料显示最低品质、耗时与二选一分组。
+- 按公开物品页 UUID 核对 #173、#188，内置图像生成工具独立绘制两张识别参考图，不转载素材、不作游戏实拍。来源、类型与文件哈希见[图像台账](data/source-snapshots/ai-redraw-item-images.json)，提示词 `material-prompts.txt` 与截图同目录。核对改动仅涉及两件物品图片字段，没有修改交易、配方或既有 Image2 资产；缺图为零时不发空告警。相同输入第二次完整刷新无差异。
+- 本地 Node 24.18.0、22 组 268 项、Schema、审计、两种 npm audit、构建、差异检查通过。125 种上交物引用 118 个本地图片文件均可解码。Playwright Chromium 同 8 组视口、遍历全部 106 种已发布上交物、13 条关联、两张新图放大/焦点返回和蓝图站直达通过。对照图 `01-original-390.png`、`08-final-173.png`、`09-final-188.png`。未测原生缩放、Safari 真机，仍有大包提醒。
+
 ## 2026-12-28 · LIVE 迟到资料自愈与制作、任务直达
 
 - [产品 278da7e](https://github.com/B1ndoX/gvy-wikelo-site/commit/278da7ec1dc9b1d1edbd6f2550012cd79d6de8ad)，回退标签 `backup-before-wikelo-auto-20261228` → `26bae70`。改前归档、生产复验记录 `release-check.json` 位于本机 `/Users/bindox/Documents/Codex/Backups/wikelo-live-20261228.SkOVJ0/`。七文件基线 `data/backups/2026-12-28T03-36-17-795Z` 已核对并实际验证恢复。仅本站，产品和交接同推一次。
