@@ -30,6 +30,7 @@ export function CustomSelect({ label, value, options, onChange }: Props) {
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const anchorTop = useRef(0);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const selected = options.find((option) => option.value === value) ?? options[0];
@@ -37,6 +38,7 @@ export function CustomSelect({ label, value, options, onChange }: Props) {
   function positionMenu() {
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
+    anchorTop.current = rect.top;
     setMenuStyle(selectMenuPosition(rect, window.innerWidth, window.innerHeight, options.length));
   }
 
@@ -64,7 +66,9 @@ export function CustomSelect({ label, value, options, onChange }: Props) {
     };
     const closeFromResize = () => setOpen(false);
     const closeFromPageScroll = (event: Event) => {
-      if (!menuRef.current?.contains(event.target as Node)) setOpen(false);
+      // A scroll that revealed the button can arrive after the opening click.
+      if (menuRef.current?.contains(event.target as Node)) return;
+      if (triggerRef.current?.getBoundingClientRect().top !== anchorTop.current) setOpen(false);
     };
     document.addEventListener("pointerdown", closeFromOutside);
     document.addEventListener("scroll", closeFromPageScroll, true);
@@ -77,9 +81,14 @@ export function CustomSelect({ label, value, options, onChange }: Props) {
   }, [open]);
 
   function handleKey(event: React.KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === "Tab") setOpen(false);
-    if (event.key === "Escape") {
+    if (event.key === "Tab" || event.key === "Escape") {
       setOpen(false);
+      return;
+    }
+    if (event.key === "Home" || event.key === "End") {
+      event.preventDefault();
+      if (!open) showMenu();
+      setActiveIndex(event.key === "Home" ? 0 : options.length - 1);
       return;
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -90,6 +99,7 @@ export function CustomSelect({ label, value, options, onChange }: Props) {
     }
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
+      if (event.repeat) return;
       if (!open) {
         showMenu();
       } else {
@@ -118,7 +128,7 @@ export function CustomSelect({ label, value, options, onChange }: Props) {
         }}
         onKeyDown={handleKey}
       >
-        <span id={`${menuId}-value`}>{selected.label}</span>
+        <span id={`${menuId}-value`} title={selected.label}>{selected.label}</span>
         <ChevronDown size={14} aria-hidden="true" />
       </button>
       {open && (
@@ -132,7 +142,10 @@ export function CustomSelect({ label, value, options, onChange }: Props) {
               tabIndex={-1}
               aria-selected={option.value === value}
               key={option.value}
-              onPointerEnter={() => setActiveIndex(index)}
+              onPointerMove={(event) => {
+                // Keyboard scrolling can move rows beneath a stationary pointer.
+                if (event.pointerType !== "touch" && index !== activeIndex) setActiveIndex(index);
+              }}
               onClick={() => {
                 onChange(option.value);
                 setOpen(false);

@@ -8,7 +8,10 @@ import { queryDataset } from "./fixtures/query-data";
 
 // LiveApp keeps the real static imports; only the second instance uses known interaction examples.
 vi.resetModules();
-vi.doMock("../src/data/generated/versioned-data.json", () => ({ default: { datasets: [queryDataset] } }));
+const inactiveGear = { ...queryDataset.trades[0], id: "inactive-gear", category: "gear", status: "inactive" };
+vi.doMock("../src/data/generated/versioned-data.json", () => ({
+  default: { datasets: [{ ...queryDataset, trades: [...queryDataset.trades, inactiveGear] }] },
+}));
 const { default: App } = await import("../src/App");
 vi.doUnmock("../src/data/generated/versioned-data.json");
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -21,6 +24,46 @@ describe("simple material query flow", () => {
     fireEvent.click(screen.getByRole("option", { name: "含未发布" }));
     expect(screen.getAllByRole("article")).toHaveLength(tradesData.trades.length);
     expect(screen.queryAllByText(/^未发布 ·/)).toHaveLength(tradesData.trades.filter(t => t.status === "inactive").length);
+  });
+
+  it("resets a now-empty category, but keeps a valid category and search when hiding unpublished trades", () => {
+    render(<App />);
+    const status = screen.getByRole("combobox", { name: /交易状态/ });
+    const setStatus = (name: string) => {
+      fireEvent.click(status);
+      fireEvent.click(screen.getByRole("option", { name }));
+    };
+    const categories = within(screen.getByRole("region", { name: "交易类别" }));
+    const gear = categories.getByRole("button", { name: /^装备/ });
+    expect(gear).toBeDisabled();
+    setStatus("含未发布");
+    fireEvent.click(gear);
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    setStatus("已发布");
+    expect(gear).toBeDisabled();
+    expect(categories.getByRole("button", { name: /^全部/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getAllByRole("article")).toHaveLength(queryDataset.trades.length);
+    setStatus("含未发布");
+    const ships = categories.getByRole("button", { name: /^飞船/ });
+    fireEvent.click(ships);
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "Scorpius" } });
+    setStatus("已发布");
+    expect(ships).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("textbox")).toHaveValue("Scorpius");
+    expect(screen.getByRole("status")).toHaveTextContent("共显示 1 笔交易");
+  });
+
+  it("returns focus to search when the clear or empty-state button disappears", () => {
+    render(<App />);
+    const search = screen.getByRole("textbox");
+    for (const name of ["清空搜索", "重置筛选"]) {
+      fireEvent.change(search, { target: { value: "no-such-trade" } });
+      const button = screen.getByRole("button", { name });
+      button.focus();
+      fireEvent.click(button);
+      expect(search).toHaveFocus();
+      expect(search).toHaveValue("");
+    }
   });
 
   it("searches shop locations and clears the query", () => {
@@ -142,6 +185,8 @@ describe("simple material query flow", () => {
     expect(screen.getByRole("button", { name: "关闭图片预览" })).toHaveFocus();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(zoom).toHaveFocus();
+    fireEvent.keyDown(window, { key: "Escape", repeat: true });
+    expect(zoom).toHaveFocus();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(material).toHaveFocus();
     fireEvent.keyDown(window, { key: "Escape" });
@@ -158,7 +203,12 @@ describe("simple material query flow", () => {
     search.focus();
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByRole("button", { name: "关闭物品详情" })).toHaveFocus();
-    fireEvent.mouseDown(dialog.parentElement!);
+    const body = within(dialog).getByRole("region", { name: "维科洛人情" });
+    expect(body).toHaveAttribute("tabindex", "0");
+    fireEvent.mouseDown(body);
+    fireEvent.mouseDown(dialog.parentElement!, { button: 2 });
+    expect(dialog).toBeInTheDocument();
+    expect(fireEvent.mouseDown(dialog.parentElement!)).toBe(false);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(material).toHaveFocus();
     expect(search.closest("header")).not.toHaveAttribute("aria-hidden");

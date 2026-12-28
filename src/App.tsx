@@ -7,7 +7,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import metadataJson from "./data/generated/metadata.json";
 import versionedDataJson from "./data/generated/versioned-data.json";
 import { CustomSelect, type SelectOption } from "./components/CustomSelect";
@@ -125,7 +125,15 @@ export function sourceAwareMediaShape(preferred: MediaShape, width: number, heig
   return preferred === "landscape" || preferred === "portrait" ? "square" : preferred;
 }
 
+function closeOnBackdrop(event: MouseEvent, close: () => void) {
+  if (event.button !== 0 || event.target !== event.currentTarget) return;
+  // The default mousedown would blur the opener restored by useDialogFocus.
+  event.preventDefault();
+  close();
+}
+
 export default function App() {
+  const searchRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [rewardCategory, setRewardCategory] = useState("all");
   const [repFilter, setRepFilter] = useState("all");
@@ -220,7 +228,7 @@ export default function App() {
 
   useEffect(() => {
     const handler = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
+      if (event.key !== "Escape" || event.repeat || event.isComposing) return;
       if (expandedImage) setExpandedImage(null);
       else if (selectedItemId) setSelectedItemId(null);
       else if (tradeDetailOpen) setTradeDetailOpen(false);
@@ -235,8 +243,13 @@ export default function App() {
     setTradeDetailOpen(true);
   }
 
-  function resetFilters() {
+  function clearSearch() {
     setQuery("");
+    searchRef.current?.focus();
+  }
+
+  function resetFilters() {
+    clearSearch();
     setRewardCategory("all");
     setRepFilter("all");
     setRequirementFilter("all");
@@ -259,9 +272,9 @@ export default function App() {
           <label className="global-search">
             <Search size={18} aria-hidden="true" />
             <span className="sr-only">搜索合同、物品、奖励或地点</span>
-            <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索合同、物品、奖励、飞船或地点" />
+            <input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索合同、物品、奖励、飞船或地点" />
             {query && (
-              <button className="search-clear" type="button" aria-label="清空搜索" onClick={() => setQuery("")}>清空</button>
+              <button className="search-clear" type="button" aria-label="清空搜索" onClick={clearSearch}>清空</button>
             )}
           </label>
           <span
@@ -289,6 +302,7 @@ export default function App() {
               key={category.value}
               className={rewardCategory === category.value ? "is-active" : ""}
               aria-pressed={rewardCategory === category.value}
+              disabled={category.count === 0}
               onClick={() => setRewardCategory(category.value)}
             >
               <span>{category.label}</span><small>{category.count}</small>
@@ -305,6 +319,7 @@ export default function App() {
             onChange={value => {
               setIncludeInactive(value === "all");
               if (value === "active") {
+                if (rewardCategory !== "all" && !availableTrades.some(t => t.category === rewardCategory)) setRewardCategory("all");
                 if (!availableTrades.some(t => t.requirements.some(entry => entry.id === requirementFilter))) setRequirementFilter("all");
                 if (!["all", "none"].includes(repFilter) && !availableTrades.some(t => t.minReputation === repFilter)) setRepFilter("all");
               }
@@ -314,7 +329,7 @@ export default function App() {
 
         <section className="results-section">
           <div className="panel-heading">
-            <div>共显示 <strong>{filteredTrades.length}</strong> 笔交易</div>
+            <div role="status">共显示 <strong>{filteredTrades.length}</strong> 笔交易</div>
             <div className="panel-hint">材料可直接点击查看获取方式</div>
           </div>
           {filteredTrades.length ? (
@@ -343,7 +358,7 @@ export default function App() {
       </main>
 
       {tradeDetailOpen && selectedTrade && (
-        <div className="overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setTradeDetailOpen(false)}>
+        <div className="overlay" role="presentation" onMouseDown={(event) => closeOnBackdrop(event, () => setTradeDetailOpen(false))}>
           <section className="modal trade-modal" role="dialog" aria-modal="true" aria-label="交易详情">
             <button className="modal-close" type="button" aria-label="关闭详情" onClick={() => setTradeDetailOpen(false)}><X /></button>
             <TradeDetail
@@ -434,7 +449,7 @@ function TradeDetail({ trade, itemById, onItemClick, onImageOpen }: {
   const imageLabel = rewardItem ? imageKindLabel(rewardItem.imageKind) : null;
   const imageAlt = primaryReward ? primaryName(primaryReward.name) : primaryName(trade.name);
   return (
-    <div className="detail-content">
+    <>
       <div className="detail-hero">
         <ClassifiedImageFrame
           className="detail-hero-visual"
@@ -453,31 +468,33 @@ function TradeDetail({ trade, itemById, onItemClick, onImageOpen }: {
         <small className="detail-credit">制作：Ayuan</small>
       </div>
 
-      <section className="detail-section">
-        <div className="section-heading"><h3>需要上交</h3><span>{trade.requirements.length} 项</span></div>
-        <div className="entry-list">
-          {trade.requirements.length ? trade.requirements.map((entry) => (
-            <EntryRow key={entry.id} entry={entry} itemById={itemById} isRequirement onClick={() => onItemClick(entry.id)} />
-          )) : <p className="field-empty">暂无</p>}
-        </div>
-      </section>
+      <div className="detail-content">
+        <section className="detail-section">
+          <div className="section-heading"><h3>需要上交</h3><span>{trade.requirements.length} 项</span></div>
+          <div className="entry-list">
+            {trade.requirements.length ? trade.requirements.map((entry) => (
+              <EntryRow key={entry.id} entry={entry} itemById={itemById} isRequirement onClick={() => onItemClick(entry.id)} />
+            )) : <p className="field-empty">暂无</p>}
+          </div>
+        </section>
 
-      <section className="detail-section">
-        <div className="section-heading"><h3>全部奖励</h3><span>{trade.rewards.length} 项</span></div>
-        <div className="entry-list reward-list">
-          {trade.rewards.length ? trade.rewards.map((entry) => (
-            <EntryRow key={entry.id} entry={entry} itemById={itemById} isRequirement={false} onClick={() => onItemClick(entry.id)} />
-          )) : <p className="field-empty">暂无</p>}
-        </div>
-      </section>
+        <section className="detail-section">
+          <div className="section-heading"><h3>全部奖励</h3><span>{trade.rewards.length} 项</span></div>
+          <div className="entry-list reward-list">
+            {trade.rewards.length ? trade.rewards.map((entry) => (
+              <EntryRow key={entry.id} entry={entry} itemById={itemById} isRequirement={false} onClick={() => onItemClick(entry.id)} />
+            )) : <p className="field-empty">暂无</p>}
+          </div>
+        </section>
 
-      <dl className="facts-grid">
-        <div><dt>交易地点</dt><dd>{trade.station.zh || trade.station.en || "暂无"}</dd></div>
-        <div><dt>最低声望</dt><dd>{reputationLabel(trade.minReputation)}</dd></div>
-        <div><dt>声望增量</dt><dd>{trade.reputationGain === null ? "暂无" : `+${formatAmount(trade.reputationGain)}`}</dd></div>
-        <div><dt>适用版本</dt><dd>{formatVersion(trade.gameVersion)}</dd></div>
-      </dl>
-    </div>
+        <dl className="facts-grid">
+          <div><dt>交易地点</dt><dd>{trade.station.zh || trade.station.en || "暂无"}</dd></div>
+          <div><dt>最低声望</dt><dd>{reputationLabel(trade.minReputation)}</dd></div>
+          <div><dt>声望增量</dt><dd>{trade.reputationGain === null ? "暂无" : `+${formatAmount(trade.reputationGain)}`}</dd></div>
+          <div><dt>适用版本</dt><dd>{formatVersion(trade.gameVersion)}</dd></div>
+        </dl>
+      </div>
+    </>
   );
 }
 
@@ -528,7 +545,7 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
     return { ...unlock, trade: tradeById.get(tradeId) };
   }).filter((unlock) => unlock.trade?.status === "active");
   return (
-    <div className="overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
+    <div className="overlay" role="presentation" onMouseDown={(event) => closeOnBackdrop(event, onClose)}>
       <section className="modal item-modal" role="dialog" aria-modal="true" aria-labelledby="item-title">
         <button className="modal-close" type="button" aria-label="关闭物品详情" onClick={onClose}><X /></button>
         <div className="item-modal-head">
@@ -548,7 +565,7 @@ function ItemDialog({ item, tradeById, onClose, onTradeClick, onImageOpen }: {
           </div>
         </div>
 
-        <div className="item-modal-body">
+        <div className="item-modal-body" tabIndex={0} role="region" aria-labelledby="item-title">
           {item.descriptionZh && <p className="item-description">{cleanGameMarkup(item.descriptionZh.split("\n\n").slice(-1)[0])}</p>}
           {!item.crafting && <section>
             <h3>怎么获得</h3>
@@ -700,7 +717,7 @@ function ImageLightbox({ image, onClose }: { image: ExpandedImage; onClose: () =
       className="image-lightbox"
       data-testid="image-lightbox-backdrop"
       role="presentation"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+      onMouseDown={(event) => closeOnBackdrop(event, onClose)}
     >
       <section className="image-lightbox-content" role="dialog" aria-modal="true" aria-label={`${image.alt}图片预览`}>
         <button className="image-lightbox-close" type="button" aria-label="关闭图片预览" onClick={onClose}><X /></button>
