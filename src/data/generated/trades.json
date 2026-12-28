@@ -1,48 +1,48 @@
 {
   "schemaVersion": "1.0.0",
   "gameVersion": "5.0.0 LIVE.13486822",
-  "generatedAt": "2026-12-25T23:01:26.406Z",
+  "generatedAt": "2026-12-28T03:37:51.857Z",
   "sourceStatus": [
     {
       "url": "https://dumpers-repo.com/wikelo/",
       "status": "ok",
       "updatedAt": "2026-12-24T01:43:21.506Z",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T03:37:51.857Z",
       "note": null
     },
     {
       "url": "https://wikelotrades.com/how-it-works",
       "status": "ok",
       "updatedAt": "2026-06-04 06:59:50 UTC",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T03:37:51.857Z",
       "note": "Latest published secondary patch: 4.8.1"
     },
     {
       "url": "https://starcitizen.tools/Wikelo",
       "status": "ok",
       "updatedAt": "2026-07-14T14:39:00.000Z",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T03:37:51.857Z",
       "note": null
     },
     {
       "url": "https://starcitizen.tools/Wikelo_Emporium",
       "status": "snapshot",
       "updatedAt": "2025-08-09T16:35:00.000Z",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T03:37:51.857Z",
       "note": "Station list cross-check snapshot."
     },
     {
       "url": "https://api.star-citizen.wiki",
       "status": "ok",
       "updatedAt": null,
-      "checkedAt": "2026-12-25T23:01:26.406Z",
-      "note": "Default API version: 4.10.3-LIVE.13165946"
+      "checkedAt": "2026-12-28T03:37:51.857Z",
+      "note": "Default API version: 5.0.0-LIVE.13486822"
     },
     {
       "url": "https://api.sc-market.space/api/v2",
       "status": "ok",
       "updatedAt": "2026-12-20T03:26:36.215Z",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T03:37:51.857Z",
       "note": "Public secondary game-data API: 5.0.0-LIVE.13459838. Player listing prices are not imported into fixed Wikelo recipes."
     }
   ],
@@ -1524,9 +1524,9 @@
       "id": "c62bb3cd-b71a-419f-b660-df7efa850aa4",
       "debugName": "TheCollector_Vehicle_IroncladAssault",
       "name": {
-        "zh": null,
+        "zh": "铁甲打得更狠",
         "en": "Ironclad Fight Better",
-        "localizationSource": "english_fallback"
+        "localizationSource": "official_global_ini"
       },
       "category": "ship",
       "gameVersion": "5.0.0 LIVE.13486822",
@@ -1611,7 +1611,7 @@
           "name": {
             "zh": "蓝图",
             "en": "Blueprint",
-            "localizationSource": "english_fallback"
+            "localizationSource": "official_global_ini"
           },
           "quantity": 1,
           "unit": "x",
@@ -1624,7 +1624,7 @@
           "name": {
             "zh": "蓝图",
             "en": "Blueprint",
-            "localizationSource": "english_fallback"
+            "localizationSource": "official_global_ini"
           },
           "quantity": 1,
           "unit": "x",
@@ -1639,7 +1639,7 @@
         "https://starcitizen.tools/Wikelo"
       ],
       "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
-      "fetchedAt": "2026-12-25T23:01:26.406Z",
+      "fetchedAt": "2026-12-28T03:37:51.857Z",
       "validationStatus": "single_source",
       "conflicts": []
     },
@@ -1647,9 +1647,9 @@
       "id": "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
       "debugName": "TheCollector_Vehicle_IroncladBase",
       "name": {
-        "zh": null,
+        "zh": "铁甲更卖力",
         "en": "Ironclad Work Harder",
-        "localizationSource": "english_fallback"
+        "localizationSource": "official_global_ini"
       },
       "category": "ship",
       "gameVersion": "5.0.0 LIVE.13486822",
@@ -1734,7 +1734,7 @@
           "name": {
             "zh": "蓝图",
             "en": "Blueprint",
-            "localizationSource": "english_fallback"
+            "localizationSource": "official_global_ini"
           },
           "quantity": 1,
           "unit": "x",
@@ -1747,7 +1747,7 @@
           "name": {
             "zh": "蓝图",
             "en": "Blueprint",
-            "localizationSource": "english_fallback"
+            "localizationSource": "official_global_ini"
           },
           "quantity": 1,
           "unit": "x",
@@ -1762,7 +1762,7 @@
         "https://starcitizen.tools/Wikelo"
       ],
       "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
-      "fetchedAt": "2026-12-25T23:01:26.406Z",
+      "fetchedAt": "2026-12-28T03:37:51.857Z",
       "validationStatus": "single_source",
       "conflicts": []
     },
@@ -2910,9 +2910,9 @@
       "id": "f6f90f0d-7916-4901-821d-8d0ff4129901",
       "debugName": "TheCollector_Vehicle_Pitbull",
       "name": {
-        "zh": null,
+        "zh": "斗牛犬不叫了",
         "en": "Pitbull No Bark",
-        "localizationSource": "english_fallback"
+        "localizationSource": "official_global_ini"
       },
       "category": "ship",
       "gameVersion": "5.0.0 LIVE.13486822",
@@ -2958,7 +2958,7 @@
           "name": {
             "zh": "蓝图",
             "en": "Blueprint",
-            "localizationSource": "english_fallback"
+            "localizationSource": "official_global_ini"
           },
           "quantity": 1,
           "unit": "x",
@@ -2973,7 +2973,7 @@
         "https://starcitizen.tools/Wikelo"
       ],
       "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
-      "fetchedAt": "2026-12-25T23:01:26.406Z",
+      "fetchedAt": "2026-12-28T03:37:51.857Z",
       "validationStatus": "single_source",
       "conflicts": []
     },
@@ -4419,9 +4419,9 @@
       "id": "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
       "debugName": "TheCollector_Vehicle_Starlite",
       "name": {
-        "zh": null,
+        "zh": "星光更闪亮",
         "en": "Starlite Shine Brighter",
-        "localizationSource": "english_fallback"
+        "localizationSource": "official_global_ini"
       },
       "category": "ship",
       "gameVersion": "5.0.0 LIVE.13486822",
@@ -4508,7 +4508,7 @@
         "https://starcitizen.tools/Wikelo"
       ],
       "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
-      "fetchedAt": "2026-12-25T23:01:26.406Z",
+      "fetchedAt": "2026-12-28T03:37:51.857Z",
       "validationStatus": "single_source",
       "conflicts": []
     },
@@ -4516,9 +4516,9 @@
       "id": "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
       "debugName": "TheCollector_Vehicle_Tiburon",
       "name": {
-        "zh": null,
+        "zh": "狂鲨？你要吗？",
         "en": "Tiburon? You want?",
-        "localizationSource": "english_fallback"
+        "localizationSource": "official_global_ini"
       },
       "category": "ship",
       "gameVersion": "5.0.0 LIVE.13486822",
@@ -4577,7 +4577,7 @@
           "name": {
             "zh": "蓝图",
             "en": "Blueprint",
-            "localizationSource": "english_fallback"
+            "localizationSource": "official_global_ini"
           },
           "quantity": 1,
           "unit": "x",
@@ -4590,7 +4590,7 @@
           "name": {
             "zh": "蓝图",
             "en": "Blueprint",
-            "localizationSource": "english_fallback"
+            "localizationSource": "official_global_ini"
           },
           "quantity": 1,
           "unit": "x",
@@ -4605,7 +4605,7 @@
         "https://starcitizen.tools/Wikelo"
       ],
       "sourceUpdatedAt": "2026-12-24T01:43:21.506Z",
-      "fetchedAt": "2026-12-25T23:01:26.406Z",
+      "fetchedAt": "2026-12-28T03:37:51.857Z",
       "validationStatus": "single_source",
       "conflicts": []
     },

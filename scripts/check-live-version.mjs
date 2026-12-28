@@ -5,7 +5,7 @@ import { fetchText } from "./lib/http.mjs";
 import { isVersionOlder, versionFromHtml } from "./lib/version.mjs";
 import { readSyncedLocalizationManifest, loadNasOfficialLocalization } from "./lib/localization.mjs";
 import { assertLocalizationSeries } from "./lib/official-location-source.mjs";
-import { primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewPrimaryTrades } from "./lib/primary-review.mjs";
+import { primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewWithManifestRetry } from "./lib/primary-review.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const metadataPath = path.join(projectRoot, "src/data/generated/metadata.json");
@@ -33,6 +33,7 @@ async function writeGithubOutput(result) {
     `primary_review_key=${result.primaryReviewKey}`,
     `primary_cacheable=${result.primaryPublication.cacheable}`,
     `primary_changed=${Boolean(result.primaryTradesChanged)}`,
+    `publication_retried=${Boolean(result.publicationRetried)}`,
     `primary_source_fingerprint=${result.primarySourceFingerprint || ""}`,
   ].join("\n") + "\n", "utf8");
 }
@@ -101,7 +102,8 @@ async function main() {
   if (!manifestOnly && !result.versionChanged) {
     let cachedReview = null;
     try { cachedReview = JSON.parse(await readFile(reviewedPath, "utf8")); } catch { /* Missing/corrupt cache requires a fresh review, never a skip. */ }
-    const { review, ...primary } = await reviewPrimaryTrades(result, stable.trades, cachedReview);
+    const { review, ...primary } = await reviewWithManifestRetry(result, stable.trades, cachedReview,
+      () => inspectManifest(currentVersion, stable.trades));
     result = { ...result, ...primary, changed: result.changed || primary.primaryTradesChanged };
     if (review) await writeJson(reviewedPath, review);
   }

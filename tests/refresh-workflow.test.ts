@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 
 const workflow = readFileSync(`${process.cwd()}/.github/workflows/refresh-data.yml`, "utf8");
 // Exercise the actual checked-in GitHub expressions, not a duplicate policy.
-function condition(name: string, options: { ref?: string; current?: string; remote?: string; changed?: string; candidate?: string; hit?: string; outcome?: string; force?: boolean; primary?: string; primaryCache?: string; cacheable?: string; imageOutcome?: string; localizationOutcome?: string; markerOutcome?: string } = {}): boolean {
+function condition(name: string, options: { ref?: string; current?: string; remote?: string; changed?: string; candidate?: string; hit?: string; outcome?: string; force?: boolean; primary?: string; primaryCache?: string; cacheable?: string; imageOutcome?: string; localizationOutcome?: string; markerOutcome?: string; retried?: string; jobSuccess?: boolean } = {}): boolean {
   const { current = "4.10.1 LIVE.12660092", remote = current, changed = "true", candidate = "false", hit = "false", outcome = "success", force = false, primary = "false", primaryCache = "false", cacheable = "true", imageOutcome = "skipped" } = options;
   const block = workflow.split(`- name: ${name}\n`)[1]?.split("\n      - name:")[0];
   const expression = block?.match(/^\s*if: (.+)$/m)?.[1]?.replace(/^\$\{\{\s*/, "").replace(/\s*\}\}$/, "");
@@ -16,10 +16,10 @@ function condition(name: string, options: { ref?: string; current?: string; remo
   const markerOutcome = options.markerOutcome ?? (name === "Remember successfully reviewed input" && condition(marker, options) ? "success" : "skipped");
   return evaluate({ ref: options.ref ?? "refs/heads/main" }, {
     live_version: { outputs: { current_version: current, remote_version: remote, changed, primary_cacheable: cacheable } },
-    primary_review: { outcome, outputs: { primary_changed: primary } }, primary_cache: { outputs: { "cache-hit": primaryCache } },
+    primary_review: { outcome, outputs: { primary_changed: primary, publication_retried: options.retried } }, primary_cache: { outputs: { "cache-hit": primaryCache } },
     candidate: { outputs: { changed: candidate } }, localization_review: { outcome: localizationOutcome, outputs: { "cache-hit": hit } },
     localization_marker: { outcome: markerOutcome }, refresh_data: { outcome }, image_refresh: { outcome: imageOutcome },
-  }, { force_refresh: force }, () => outcome === "success", () => true);
+  }, { force_refresh: force }, () => options.jobSuccess ?? (outcome === "success" || (outcome === "skipped" && imageOutcome === "success")), () => true);
 }
 
 describe("localization no-op cache workflow policy", () => {
@@ -77,7 +77,7 @@ describe("localization no-op cache workflow policy", () => {
   it("never caches an unreviewed, changed, uncacheable or failed primary publication", () => {
     const name = "Remember a verified unchanged primary publication";
     expect(condition(name)).toBe(true);
-    for (const change of [{ primary: "true" }, { outcome: "failure" }, { outcome: "skipped" }, { force: true }, { cacheable: "false" }, { primaryCache: "true" }]) {
+    for (const change of [{ primary: "true" }, { outcome: "failure" }, { outcome: "skipped" }, { force: true }, { cacheable: "false" }, { primaryCache: "true" }, { retried: "true" }]) {
       expect(condition(name, change)).toBe(false);
     }
     expect(workflow).toContain("--manifest-only --github-output");
@@ -122,18 +122,23 @@ describe("localization no-op cache workflow policy", () => {
     expect(keys[0]).toContain("primary_review_key"); expect(keys[0]).toContain("hashFiles('scripts/**')");
   });
 
-  it("only retries images separately when a full refresh was not run, without adding a scheduler", () => {
-    const step = "Retry missing images without a full data refresh";
+  it("only retries supplements and images when a full refresh was not run, without adding a scheduler", () => {
+    const step = "Review supplements and retry images without a full data refresh";
     expect(condition(step, { outcome: "skipped" })).toBe(true);
     for (const outcome of ["success", "failure", "cancelled"]) expect(condition(step, { outcome })).toBe(false);
     expect(workflow.match(/cron:/g)).toHaveLength(1);
-    expect(workflow).toContain('node scripts/refresh-data.mjs --images-only --expected-live-version "$REMOTE_LIVE_VERSION"');
+    expect(workflow).toContain('node scripts/refresh-data.mjs --supplements --expected-live-version "$REMOTE_LIVE_VERSION"');
+    expect(workflow.split(step)[1].split("- name:")[0]).toContain("GVY_LOCALIZATION_COMMIT: ${{ steps.live_version.outputs.localization_commit }}");
   });
 
   it("keeps disposable retry state off main, restores across runs and never saves failed image checks", () => {
     const step = "Remember bounded image retry cooldowns";
     expect(condition(step)).toBe(true);
     expect(condition(step, { outcome: "skipped", imageOutcome: "success" })).toBe(true);
+    expect(condition(step, { jobSuccess: false })).toBe(false);
+    expect(condition(step, { outcome: "skipped", imageOutcome: "success", jobSuccess: false })).toBe(false);
+    expect(condition(step, { ref: "refs/heads/review" })).toBe(false);
+    expect(workflow.indexOf(step)).toBeGreaterThan(workflow.indexOf("git push origin HEAD:main"));
     for (const outcome of ["failure", "skipped", "cancelled"]) expect(condition(step, { outcome, imageOutcome: "failure" })).toBe(false);
     const cacheBlocks = workflow.split(/\n      - name:/).filter(block => /image retry cooldowns/.test(block));
     expect(cacheBlocks).toHaveLength(2);

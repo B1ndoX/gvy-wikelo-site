@@ -26,12 +26,14 @@ function canonicalize(value, ignoredKeys = volatileKeys) {
   );
 }
 
-export function semanticFingerprint({ gameVersion, trades, items, localizationDictionary }) {
+export function semanticFingerprint({ gameVersion, trades, items, localizationDictionary, pendingCraftingIds, blueprintLinks }) {
   return sha256(JSON.stringify(canonicalize({
     gameVersion,
     trades,
     items,
     localizationDictionary,
+    ...(pendingCraftingIds?.length && { pendingCraftingIds }),
+    ...(blueprintLinks && { blueprintLinks }),
   })));
 }
 
@@ -41,8 +43,9 @@ function entityKey(value) {
   const entity = canonicalize(value, entityNoiseKeys);
   for (const method of entity.acquisition ?? []) {
     if (method.type === "purchase" && method.location?.startsWith("可购买地点：")) {
-      method.location = method.location.replace(/(：|、)(商店(?:终端)?|护甲店)\s+(?:-\s+)?/g,
-        (_, separator, shop) => separator + (shop === "商店终端" ? "商店" : shop) + " ");
+      const [places, count = ""] = method.location.slice("可购买地点：".length).split(/(?= 等 \d+ 处$)/);
+      method.location = "可购买地点：" + places.split("、").map(place => place.trim()
+        .replace(/\s+[-·]\s+/g, " ").replace(/\s+/g, " ").replace(/^商店终端 /, "商店 ")).sort().join("、") + count;
     }
   }
   return JSON.stringify(entity);

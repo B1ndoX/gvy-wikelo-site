@@ -1,13 +1,2607 @@
 {
+  "blueprintLinks": {
+    "gameVersion": "5.0.0 LIVE.13486822",
+    "items": {
+      "cds_armor_heavy_arms_01_01_01": {
+        "blueprintId": "005d95db-96ca-45b7-9647-7e7537b8fac8",
+        "unlocks": [
+          "012adaaf-7a50-49e6-90f2-5bbc62604ee8",
+          "0697c275-c36e-4592-a78b-687bdff4597e",
+          "0739da60-2d98-4e53-9932-3adfd8453840",
+          "5cc8e348-6d8f-4aa5-9db2-1f8b931ca2dd",
+          "ada151a3-41e3-4050-8bd4-3a2741cd87c2",
+          "bc92e499-e5ae-4a91-8c14-66b8a96ba0a0",
+          "dadc6e2f-2fdf-4eb7-8d92-9395ae811503"
+        ]
+      },
+      "cds_armor_heavy_core_01_01_01": {
+        "blueprintId": "c63cd790-9741-47f4-aba0-718077ccdcce",
+        "unlocks": [
+          "012adaaf-7a50-49e6-90f2-5bbc62604ee8",
+          "0697c275-c36e-4592-a78b-687bdff4597e",
+          "0739da60-2d98-4e53-9932-3adfd8453840",
+          "5cc8e348-6d8f-4aa5-9db2-1f8b931ca2dd",
+          "ada151a3-41e3-4050-8bd4-3a2741cd87c2",
+          "bc92e499-e5ae-4a91-8c14-66b8a96ba0a0",
+          "dadc6e2f-2fdf-4eb7-8d92-9395ae811503"
+        ]
+      },
+      "cds_armor_heavy_helmet_01_01_01": {
+        "blueprintId": "33c91dc9-c6fe-4f38-ac17-4e5ebefcc7b9",
+        "unlocks": [
+          "012adaaf-7a50-49e6-90f2-5bbc62604ee8",
+          "0697c275-c36e-4592-a78b-687bdff4597e",
+          "0739da60-2d98-4e53-9932-3adfd8453840",
+          "5cc8e348-6d8f-4aa5-9db2-1f8b931ca2dd",
+          "ada151a3-41e3-4050-8bd4-3a2741cd87c2",
+          "bc92e499-e5ae-4a91-8c14-66b8a96ba0a0",
+          "dadc6e2f-2fdf-4eb7-8d92-9395ae811503"
+        ]
+      },
+      "cds_armor_heavy_legs_01_01_01": {
+        "blueprintId": "f65a6b00-2c0b-4ee8-b76d-17713c56b36f",
+        "unlocks": [
+          "012adaaf-7a50-49e6-90f2-5bbc62604ee8",
+          "0697c275-c36e-4592-a78b-687bdff4597e",
+          "0739da60-2d98-4e53-9932-3adfd8453840",
+          "5cc8e348-6d8f-4aa5-9db2-1f8b931ca2dd",
+          "ada151a3-41e3-4050-8bd4-3a2741cd87c2",
+          "bc92e499-e5ae-4a91-8c14-66b8a96ba0a0",
+          "dadc6e2f-2fdf-4eb7-8d92-9395ae811503"
+        ]
+      },
+      "qrt_specialist_heavy_arms_01_01_01": {
+        "blueprintId": "bd59af9e-e55c-40ca-8568-27fb2b8e10f3",
+        "unlocks": [
+          "1e67d50d-ce82-4e46-b0f9-140b6df64fb7",
+          "30166c56-392f-4090-91ae-189a538275d5",
+          "378bfd37-57d5-4a7e-a0e8-efce6d1d278b",
+          "659c9aa2-7bef-4498-97d8-9eb643bc02f6",
+          "7bf79c80-7d57-471f-a1af-77c08ec7f9b6",
+          "7c6dd9c4-b73b-4b61-9117-c11b4c074dac",
+          "9588e6f4-f0db-4c81-a959-901c3ef3509c",
+          "b08f5fae-7dd8-4d51-a3df-ae71623d382e",
+          "b7f13ef2-3122-4d78-9777-fdf36e7bd3dc",
+          "e63947e0-f57d-4ca2-8947-4fd2f9d9e80d"
+        ]
+      },
+      "qrt_specialist_heavy_arms_01_03_01": {
+        "blueprintId": "f087d95a-0dcd-4c37-ac70-4d4d8c866dca"
+      },
+      "qrt_specialist_heavy_core_01_01_01": {
+        "blueprintId": "b9f0a8df-dabd-4f3e-a898-4164ac1e9eba",
+        "unlocks": [
+          "1e67d50d-ce82-4e46-b0f9-140b6df64fb7",
+          "30166c56-392f-4090-91ae-189a538275d5",
+          "378bfd37-57d5-4a7e-a0e8-efce6d1d278b",
+          "659c9aa2-7bef-4498-97d8-9eb643bc02f6",
+          "7bf79c80-7d57-471f-a1af-77c08ec7f9b6",
+          "7c6dd9c4-b73b-4b61-9117-c11b4c074dac",
+          "9588e6f4-f0db-4c81-a959-901c3ef3509c",
+          "b08f5fae-7dd8-4d51-a3df-ae71623d382e",
+          "b7f13ef2-3122-4d78-9777-fdf36e7bd3dc",
+          "e63947e0-f57d-4ca2-8947-4fd2f9d9e80d"
+        ]
+      },
+      "qrt_specialist_heavy_core_01_03_01": {
+        "blueprintId": "7d7a2d21-df50-4529-bdbd-198b4ef6b07f"
+      },
+      "qrt_specialist_heavy_helmet_01_01_01": {
+        "blueprintId": "c34c4d92-30da-4d8e-9049-869a10ca66e5",
+        "unlocks": [
+          "1e67d50d-ce82-4e46-b0f9-140b6df64fb7",
+          "30166c56-392f-4090-91ae-189a538275d5",
+          "378bfd37-57d5-4a7e-a0e8-efce6d1d278b",
+          "659c9aa2-7bef-4498-97d8-9eb643bc02f6",
+          "7bf79c80-7d57-471f-a1af-77c08ec7f9b6",
+          "7c6dd9c4-b73b-4b61-9117-c11b4c074dac",
+          "9588e6f4-f0db-4c81-a959-901c3ef3509c",
+          "b08f5fae-7dd8-4d51-a3df-ae71623d382e",
+          "b7f13ef2-3122-4d78-9777-fdf36e7bd3dc",
+          "e63947e0-f57d-4ca2-8947-4fd2f9d9e80d"
+        ]
+      },
+      "qrt_specialist_heavy_helmet_01_03_01": {
+        "blueprintId": "0b0a3761-23b6-459c-94ca-992c5464e258"
+      },
+      "qrt_specialist_heavy_legs_01_01_01": {
+        "blueprintId": "1eb42a53-06ea-4436-a45e-bcd6d0f77de0",
+        "unlocks": [
+          "1e67d50d-ce82-4e46-b0f9-140b6df64fb7",
+          "30166c56-392f-4090-91ae-189a538275d5",
+          "378bfd37-57d5-4a7e-a0e8-efce6d1d278b",
+          "659c9aa2-7bef-4498-97d8-9eb643bc02f6",
+          "7bf79c80-7d57-471f-a1af-77c08ec7f9b6",
+          "7c6dd9c4-b73b-4b61-9117-c11b4c074dac",
+          "9588e6f4-f0db-4c81-a959-901c3ef3509c",
+          "b08f5fae-7dd8-4d51-a3df-ae71623d382e",
+          "b7f13ef2-3122-4d78-9777-fdf36e7bd3dc",
+          "e63947e0-f57d-4ca2-8947-4fd2f9d9e80d"
+        ]
+      },
+      "qrt_specialist_heavy_legs_01_03_01": {
+        "blueprintId": "856f667a-0b8c-4fbe-ac0a-db713442bc0b"
+      },
+      "fps_consumable_harddrive_delving_hardened_asd_red": {
+        "missions": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42",
+          "80dd4f7d-b3f4-46dd-ae44-ce679e0705df",
+          "89376110-728c-40f1-b489-8ef4ff95e4f9",
+          "fe6ba414-1375-4442-816e-30c4fe36e6f1"
+        ]
+      },
+      "bp_reward_collectormaterial_001": {
+        "blueprintId": "c9c67e69-063a-4d28-a156-d5809776ee22",
+        "unlocks": [
+          "41231c57-f186-4c5e-ae51-524fc1e1d9a3",
+          "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "5b1c4812-4fda-4e6c-9540-905d99c72dc8"
+        ]
+      },
+      "bp_reward_collectormaterial_002": {
+        "blueprintId": "d31e71e2-38f1-4773-8c4f-2507ca0470db",
+        "unlocks": [
+          "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
+          "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "d4d26850-d4f4-4549-a0af-a478ee0be480"
+        ]
+      },
+      "bp_reward_collectormaterial_003": {
+        "blueprintId": "8bdcdcfb-105f-40f6-9807-4609be3e31b9",
+        "unlocks": [
+          "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "f6f90f0d-7916-4901-821d-8d0ff4129901"
+        ]
+      },
+      "bp_reward_collectormaterial_006": {
+        "blueprintId": "b4b94507-305b-4884-81dd-e3813b24c5e7",
+        "unlocks": [
+          "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "c62bb3cd-b71a-419f-b660-df7efa850aa4"
+        ]
+      },
+      "cds_combat_superheavy_suit_01_01_01": {
+        "blueprintId": "305aeac5-543f-463e-b2ae-f04a9cdbef8c",
+        "unlocks": [
+          "b6aa9e70-a7cd-45b6-be8a-2e8bee8e0ecf"
+        ]
+      },
+      "cds_combat_superheavy_suit_01_03_01": {
+        "blueprintId": "eaa1307a-211a-4927-9af2-41296a1e8c4e",
+        "unlocks": [
+          "88bb3702-e20a-42e3-8ba3-328f2333e30c"
+        ]
+      },
+      "bp_reward_cds_combat_superheavy_suit_01_03_01": {
+        "blueprintId": "eaa1307a-211a-4927-9af2-41296a1e8c4e",
+        "unlocks": [
+          "88bb3702-e20a-42e3-8ba3-328f2333e30c"
+        ]
+      },
+      "cds_combat_superheavy_helmet_01_01_01": {
+        "blueprintId": "1917de77-e1ae-46ac-ac77-d43b9bc1454e",
+        "unlocks": [
+          "b6aa9e70-a7cd-45b6-be8a-2e8bee8e0ecf"
+        ]
+      },
+      "cds_combat_superheavy_helmet_01_03_01": {
+        "blueprintId": "c2bc06a3-5e08-47a2-b27b-dc8b9da187c0",
+        "unlocks": [
+          "88bb3702-e20a-42e3-8ba3-328f2333e30c"
+        ]
+      },
+      "bp_reward_cds_combat_superheavy_helmet_01_03_01": {
+        "blueprintId": "c2bc06a3-5e08-47a2-b27b-dc8b9da187c0",
+        "unlocks": [
+          "88bb3702-e20a-42e3-8ba3-328f2333e30c"
+        ]
+      },
+      "ksar_pistol_ballistic_01": {
+        "blueprintId": "33ce3672-0606-48aa-98cf-7c94618f2e7d",
+        "unlocks": [
+          "4bd43a77-1ac6-4fa4-8f51-a92ef1f4f607",
+          "67d02bb9-d556-49d6-82f5-218b8c572b95",
+          "6c4bd89b-9105-40db-b19e-038cecd41a51",
+          "9ab245c8-3176-40d5-a46a-c1bc2b2bcfe3",
+          "b3f28ef3-3c70-4cac-a044-9a5dcb3930f9",
+          "bb8df7e6-c453-4320-8f48-0e7bd6eb5a07",
+          "e977ff7d-517a-4931-b473-b5d284180ebe",
+          "eba43047-2676-45bc-9ce0-1bf0b0dcb477",
+          "ee9d9bf7-f511-4fa0-acc6-d92789248263",
+          "f567dcc0-309e-45e4-95ad-72324580fd5e"
+        ]
+      },
+      "ksar_pistol_ballistic_01_mag": {
+        "blueprintId": "34d6d2d6-6937-44ae-85f9-a690c43668ce",
+        "unlocks": [
+          "4bd43a77-1ac6-4fa4-8f51-a92ef1f4f607",
+          "67d02bb9-d556-49d6-82f5-218b8c572b95",
+          "6c4bd89b-9105-40db-b19e-038cecd41a51",
+          "9ab245c8-3176-40d5-a46a-c1bc2b2bcfe3",
+          "b3f28ef3-3c70-4cac-a044-9a5dcb3930f9",
+          "bb8df7e6-c453-4320-8f48-0e7bd6eb5a07",
+          "e977ff7d-517a-4931-b473-b5d284180ebe",
+          "eba43047-2676-45bc-9ce0-1bf0b0dcb477",
+          "ee9d9bf7-f511-4fa0-acc6-d92789248263",
+          "f567dcc0-309e-45e4-95ad-72324580fd5e"
+        ]
+      },
+      "omc_utility_heavy_arms_01_02_01": {
+        "blueprintId": "b9993778-a974-4389-a752-508bc0055d32"
+      },
+      "omc_utility_heavy_arms_01_01_16": {
+        "blueprintId": "487add1d-5f94-46b2-a16d-7aef94ab9e55",
+        "unlocks": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42"
+        ]
+      },
+      "omc_utility_heavy_core_01_02_01": {
+        "blueprintId": "e9be9b16-d83b-487e-8ef6-89347734af33"
+      },
+      "omc_utility_heavy_core_01_01_16": {
+        "blueprintId": "69170346-2356-4f88-a168-36b66da6c9e0",
+        "unlocks": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42"
+        ]
+      },
+      "omc_utility_heavy_helmet_01_02_01": {
+        "blueprintId": "480f545e-d3be-4d63-af98-b1ad98d2dc35"
+      },
+      "omc_utility_heavy_helmet_01_01_16": {
+        "blueprintId": "3b768354-178c-49ca-bc83-40a06e055bf4",
+        "unlocks": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42"
+        ]
+      },
+      "omc_utility_heavy_legs_01_02_01": {
+        "blueprintId": "4e5d5e15-0b7e-49cd-a01c-fd54d239f984"
+      },
+      "omc_utility_heavy_legs_01_01_16": {
+        "blueprintId": "ff1f92c2-04d7-43ab-95ce-9dbf2fc51a97",
+        "unlocks": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42"
+        ]
+      },
+      "carryable_1h_cy_physical_currency_scrip_council_1": {
+        "missions": [
+          "27ac3a6b-922d-445c-903b-5f71480f4c36",
+          "3c228b26-8aaa-4d87-8ec7-b355bf594af5",
+          "3fcc6cb4-7831-4f8f-896a-fd099aa75906",
+          "504f6d01-22e9-4bd0-8cec-bed0ff09937a",
+          "52a2eb46-f4fe-411f-861e-355371a5dc5a",
+          "6de6a0e8-7eb1-4fd7-89b5-82a8575251f1",
+          "6e2c4232-79a6-4738-8568-014f0c45bfce",
+          "6f7e918e-518a-4765-b110-c4c5b98c8a2d",
+          "72fac260-b856-4d48-82f8-5f7c536049cb",
+          "7d4e6d75-d694-4b55-8728-1a2ee752cae2",
+          "a8e945e9-4b5e-4466-9ac3-67a856af21b0",
+          "be753ebd-e29f-4969-aa3b-de47454254ee",
+          "c7ddca23-7abd-4b5e-8697-cd7e750476df",
+          "ccf425e8-af52-451b-bb46-d4d72b4d9dfa",
+          "d2f45155-d6ee-4f2a-9eb6-b69f08c6c154",
+          "d687fa20-4647-4816-b5a5-b3329aceaa67",
+          "dfaa5175-9226-4e7b-9980-2ef5f13ac5a0",
+          "f109c240-7bd7-47c4-9765-1fd87862ab95"
+        ]
+      },
+      "gmni_lmg_ballistic_01_collector01": {
+        "blueprintId": "6aba9e80-04cc-4c29-af80-8e838218262e"
+      },
+      "gmni_lmg_ballistic_01_collector02": {
+        "blueprintId": "d5e951bf-f079-4dfb-9b95-39676059fdf1",
+        "unlocks": [
+          "b46612e0-4eae-4827-8038-e460e00f8967"
+        ]
+      },
+      "bp_reward_gmni_lmg_ballistic_01_collector02": {
+        "blueprintId": "d5e951bf-f079-4dfb-9b95-39676059fdf1",
+        "unlocks": [
+          "b46612e0-4eae-4827-8038-e460e00f8967"
+        ]
+      },
+      "gmni_lmg_ballistic_01": {
+        "blueprintId": "87db0bbb-ff12-4a7e-8044-72dddb8ddf36",
+        "unlocks": [
+          "4d51db6a-ec13-dad7-6f58-0cd8fe90bf89",
+          "57333cdf-fae8-439b-9701-cc4dd1978412"
+        ]
+      },
+      "gmni_lmg_ballistic_01_mag": {
+        "blueprintId": "9f11679b-027f-4a0b-903d-6655f2978e76",
+        "unlocks": [
+          "4d51db6a-ec13-dad7-6f58-0cd8fe90bf89",
+          "57333cdf-fae8-439b-9701-cc4dd1978412"
+        ]
+      },
+      "volt_lmg_energy_01": {
+        "blueprintId": "408fbaaf-41b0-4059-9ca8-08cfbe9f84e3",
+        "unlocks": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42"
+        ]
+      },
+      "volt_lmg_energy_01_mag": {
+        "blueprintId": "94a6c979-60c2-4598-9005-db9fe2caa71e",
+        "unlocks": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42",
+          "80dd4f7d-b3f4-46dd-ae44-ce679e0705df",
+          "fe6ba414-1375-4442-816e-30c4fe36e6f1"
+        ]
+      },
+      "kap_combat_light_arms_02_01_01": {
+        "blueprintId": "3175fcf7-70c1-4a4a-964e-50bca2cfe3a8",
+        "unlocks": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "kap_combat_light_arms_02_02_01": {
+        "blueprintId": "6e7268ab-f80b-40ba-9b76-f1420ea5d29a"
+      },
+      "kap_combat_light_core_02_01_01": {
+        "blueprintId": "1b32bedf-274f-4cb2-a599-749b6b631d2e",
+        "unlocks": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "kap_combat_light_core_02_02_01": {
+        "blueprintId": "7108d985-a965-42ca-ad8c-e031c25e3dc1"
+      },
+      "kap_combat_light_helmet_02_01_01": {
+        "blueprintId": "be0b78da-0014-4264-889a-3d008aa00bc1",
+        "unlocks": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "kap_combat_light_helmet_02_02_01": {
+        "blueprintId": "53b787ff-b9d6-4361-b4f8-e98b75d4149c"
+      },
+      "kap_combat_light_legs_02_01_01": {
+        "blueprintId": "81d8b2da-0d15-447d-ad48-c21f85644627",
+        "unlocks": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "kap_combat_light_legs_02_02_01": {
+        "blueprintId": "a302ea47-25dd-41a7-a542-7e087e3dd07a"
+      },
+      "cds_combat_superheavy_backpack_01_01_01": {
+        "blueprintId": "2c622127-8999-4818-8540-1959c26aa96d",
+        "unlocks": [
+          "b6aa9e70-a7cd-45b6-be8a-2e8bee8e0ecf"
+        ]
+      },
+      "cds_combat_superheavy_backpack_01_03_01": {
+        "blueprintId": "82cec6d6-7716-4318-bd49-39002e5dfa96",
+        "unlocks": [
+          "88bb3702-e20a-42e3-8ba3-328f2333e30c"
+        ]
+      },
+      "bp_reward_cds_combat_superheavy_backpack_01_03_01": {
+        "blueprintId": "82cec6d6-7716-4318-bd49-39002e5dfa96",
+        "unlocks": [
+          "88bb3702-e20a-42e3-8ba3-328f2333e30c"
+        ]
+      },
+      "ksar_rifle_energy_01": {
+        "blueprintId": "5ae7f14f-5853-4277-800e-cadbba88f960",
+        "unlocks": [
+          "038c0dab-5ca0-4363-a08e-c825a081d880",
+          "0fed970e-9222-490a-b1d8-993c9d896b58",
+          "2faacd74-10f4-4b31-8e24-cca9c78841b8",
+          "54c44da2-b1b3-4067-a3b9-cfd73fad73c9",
+          "94be848a-e2a8-4a3e-99f9-f88e1b2a4a7a",
+          "9e21b3ba-2cd0-43c1-bcb7-3c9a6c20f0e1",
+          "f09b6204-cab2-4081-b14f-48e2a5631501",
+          "f5519744-fb8c-45ea-bfb5-6e31d2afe8c4"
+        ]
+      },
+      "ksar_rifle_energy_01_mag": {
+        "blueprintId": "e3596782-22aa-4d83-a50b-b70e7c4f418e",
+        "unlocks": [
+          "023240d7-1f35-41dd-ae2b-9ee5097a6798",
+          "038c0dab-5ca0-4363-a08e-c825a081d880",
+          "0fed970e-9222-490a-b1d8-993c9d896b58",
+          "1c5e4a84-749c-4747-9f37-e1ad310da801",
+          "229c9217-0b98-406b-bb78-91a95cafb678",
+          "2faacd74-10f4-4b31-8e24-cca9c78841b8",
+          "3c33b776-e65f-46fc-930e-52e326df8ddc",
+          "3f935c05-ad23-41df-9c74-fb900e917960",
+          "4cd24c49-870e-48af-9a37-3f55dad7316a",
+          "54c44da2-b1b3-4067-a3b9-cfd73fad73c9",
+          "7a5ecb39-de87-474b-8941-cc61cc005132",
+          "7d230313-8856-484a-b219-3a983488833d",
+          "94be848a-e2a8-4a3e-99f9-f88e1b2a4a7a",
+          "9e21b3ba-2cd0-43c1-bcb7-3c9a6c20f0e1",
+          "c18a747a-ba1e-4946-bf9a-be7d5290ed52",
+          "c606f7ba-034c-4ce1-9e3b-9e989bf397e7",
+          "cbb0aa67-fb76-47d4-8a54-6864a241e70d",
+          "cdbd2484-129b-4aef-a22c-42c52ae02cdc",
+          "d300992a-88ab-479c-b1d9-f135b2092b5b",
+          "d78aeb05-10f8-4314-9b98-e13f1264140a",
+          "ddc816b2-f3ee-4a0e-903a-385bb8eb3f0c",
+          "e63fa30b-1e93-4d1a-bee8-28f359640bdb",
+          "ef25b98a-e749-4151-a54b-c97600b393f7",
+          "efaadba5-667f-4ca5-a2ff-84b743704a1f",
+          "f09b6204-cab2-4081-b14f-48e2a5631501",
+          "f5519744-fb8c-45ea-bfb5-6e31d2afe8c4",
+          "f83b5d86-edb1-4eee-83b9-6af438f62141"
+        ]
+      },
+      "none_rifle_multi_01_collector01": {
+        "blueprintId": "f2bd99fe-904b-4b23-9aa4-8aa6ae2c530f",
+        "unlocks": [
+          "dcc744eb-e9c5-4364-a1d2-9b39864baecf"
+        ]
+      },
+      "bp_reward_none_rifle_multi_01_collector01": {
+        "blueprintId": "f2bd99fe-904b-4b23-9aa4-8aa6ae2c530f",
+        "unlocks": [
+          "dcc744eb-e9c5-4364-a1d2-9b39864baecf"
+        ]
+      },
+      "none_rifle_multi_01": {
+        "blueprintId": "e3097998-28ef-48ad-a220-2ddaa1a85ce3",
+        "unlocks": [
+          "41d02f67-3abc-4a67-86bc-7037c2c4b2bd"
+        ]
+      },
+      "none_rifle_multi_01_mag": {
+        "blueprintId": "6ddb93d8-7f93-4086-9609-4520f06f7d9b",
+        "unlocks": [
+          "41d02f67-3abc-4a67-86bc-7037c2c4b2bd"
+        ]
+      },
+      "carryable_2h_cy_collectormaterial_001": {
+        "blueprintId": "c9c67e69-063a-4d28-a156-d5809776ee22",
+        "unlocks": [
+          "41231c57-f186-4c5e-ae51-524fc1e1d9a3",
+          "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "5b1c4812-4fda-4e6c-9540-905d99c72dc8"
+        ]
+      },
+      "carryable_2h_sq_collectormaterial_002": {
+        "blueprintId": "d31e71e2-38f1-4773-8c4f-2507ca0470db",
+        "unlocks": [
+          "5b1c4812-4fda-4e6c-9540-905d99c72dc8",
+          "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "d4d26850-d4f4-4549-a0af-a478ee0be480"
+        ]
+      },
+      "carryable_2h_cy_collectormaterial_003": {
+        "blueprintId": "8bdcdcfb-105f-40f6-9807-4609be3e31b9",
+        "unlocks": [
+          "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "c62bb3cd-b71a-419f-b660-df7efa850aa4",
+          "f6f90f0d-7916-4901-821d-8d0ff4129901"
+        ]
+      },
+      "carryable_2h_cy_collectormaterial_006": {
+        "blueprintId": "b4b94507-305b-4884-81dd-e3813b24c5e7",
+        "unlocks": [
+          "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934",
+          "49e002d4-3699-4a28-b82e-5d8d1ef9ac38",
+          "c62bb3cd-b71a-419f-b660-df7efa850aa4"
+        ]
+      },
+      "carryable_1h_cy_physical_currency_scrip_merc_1": {
+        "missions": [
+          "11cdb9d5-6249-4949-b05a-684853f9e60d",
+          "13bb2a40-ff41-4fed-b71b-a6489b8a0a7d",
+          "1be171aa-8747-46cf-9c0b-f4ba47874e4a",
+          "1c7c6b3b-424a-4909-8902-de4dc38e8a83",
+          "1e67d50d-ce82-4e46-b0f9-140b6df64fb7",
+          "21f45002-9ea8-4dca-9553-d27eb85ceab9",
+          "2a53134f-239b-4c57-bb75-04598306a282",
+          "2d2c0eed-a792-4a1d-a98e-e602777503ac",
+          "2f6c2d5d-51e6-43bf-a5a8-18dec9c7e5b5",
+          "378bfd37-57d5-4a7e-a0e8-efce6d1d278b",
+          "39b8b980-0092-46cf-83a5-0b68cd5e273f",
+          "3baf0632-0c91-433e-b91a-04f1f73b6b70",
+          "3e7d0f51-7185-4674-bdc5-50ca2d0798b5",
+          "3fba29db-01d3-4f32-a28b-74cce49a5667",
+          "4742cff7-dcd3-4fa7-9c0b-567a93b2b36a",
+          "4f735fe1-caec-4c9d-acba-606d8e096ba6",
+          "501df9ce-0359-4492-80aa-cf5a746bbf9b",
+          "5673cea0-752a-4c64-bbab-f313a5274cd9",
+          "592d5229-9c66-40da-b0d5-33e8f88dffd0",
+          "595b60c2-ed21-47ff-952e-87f09d406e3e",
+          "5ad05edc-bdc0-4498-8802-3c3587a9063a",
+          "62f48881-77c5-42ff-9acb-119d2a2db812",
+          "659c9aa2-7bef-4498-97d8-9eb643bc02f6",
+          "696ffb18-5211-4e4d-bb67-5e31eb562a9d",
+          "6c4b94f2-3b43-4e0a-9be5-93186e0a957e",
+          "6e8b61d3-a08a-4f8e-aa61-0a84b6e35754",
+          "723d015f-59af-4985-b96f-f2bfe37e05f0",
+          "7955dd52-b892-4e0a-8daa-7abd5c63e192",
+          "7afeaf4d-a225-4d03-8c8d-625746cde3b5",
+          "7bf79c80-7d57-471f-a1af-77c08ec7f9b6",
+          "7c6dd9c4-b73b-4b61-9117-c11b4c074dac",
+          "7cfba8eb-2437-45e5-814c-03ca1b1665e9",
+          "7e59e676-7b82-448a-b37e-a18035c74612",
+          "82414003-38be-42d6-ba61-5d9d96e2f86a",
+          "8436bbb2-8057-4220-b75d-65cb9639389f",
+          "9588e6f4-f0db-4c81-a959-901c3ef3509c",
+          "9731c308-24e7-4f31-abe0-10f2078483ab",
+          "a2045b8a-2861-4530-923b-6237baa81c38",
+          "ae1596ff-c1ba-4b80-8265-b06e7864a3d5",
+          "af1a800c-33eb-4f99-a8b0-377148e7795f",
+          "af3d21d8-c6a3-46c6-9f1b-fc1ceb5472c4",
+          "afbd5caf-585e-4f1e-b357-afea66248852",
+          "b0da62b2-a43c-42e6-9588-a293f890ce4e",
+          "b8f85a2d-6ae6-4011-b206-5b85e359a313",
+          "bafaff08-53b0-49de-88fa-1e47525a6734",
+          "c017ad03-e29b-4aea-93f4-a4f9f3407abc",
+          "c2804559-530e-48f6-b5b3-fbe1db6c47ef",
+          "c3fa11ea-d56f-4b04-a967-d90b65762f93",
+          "c4f5649b-5aba-412b-bca2-78b073d36b4d",
+          "cf2bff54-209a-427d-a137-bce73d6a7cae",
+          "d4b57d33-a3da-4902-8695-16732ea20b41",
+          "d838d03b-8b38-48c6-956e-2017daae0aca",
+          "dda8c4fb-b0fd-44af-9276-b13f0c781e90",
+          "e25f601a-6734-4703-944c-69991778367d",
+          "e85ccd0b-6449-4ffe-9773-c945d57295dc",
+          "ece88c3a-492e-478e-b7f2-fa3c80d8b643",
+          "f055aa9c-f9d9-4f93-82d1-e3a4a6b22f4e",
+          "f4054178-9d89-4963-a801-387a902d5dc7",
+          "faaecfc5-fcca-4d9a-83c8-1646563c9817"
+        ]
+      },
+      "kap_combat_heavy_arms_02_01_01": {
+        "blueprintId": "2d5a4987-c430-4f28-9a74-7cb95d9020db",
+        "unlocks": [
+          "10834a2c-5280-4b31-a83a-a09d78b3e994",
+          "128d40e5-6bcb-4503-bb60-45ac58c634fb",
+          "144fa3e2-a2cd-421e-b9e8-17ea647729c1",
+          "1850226f-16e3-4160-9172-698e5397ed18",
+          "1de8482e-8162-490a-a4ad-754e8e2a328b",
+          "27804bcd-eadd-4b75-ad00-ce4fd5450ec8",
+          "34a577e6-134c-4d1d-8a6c-db3e6f20e10c",
+          "36431200-e22d-4161-a018-a544565f9e1a",
+          "38a1dfde-22f0-46a2-80de-ea4949a409c6",
+          "44616d84-c549-4c9f-b967-573b035c3c3e",
+          "44d85e9e-b93a-4488-9273-61c3445ab4aa",
+          "4d1cc670-7249-4edc-ab59-75a26aaa78d0",
+          "539de750-ba46-4986-b4f4-9780c45f6f07",
+          "67a43a4e-3da9-4a30-80d8-b39e597cef79",
+          "6932a99c-6b2d-4144-b872-2a0222469a1c",
+          "6cda8854-d25d-4919-8d3e-c01a9c7009cb",
+          "7d0130fe-adf0-455f-a719-0b7f4cdc9334",
+          "8794972a-d90e-4549-8dfb-aaf80592231a",
+          "974db41f-da91-457a-99ef-91d9bd6365d7",
+          "a70f7768-8308-4b80-bb19-f9ceb00a4386",
+          "a8d4bf0d-3927-4bcb-a91f-f395b462f1c2",
+          "aabd440e-cbf5-4136-adcf-6b9ca783ac80",
+          "b7e2fdb1-cb2b-4608-ac51-f396d7b62814",
+          "cc66e468-7ab9-4a89-8888-3c3aa75ab36f",
+          "ccd48707-050e-4f79-ac7f-e6008e1e91ed",
+          "d7e8b51c-fff5-4ef1-b262-149a9ec2892b",
+          "d925834f-cacf-4445-bf91-cc5fc08cf6f8",
+          "da99eba1-7365-45dc-94e8-52dbcba867e7",
+          "e1a53689-3982-4566-8656-27e562ae218f",
+          "e45b6dbf-b35b-43d1-b768-41f91953bf60",
+          "f0ff85a8-ee91-4ffb-8f9c-bcaf9d97acdb"
+        ]
+      },
+      "kap_combat_heavy_arms_02_06_01": {
+        "blueprintId": "3aa99a29-3177-4008-b88c-efe0c93c2b3f"
+      },
+      "kap_combat_heavy_core_02_01_01": {
+        "blueprintId": "42dd7691-8119-4643-9477-512b31aaccc8",
+        "unlocks": [
+          "10834a2c-5280-4b31-a83a-a09d78b3e994",
+          "128d40e5-6bcb-4503-bb60-45ac58c634fb",
+          "144fa3e2-a2cd-421e-b9e8-17ea647729c1",
+          "1850226f-16e3-4160-9172-698e5397ed18",
+          "1de8482e-8162-490a-a4ad-754e8e2a328b",
+          "27804bcd-eadd-4b75-ad00-ce4fd5450ec8",
+          "34a577e6-134c-4d1d-8a6c-db3e6f20e10c",
+          "36431200-e22d-4161-a018-a544565f9e1a",
+          "38a1dfde-22f0-46a2-80de-ea4949a409c6",
+          "44616d84-c549-4c9f-b967-573b035c3c3e",
+          "44d85e9e-b93a-4488-9273-61c3445ab4aa",
+          "4d1cc670-7249-4edc-ab59-75a26aaa78d0",
+          "539de750-ba46-4986-b4f4-9780c45f6f07",
+          "67a43a4e-3da9-4a30-80d8-b39e597cef79",
+          "6932a99c-6b2d-4144-b872-2a0222469a1c",
+          "6cda8854-d25d-4919-8d3e-c01a9c7009cb",
+          "7d0130fe-adf0-455f-a719-0b7f4cdc9334",
+          "8794972a-d90e-4549-8dfb-aaf80592231a",
+          "974db41f-da91-457a-99ef-91d9bd6365d7",
+          "a70f7768-8308-4b80-bb19-f9ceb00a4386",
+          "a8d4bf0d-3927-4bcb-a91f-f395b462f1c2",
+          "aabd440e-cbf5-4136-adcf-6b9ca783ac80",
+          "b7e2fdb1-cb2b-4608-ac51-f396d7b62814",
+          "cc66e468-7ab9-4a89-8888-3c3aa75ab36f",
+          "ccd48707-050e-4f79-ac7f-e6008e1e91ed",
+          "d7e8b51c-fff5-4ef1-b262-149a9ec2892b",
+          "d925834f-cacf-4445-bf91-cc5fc08cf6f8",
+          "da99eba1-7365-45dc-94e8-52dbcba867e7",
+          "e1a53689-3982-4566-8656-27e562ae218f",
+          "e45b6dbf-b35b-43d1-b768-41f91953bf60",
+          "f0ff85a8-ee91-4ffb-8f9c-bcaf9d97acdb"
+        ]
+      },
+      "kap_combat_heavy_core_02_06_01": {
+        "blueprintId": "6fb3b3ad-e39e-4d6b-a97a-84f7bad75b89"
+      },
+      "kap_combat_heavy_helmet_02_01_01": {
+        "blueprintId": "029d8838-3f83-4d3c-b44e-ba388cb5e347",
+        "unlocks": [
+          "10834a2c-5280-4b31-a83a-a09d78b3e994",
+          "128d40e5-6bcb-4503-bb60-45ac58c634fb",
+          "144fa3e2-a2cd-421e-b9e8-17ea647729c1",
+          "1850226f-16e3-4160-9172-698e5397ed18",
+          "1de8482e-8162-490a-a4ad-754e8e2a328b",
+          "27804bcd-eadd-4b75-ad00-ce4fd5450ec8",
+          "34a577e6-134c-4d1d-8a6c-db3e6f20e10c",
+          "36431200-e22d-4161-a018-a544565f9e1a",
+          "38a1dfde-22f0-46a2-80de-ea4949a409c6",
+          "44616d84-c549-4c9f-b967-573b035c3c3e",
+          "44d85e9e-b93a-4488-9273-61c3445ab4aa",
+          "4d1cc670-7249-4edc-ab59-75a26aaa78d0",
+          "539de750-ba46-4986-b4f4-9780c45f6f07",
+          "67a43a4e-3da9-4a30-80d8-b39e597cef79",
+          "6932a99c-6b2d-4144-b872-2a0222469a1c",
+          "6cda8854-d25d-4919-8d3e-c01a9c7009cb",
+          "7d0130fe-adf0-455f-a719-0b7f4cdc9334",
+          "8794972a-d90e-4549-8dfb-aaf80592231a",
+          "974db41f-da91-457a-99ef-91d9bd6365d7",
+          "a70f7768-8308-4b80-bb19-f9ceb00a4386",
+          "a8d4bf0d-3927-4bcb-a91f-f395b462f1c2",
+          "aabd440e-cbf5-4136-adcf-6b9ca783ac80",
+          "b7e2fdb1-cb2b-4608-ac51-f396d7b62814",
+          "cc66e468-7ab9-4a89-8888-3c3aa75ab36f",
+          "ccd48707-050e-4f79-ac7f-e6008e1e91ed",
+          "d7e8b51c-fff5-4ef1-b262-149a9ec2892b",
+          "d925834f-cacf-4445-bf91-cc5fc08cf6f8",
+          "da99eba1-7365-45dc-94e8-52dbcba867e7",
+          "e1a53689-3982-4566-8656-27e562ae218f",
+          "e45b6dbf-b35b-43d1-b768-41f91953bf60",
+          "f0ff85a8-ee91-4ffb-8f9c-bcaf9d97acdb"
+        ]
+      },
+      "kap_combat_heavy_helmet_02_06_01": {
+        "blueprintId": "c2677899-cd03-45ac-ae90-8e9de0792c14"
+      },
+      "kap_combat_heavy_legs_02_01_01": {
+        "blueprintId": "81f972e5-634e-42e4-bcfd-37e0a72ee9c3",
+        "unlocks": [
+          "10834a2c-5280-4b31-a83a-a09d78b3e994",
+          "128d40e5-6bcb-4503-bb60-45ac58c634fb",
+          "144fa3e2-a2cd-421e-b9e8-17ea647729c1",
+          "1850226f-16e3-4160-9172-698e5397ed18",
+          "1de8482e-8162-490a-a4ad-754e8e2a328b",
+          "27804bcd-eadd-4b75-ad00-ce4fd5450ec8",
+          "34a577e6-134c-4d1d-8a6c-db3e6f20e10c",
+          "36431200-e22d-4161-a018-a544565f9e1a",
+          "38a1dfde-22f0-46a2-80de-ea4949a409c6",
+          "44616d84-c549-4c9f-b967-573b035c3c3e",
+          "44d85e9e-b93a-4488-9273-61c3445ab4aa",
+          "4d1cc670-7249-4edc-ab59-75a26aaa78d0",
+          "539de750-ba46-4986-b4f4-9780c45f6f07",
+          "67a43a4e-3da9-4a30-80d8-b39e597cef79",
+          "6932a99c-6b2d-4144-b872-2a0222469a1c",
+          "6cda8854-d25d-4919-8d3e-c01a9c7009cb",
+          "7d0130fe-adf0-455f-a719-0b7f4cdc9334",
+          "8794972a-d90e-4549-8dfb-aaf80592231a",
+          "974db41f-da91-457a-99ef-91d9bd6365d7",
+          "a70f7768-8308-4b80-bb19-f9ceb00a4386",
+          "a8d4bf0d-3927-4bcb-a91f-f395b462f1c2",
+          "aabd440e-cbf5-4136-adcf-6b9ca783ac80",
+          "b7e2fdb1-cb2b-4608-ac51-f396d7b62814",
+          "cc66e468-7ab9-4a89-8888-3c3aa75ab36f",
+          "ccd48707-050e-4f79-ac7f-e6008e1e91ed",
+          "d7e8b51c-fff5-4ef1-b262-149a9ec2892b",
+          "d925834f-cacf-4445-bf91-cc5fc08cf6f8",
+          "da99eba1-7365-45dc-94e8-52dbcba867e7",
+          "e1a53689-3982-4566-8656-27e562ae218f",
+          "e45b6dbf-b35b-43d1-b768-41f91953bf60",
+          "f0ff85a8-ee91-4ffb-8f9c-bcaf9d97acdb"
+        ]
+      },
+      "kap_combat_heavy_legs_02_06_01": {
+        "blueprintId": "51bb9eda-cc14-4b64-8b92-0565638d5d0d"
+      },
+      "kap_combat_heavy_arms_01_01_01": {
+        "blueprintId": "e0583206-e742-482e-9f11-da869ae2ac06"
+      },
+      "kap_combat_heavy_arms_01_04_01": {
+        "blueprintId": "7985ff3c-ab96-4bed-8358-9de570b2c7cf",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "bp_reward_kap_combat_heavy_arms_01_04_01": {
+        "blueprintId": "7985ff3c-ab96-4bed-8358-9de570b2c7cf",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "kap_combat_heavy_core_01_01_01": {
+        "blueprintId": "09816997-514c-4dce-afb0-f663a1e5d922"
+      },
+      "kap_combat_heavy_core_01_04_01": {
+        "blueprintId": "4d28a0a6-4626-457e-b4f6-171dab12cdac",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "bp_reward_kap_combat_heavy_core_01_04_01": {
+        "blueprintId": "4d28a0a6-4626-457e-b4f6-171dab12cdac",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "kap_combat_heavy_legs_01_01_01": {
+        "blueprintId": "eee81318-049f-4c08-912d-ef940b7e3ca9"
+      },
+      "kap_combat_heavy_legs_01_04_01": {
+        "blueprintId": "b0183159-9bf0-4b53-8bc0-643a258a7032",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "bp_reward_kap_combat_heavy_legs_01_04_01": {
+        "blueprintId": "b0183159-9bf0-4b53-8bc0-643a258a7032",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "kap_combat_heavy_backpack_01_01_01": {
+        "blueprintId": "12c76130-5690-4a84-8e75-e8938e482e55"
+      },
+      "kap_combat_heavy_backpack_01_04_01": {
+        "blueprintId": "16c6b960-827d-45e9-9967-ad07982d7ad4",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "bp_reward_kap_combat_heavy_backpack_01_04_01": {
+        "blueprintId": "16c6b960-827d-45e9-9967-ad07982d7ad4",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "kap_combat_heavy_helmet_01_01_01": {
+        "blueprintId": "108b503e-8b7a-4994-98fe-fd2d65e46e3c"
+      },
+      "kap_combat_heavy_helmet_01_04_01": {
+        "blueprintId": "129eaa5c-b5a5-4ce6-809f-c90949178625",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "bp_reward_kap_combat_heavy_helmet_01_04_01": {
+        "blueprintId": "129eaa5c-b5a5-4ce6-809f-c90949178625",
+        "unlocks": [
+          "c99e22e9-643c-4822-9f06-8c119722caee"
+        ]
+      },
+      "mxox_neutroncannon_s1": {
+        "blueprintId": "19550053-2b2c-4382-9da0-cf72e32e7976",
+        "unlocks": [
+          "0f7184eb-c4c8-4a67-8d31-6cd2d8755ff1",
+          "172b308e-afef-4f72-be18-ce210e84581a",
+          "22f6dfbf-b51c-40e1-9759-6472d4cf3457",
+          "43a7a749-c185-4d71-a4d5-297f0b2072ea",
+          "4cb2a9b5-388a-47db-8568-8e37676aa288",
+          "4ccf0936-33b2-4810-a345-a37bb4205018",
+          "526597b2-adad-4807-9b82-d56ccce3412f",
+          "755acda5-cce4-4f39-bc26-96c355a226e5",
+          "8b6695f0-37c0-4a3f-ad59-3a310b40c5ea",
+          "d20220e2-8d2e-482a-b037-1e7674892908",
+          "dcf7e7cf-e117-44ed-a1dc-97b4010a2da2",
+          "f47f6cdf-86a9-4d36-8261-fba9ec217541"
+        ]
+      },
+      "clda_env_heavy_backpack_01_02_16": {
+        "blueprintId": "88c45b48-86e0-4b74-96a8-b567a55fb6f9",
+        "unlocks": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42"
+        ]
+      },
+      "clda_env_armor_heavy_suit_01_01_01": {
+        "blueprintId": "07332cfa-dc4d-4bf8-a9bf-032a0ae40e31",
+        "unlocks": [
+          "2079d6bb-df97-4cae-a588-4cf77c4cbcc9",
+          "32ef02f5-3a3d-416f-a9b2-6e07b3a7ca53",
+          "6f2ccb93-1812-44f9-8745-04b1c73f56f4",
+          "9982357b-88b4-4f81-b6ae-3446e15cfb77",
+          "b0f04a54-0cd4-4aff-b711-0f803f0bee7a",
+          "f2343763-9573-4c5f-a36e-5b0e5a15c5e3"
+        ]
+      },
+      "clda_env_armor_heavy_helmet_01_01_01": {
+        "blueprintId": "d8ae387f-2e16-4080-b737-7fa301789573",
+        "unlocks": [
+          "2079d6bb-df97-4cae-a588-4cf77c4cbcc9",
+          "32ef02f5-3a3d-416f-a9b2-6e07b3a7ca53",
+          "6f2ccb93-1812-44f9-8745-04b1c73f56f4",
+          "9982357b-88b4-4f81-b6ae-3446e15cfb77",
+          "b0f04a54-0cd4-4aff-b711-0f803f0bee7a",
+          "f2343763-9573-4c5f-a36e-5b0e5a15c5e3"
+        ]
+      },
+      "qrt_utility_heavy_arms_01_01_01": {
+        "blueprintId": "77f68dc2-627b-4759-959e-4412868eea74",
+        "unlocks": [
+          "115dab47-1987-4317-8a8f-b9466976a7b6"
+        ]
+      },
+      "qrt_utility_heavy_core_01_01_01": {
+        "blueprintId": "82cb5508-47ad-4cdc-8e8d-1af302c7a3c7",
+        "unlocks": [
+          "115dab47-1987-4317-8a8f-b9466976a7b6"
+        ]
+      },
+      "qrt_utility_heavy_helmet_01_01_01": {
+        "blueprintId": "947f8d7f-9101-48e4-b5c4-95bda222c03c",
+        "unlocks": [
+          "115dab47-1987-4317-8a8f-b9466976a7b6"
+        ]
+      },
+      "qrt_utility_heavy_legs_01_01_01": {
+        "blueprintId": "d61972a1-b0eb-4f33-8a2f-2dd1c62bedf9",
+        "unlocks": [
+          "115dab47-1987-4317-8a8f-b9466976a7b6"
+        ]
+      },
+      "volt_rifle_energy_01": {
+        "blueprintId": "2ce77a10-6253-4585-8360-e9ca400ed9ea",
+        "unlocks": [
+          "1e67d50d-ce82-4e46-b0f9-140b6df64fb7",
+          "30166c56-392f-4090-91ae-189a538275d5",
+          "378bfd37-57d5-4a7e-a0e8-efce6d1d278b",
+          "659c9aa2-7bef-4498-97d8-9eb643bc02f6",
+          "7bf79c80-7d57-471f-a1af-77c08ec7f9b6",
+          "7c6dd9c4-b73b-4b61-9117-c11b4c074dac",
+          "9588e6f4-f0db-4c81-a959-901c3ef3509c",
+          "b08f5fae-7dd8-4d51-a3df-ae71623d382e",
+          "b7f13ef2-3122-4d78-9777-fdf36e7bd3dc",
+          "e63947e0-f57d-4ca2-8947-4fd2f9d9e80d"
+        ]
+      },
+      "volt_rifle_energy_01_mag": {
+        "blueprintId": "c633e1c4-7d50-41ad-8411-fe924029eaa9",
+        "unlocks": [
+          "11cdb9d5-6249-4949-b05a-684853f9e60d",
+          "1be171aa-8747-46cf-9c0b-f4ba47874e4a",
+          "1c7c6b3b-424a-4909-8902-de4dc38e8a83",
+          "1e67d50d-ce82-4e46-b0f9-140b6df64fb7",
+          "21f45002-9ea8-4dca-9553-d27eb85ceab9",
+          "2a53134f-239b-4c57-bb75-04598306a282",
+          "2d2c0eed-a792-4a1d-a98e-e602777503ac",
+          "30166c56-392f-4090-91ae-189a538275d5",
+          "378bfd37-57d5-4a7e-a0e8-efce6d1d278b",
+          "3baf0632-0c91-433e-b91a-04f1f73b6b70",
+          "3e7d0f51-7185-4674-bdc5-50ca2d0798b5",
+          "501df9ce-0359-4492-80aa-cf5a746bbf9b",
+          "62f48881-77c5-42ff-9acb-119d2a2db812",
+          "659c9aa2-7bef-4498-97d8-9eb643bc02f6",
+          "696ffb18-5211-4e4d-bb67-5e31eb562a9d",
+          "6e8b61d3-a08a-4f8e-aa61-0a84b6e35754",
+          "7afeaf4d-a225-4d03-8c8d-625746cde3b5",
+          "7bf79c80-7d57-471f-a1af-77c08ec7f9b6",
+          "7c6dd9c4-b73b-4b61-9117-c11b4c074dac",
+          "82414003-38be-42d6-ba61-5d9d96e2f86a",
+          "9588e6f4-f0db-4c81-a959-901c3ef3509c",
+          "a2045b8a-2861-4530-923b-6237baa81c38",
+          "ae1596ff-c1ba-4b80-8265-b06e7864a3d5",
+          "b08f5fae-7dd8-4d51-a3df-ae71623d382e",
+          "b0da62b2-a43c-42e6-9588-a293f890ce4e",
+          "b7f13ef2-3122-4d78-9777-fdf36e7bd3dc",
+          "c017ad03-e29b-4aea-93f4-a4f9f3407abc",
+          "c2804559-530e-48f6-b5b3-fbe1db6c47ef",
+          "c4f5649b-5aba-412b-bca2-78b073d36b4d",
+          "cf2bff54-209a-427d-a137-bce73d6a7cae",
+          "d4b57d33-a3da-4902-8695-16732ea20b41",
+          "dda8c4fb-b0fd-44af-9276-b13f0c781e90",
+          "e63947e0-f57d-4ca2-8947-4fd2f9d9e80d",
+          "f055aa9c-f9d9-4f93-82d1-e3a4a6b22f4e"
+        ]
+      },
+      "volt_shotgun_energy_01": {
+        "blueprintId": "fc036002-09f5-4bb8-8f3d-8bddc54272e4",
+        "unlocks": [
+          "9bd0c215-ece8-42b6-9145-f50664b252d1"
+        ]
+      },
+      "volt_shotgun_energy_01_mag": {
+        "blueprintId": "910b675f-2030-42e6-a301-de9c09894460",
+        "unlocks": [
+          "9bd0c215-ece8-42b6-9145-f50664b252d1"
+        ]
+      },
+      "volt_smg_energy_01": {
+        "blueprintId": "656bcd59-44ca-4812-a5f2-f1d2ec305571",
+        "unlocks": [
+          "0137aa6a-c647-4e30-92d5-5bd91acbd270",
+          "4f735fe1-caec-4c9d-acba-606d8e096ba6",
+          "5e4608e6-cf31-4f36-a82a-9e8540934e0b",
+          "9c39b45d-0824-40af-adf0-f4ea54617ced",
+          "cb582593-5230-4146-9e15-6e04e8cdcdac"
+        ]
+      },
+      "volt_smg_energy_01_mag": {
+        "blueprintId": "eed8ab0d-ad9c-41e2-996f-14cdd263e100",
+        "unlocks": [
+          "0137aa6a-c647-4e30-92d5-5bd91acbd270",
+          "4f735fe1-caec-4c9d-acba-606d8e096ba6",
+          "5673cea0-752a-4c64-bbab-f313a5274cd9",
+          "5e4608e6-cf31-4f36-a82a-9e8540934e0b",
+          "9c39b45d-0824-40af-adf0-f4ea54617ced",
+          "afbd5caf-585e-4f1e-b357-afea66248852",
+          "c3fa11ea-d56f-4b04-a967-d90b65762f93",
+          "cb582593-5230-4146-9e15-6e04e8cdcdac"
+        ]
+      },
+      "gmni_shotgun_ballistic_01": {
+        "blueprintId": "b08ee11e-5e2c-4fe5-9a10-b99c2a105d9b",
+        "unlocks": [
+          "10834a2c-5280-4b31-a83a-a09d78b3e994",
+          "128d40e5-6bcb-4503-bb60-45ac58c634fb",
+          "144fa3e2-a2cd-421e-b9e8-17ea647729c1",
+          "1850226f-16e3-4160-9172-698e5397ed18",
+          "1de8482e-8162-490a-a4ad-754e8e2a328b",
+          "27804bcd-eadd-4b75-ad00-ce4fd5450ec8",
+          "34a577e6-134c-4d1d-8a6c-db3e6f20e10c",
+          "36431200-e22d-4161-a018-a544565f9e1a",
+          "38a1dfde-22f0-46a2-80de-ea4949a409c6",
+          "44616d84-c549-4c9f-b967-573b035c3c3e",
+          "44d85e9e-b93a-4488-9273-61c3445ab4aa",
+          "4d1cc670-7249-4edc-ab59-75a26aaa78d0",
+          "539de750-ba46-4986-b4f4-9780c45f6f07",
+          "67a43a4e-3da9-4a30-80d8-b39e597cef79",
+          "6932a99c-6b2d-4144-b872-2a0222469a1c",
+          "6cda8854-d25d-4919-8d3e-c01a9c7009cb",
+          "7d0130fe-adf0-455f-a719-0b7f4cdc9334",
+          "8794972a-d90e-4549-8dfb-aaf80592231a",
+          "974db41f-da91-457a-99ef-91d9bd6365d7",
+          "a70f7768-8308-4b80-bb19-f9ceb00a4386",
+          "a8d4bf0d-3927-4bcb-a91f-f395b462f1c2",
+          "aabd440e-cbf5-4136-adcf-6b9ca783ac80",
+          "b7e2fdb1-cb2b-4608-ac51-f396d7b62814",
+          "cc66e468-7ab9-4a89-8888-3c3aa75ab36f",
+          "ccd48707-050e-4f79-ac7f-e6008e1e91ed",
+          "d7e8b51c-fff5-4ef1-b262-149a9ec2892b",
+          "d925834f-cacf-4445-bf91-cc5fc08cf6f8",
+          "da99eba1-7365-45dc-94e8-52dbcba867e7",
+          "e1a53689-3982-4566-8656-27e562ae218f",
+          "e45b6dbf-b35b-43d1-b768-41f91953bf60",
+          "f0ff85a8-ee91-4ffb-8f9c-bcaf9d97acdb"
+        ]
+      },
+      "gmni_shotgun_ballistic_01_mag": {
+        "blueprintId": "34b5ab94-a752-427a-8cc4-757c5797783c",
+        "unlocks": [
+          "10834a2c-5280-4b31-a83a-a09d78b3e994",
+          "128d40e5-6bcb-4503-bb60-45ac58c634fb",
+          "144fa3e2-a2cd-421e-b9e8-17ea647729c1",
+          "1850226f-16e3-4160-9172-698e5397ed18",
+          "1de8482e-8162-490a-a4ad-754e8e2a328b",
+          "27804bcd-eadd-4b75-ad00-ce4fd5450ec8",
+          "34a577e6-134c-4d1d-8a6c-db3e6f20e10c",
+          "36431200-e22d-4161-a018-a544565f9e1a",
+          "38a1dfde-22f0-46a2-80de-ea4949a409c6",
+          "44616d84-c549-4c9f-b967-573b035c3c3e",
+          "44d85e9e-b93a-4488-9273-61c3445ab4aa",
+          "4d1cc670-7249-4edc-ab59-75a26aaa78d0",
+          "539de750-ba46-4986-b4f4-9780c45f6f07",
+          "67a43a4e-3da9-4a30-80d8-b39e597cef79",
+          "6932a99c-6b2d-4144-b872-2a0222469a1c",
+          "6992076b-a400-4444-a0f5-5752eb459dd5",
+          "6cda8854-d25d-4919-8d3e-c01a9c7009cb",
+          "7d0130fe-adf0-455f-a719-0b7f4cdc9334",
+          "8794972a-d90e-4549-8dfb-aaf80592231a",
+          "8f89a2d4-8994-462a-a711-7eca01a3edeb",
+          "974db41f-da91-457a-99ef-91d9bd6365d7",
+          "a70f7768-8308-4b80-bb19-f9ceb00a4386",
+          "a8d4bf0d-3927-4bcb-a91f-f395b462f1c2",
+          "aabd440e-cbf5-4136-adcf-6b9ca783ac80",
+          "b420cb29-8e79-4965-ba20-78047e8fd265",
+          "b7e2fdb1-cb2b-4608-ac51-f396d7b62814",
+          "cc66e468-7ab9-4a89-8888-3c3aa75ab36f",
+          "ccd48707-050e-4f79-ac7f-e6008e1e91ed",
+          "d7e8b51c-fff5-4ef1-b262-149a9ec2892b",
+          "d925834f-cacf-4445-bf91-cc5fc08cf6f8",
+          "da99eba1-7365-45dc-94e8-52dbcba867e7",
+          "e1a53689-3982-4566-8656-27e562ae218f",
+          "e45b6dbf-b35b-43d1-b768-41f91953bf60",
+          "f0ff85a8-ee91-4ffb-8f9c-bcaf9d97acdb",
+          "f912aaa1-24d5-4f6c-b89f-00dc201e5c98"
+        ]
+      },
+      "carryable_tbo_asdreward_pwl1": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "carryable_tbo_asdreward_pwl2": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "carryable_tbo_asdreward_pwl3": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "carryable_tbo_asdreward_rgl1": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "carryable_tbo_asdreward_rgl2": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "carryable_tbo_asdreward_rgl3": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "carryable_tbo_asdreward_xtl1": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "carryable_tbo_asdreward_xtl2": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "carryable_tbo_asdreward_xtl3": {
+        "missions": [
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      },
+      "gmni_rifle_ballistic_01": {
+        "blueprintId": "9d733a8f-8a38-4a8a-8995-35592c1f9ce7",
+        "unlocks": [
+          "0337e122-6643-4a48-a405-01fd1706b45a",
+          "0fc33a7c-7954-4544-bb8e-1f792ef5838f",
+          "75d44d7d-ea8b-428d-8fc4-45789946e3e0",
+          "befb9ad9-6ddc-4304-a696-95fa214a6800",
+          "dd2e2360-d42b-4459-bf8f-21beb7faf0c6"
+        ]
+      },
+      "gmni_rifle_ballistic_01_mag": {
+        "blueprintId": "2ab23481-28dc-400c-b883-b226be8f9e64",
+        "unlocks": [
+          "0337e122-6643-4a48-a405-01fd1706b45a",
+          "0fc33a7c-7954-4544-bb8e-1f792ef5838f",
+          "75d44d7d-ea8b-428d-8fc4-45789946e3e0",
+          "befb9ad9-6ddc-4304-a696-95fa214a6800",
+          "dd2e2360-d42b-4459-bf8f-21beb7faf0c6"
+        ]
+      },
+      "grin_utility_medium_arms_02_01_01": {
+        "blueprintId": "a5bd7711-4266-4712-bab3-0e439660748c",
+        "unlocks": [
+          "01438a02-9c90-46e9-b9de-4d841402b9fe",
+          "06c32d0f-a529-41ce-af53-2529aefbd7ca",
+          "0eddd66a-e377-443a-a83d-b3f9f4087eda",
+          "2315b178-cb62-4fa8-9a72-11a127427428",
+          "6fdbb285-4279-450d-86af-c452a31c388e",
+          "81b50195-3314-42fe-9ba4-551430f88d5d",
+          "cab436ab-95ba-4c9f-aa9b-ea51563e8f21",
+          "f0fec745-1249-42a1-8e65-8b352b07d61e",
+          "f60cb769-10a7-474d-9158-76ff48020fa5",
+          "fa7fdb50-bc3c-4dc1-81bf-62eaebbd1d35"
+        ]
+      },
+      "grin_utility_medium_backpack_02_01_01": {
+        "blueprintId": "beb4dad4-1da8-4670-be13-a34d5b7cac24"
+      },
+      "grin_utility_medium_core_02_01_01": {
+        "blueprintId": "a15468da-4d68-4f8b-a611-fa4829a70b73",
+        "unlocks": [
+          "01438a02-9c90-46e9-b9de-4d841402b9fe",
+          "06c32d0f-a529-41ce-af53-2529aefbd7ca",
+          "0eddd66a-e377-443a-a83d-b3f9f4087eda",
+          "2315b178-cb62-4fa8-9a72-11a127427428",
+          "6fdbb285-4279-450d-86af-c452a31c388e",
+          "81b50195-3314-42fe-9ba4-551430f88d5d",
+          "cab436ab-95ba-4c9f-aa9b-ea51563e8f21",
+          "f0fec745-1249-42a1-8e65-8b352b07d61e",
+          "f60cb769-10a7-474d-9158-76ff48020fa5",
+          "fa7fdb50-bc3c-4dc1-81bf-62eaebbd1d35"
+        ]
+      },
+      "fta_medium_helmet_01_01_05": {
+        "blueprintId": "061aaab3-bc05-4e95-96f3-b8aadb36af55"
+      },
+      "grin_utility_medium_legs_02_01_01": {
+        "blueprintId": "b0a52afc-765d-43e4-b3a4-98eafc71925a",
+        "unlocks": [
+          "01438a02-9c90-46e9-b9de-4d841402b9fe",
+          "06c32d0f-a529-41ce-af53-2529aefbd7ca",
+          "0eddd66a-e377-443a-a83d-b3f9f4087eda",
+          "2315b178-cb62-4fa8-9a72-11a127427428",
+          "6fdbb285-4279-450d-86af-c452a31c388e",
+          "81b50195-3314-42fe-9ba4-551430f88d5d",
+          "cab436ab-95ba-4c9f-aa9b-ea51563e8f21",
+          "f0fec745-1249-42a1-8e65-8b352b07d61e",
+          "f60cb769-10a7-474d-9158-76ff48020fa5",
+          "fa7fdb50-bc3c-4dc1-81bf-62eaebbd1d35"
+        ]
+      },
+      "vgl_flightsuit_helmet_01_02_01": {
+        "blueprintId": "ffaa61a2-1c00-4f0a-a855-a06855f9ce6b",
+        "unlocks": [
+          "eae3334f-310a-4213-88e5-b84d248cc083"
+        ]
+      },
+      "bp_reward_vgl_flightsuit_helmet_01_02_01": {
+        "blueprintId": "ffaa61a2-1c00-4f0a-a855-a06855f9ce6b",
+        "unlocks": [
+          "eae3334f-310a-4213-88e5-b84d248cc083"
+        ]
+      },
+      "vgl_flightsuit_01_01_01": {
+        "blueprintId": "4a8393d9-81a5-43da-86a1-0257d810ade4",
+        "unlocks": [
+          "5cc2e2ad-cd00-47b4-bfeb-7d9588ffc501"
+        ]
+      },
+      "vgl_flightsuit_01_02_01": {
+        "blueprintId": "51094096-711d-4779-a1c1-cda936211a1b",
+        "unlocks": [
+          "eae3334f-310a-4213-88e5-b84d248cc083"
+        ]
+      },
+      "bp_reward_vgl_flightsuit_01_02_01": {
+        "blueprintId": "51094096-711d-4779-a1c1-cda936211a1b",
+        "unlocks": [
+          "eae3334f-310a-4213-88e5-b84d248cc083"
+        ]
+      },
+      "qrt_combat_medium_arms_02_01_01": {
+        "blueprintId": "1ef86967-9f09-43af-b234-a5e9088345cc",
+        "unlocks": [
+          "4f735fe1-caec-4c9d-acba-606d8e096ba6"
+        ]
+      },
+      "qrt_combat_medium_arms_01_01_16": {
+        "blueprintId": "bdba2cf6-6aac-44a4-a265-8f0bb977df34",
+        "unlocks": [
+          "5673cea0-752a-4c64-bbab-f313a5274cd9",
+          "afbd5caf-585e-4f1e-b357-afea66248852",
+          "c3fa11ea-d56f-4b04-a967-d90b65762f93"
+        ]
+      },
+      "qrt_combat_medium_backpack_01_01_16": {
+        "blueprintId": "cd7f1e71-fa55-4c5a-b794-1ca570561620",
+        "unlocks": [
+          "5673cea0-752a-4c64-bbab-f313a5274cd9",
+          "afbd5caf-585e-4f1e-b357-afea66248852",
+          "c3fa11ea-d56f-4b04-a967-d90b65762f93"
+        ]
+      },
+      "qrt_combat_medium_core_02_01_01": {
+        "blueprintId": "6024a6ca-197f-42eb-8446-91fb06953b27",
+        "unlocks": [
+          "4f735fe1-caec-4c9d-acba-606d8e096ba6"
+        ]
+      },
+      "qrt_combat_medium_core_01_01_16": {
+        "blueprintId": "7bbbfb57-16a8-49d7-9ae3-cc1381fadf08",
+        "unlocks": [
+          "5673cea0-752a-4c64-bbab-f313a5274cd9",
+          "afbd5caf-585e-4f1e-b357-afea66248852",
+          "c3fa11ea-d56f-4b04-a967-d90b65762f93"
+        ]
+      },
+      "qrt_combat_medium_helmet_02_01_01": {
+        "blueprintId": "07e49825-48e7-454a-a20d-8e4257c52e61",
+        "unlocks": [
+          "4f735fe1-caec-4c9d-acba-606d8e096ba6"
+        ]
+      },
+      "qrt_combat_medium_helmet_01_01_16": {
+        "blueprintId": "c1d12ada-3d8f-4248-a86a-20fa6a4f82c1",
+        "unlocks": [
+          "5673cea0-752a-4c64-bbab-f313a5274cd9",
+          "afbd5caf-585e-4f1e-b357-afea66248852",
+          "c3fa11ea-d56f-4b04-a967-d90b65762f93"
+        ]
+      },
+      "qrt_combat_medium_legs_02_01_01": {
+        "blueprintId": "fba490b7-13e5-463b-a774-c8ebd215738e",
+        "unlocks": [
+          "4f735fe1-caec-4c9d-acba-606d8e096ba6"
+        ]
+      },
+      "qrt_combat_medium_legs_01_01_16": {
+        "blueprintId": "a62a4480-1c78-4418-b972-49eae09e9877",
+        "unlocks": [
+          "5673cea0-752a-4c64-bbab-f313a5274cd9",
+          "afbd5caf-585e-4f1e-b357-afea66248852",
+          "c3fa11ea-d56f-4b04-a967-d90b65762f93"
+        ]
+      },
+      "none_pistol_ballistic_01": {
+        "blueprintId": "d202447d-5611-4cf7-96ed-4553d969c8c8",
+        "unlocks": [
+          "46590930-4039-d4e2-5f80-8059137a3bb8",
+          "49e03834-2e9c-bebb-87cd-3840679d4a96"
+        ]
+      },
+      "none_pistol_ballistic_01_mag": {
+        "blueprintId": "97ad7b96-cacf-42bd-b4ff-6c2da37e549e",
+        "unlocks": [
+          "46590930-4039-d4e2-5f80-8059137a3bb8",
+          "49e03834-2e9c-bebb-87cd-3840679d4a96"
+        ]
+      },
+      "carryable_1h_cy_armor_vanduul_1_b": {
+        "missions": [
+          "0a3c40b0-f0e7-473f-bf75-fc7f4f0b5ffc"
+        ]
+      },
+      "carryable_1h_cy_armor_vanduul_1_a": {
+        "missions": [
+          "0a3c40b0-f0e7-473f-bf75-fc7f4f0b5ffc"
+        ]
+      },
+      "apar_hmg_ballistic_01_collector01": {
+        "blueprintId": "4e3a610c-ed81-4d65-8957-933ea5a7c767",
+        "unlocks": [
+          "a026b45d-6726-4a86-898c-e0207f2880c4"
+        ]
+      },
+      "bp_reward_apar_hmg_ballistic_01_collector01": {
+        "blueprintId": "4e3a610c-ed81-4d65-8957-933ea5a7c767",
+        "unlocks": [
+          "a026b45d-6726-4a86-898c-e0207f2880c4"
+        ]
+      },
+      "apar_hmg_ballistic_01": {
+        "blueprintId": "b2857c9f-e7ca-4e6f-9071-d352a58383d4"
+      },
+      "rsi_explorer_armor_light_arms_01_01_01": {
+        "blueprintId": "dabddb4f-e559-4991-ba80-95a3a70a1fef",
+        "unlocks": [
+          "03a81b35-c687-471e-8baf-0d44f485320c",
+          "056640ec-c485-4991-9436-143acec96d42",
+          "0adf4c25-97af-4180-923a-42d65ba185be",
+          "0cbc4545-0b03-41ac-adf7-224eca60f5fd",
+          "137d5910-c9b3-40ca-9e6d-016e11a2bf94",
+          "295cc224-e07e-470a-9164-67b03332d410",
+          "29747e0a-392e-461f-ab1a-026856e5d9e4",
+          "2cedb61f-1030-4c09-8b8b-005122d965df",
+          "2fc64955-e31a-4dd3-807a-c93a5ac51bcb",
+          "37cfa1bf-afab-41c0-a89b-43e93ffe9ada",
+          "3d23e5eb-3053-464f-bdc1-6de6e86f12c5",
+          "41ecd560-82df-4659-b584-2d5636d51a81",
+          "436204e1-e129-4608-b517-817f97e89be7",
+          "4d46a0e8-74ac-4bb2-a0f9-a28c9ff6b21c",
+          "4e69bc44-5c91-44f1-a727-b20612873207",
+          "4f252002-133b-4fb4-b52a-0cc46813adb7",
+          "50948766-132c-46a0-9a68-9a8c348ca18b",
+          "5768b3e5-d083-4554-ac02-e34452f63ac3",
+          "5e4c696e-dbf5-45d6-aef8-1ea9473d7137",
+          "6071e7e0-2413-45d4-bc66-43e871ab7376",
+          "6364bd24-f431-4c45-b128-e2ad7379ecf1",
+          "69966b28-bc45-4efc-bd5f-68d4f07b8e59",
+          "69cf76d9-3d53-4f6a-8ef0-09e5a9d15739",
+          "6bb34cd6-89a5-49e0-bdee-1ebc7e597a12",
+          "6dbc9e9d-e227-4a00-af00-4e7d42f13cf0",
+          "6e799a97-94e6-4e53-a4b7-46e3a0c2891c",
+          "78b2b227-f298-483f-b0a8-504cd29716a8",
+          "86133d74-3b18-4347-9497-21916094986d",
+          "86b71ad3-0ad8-4aa8-a3fe-6cf974a37610",
+          "87d25f08-faf7-472d-9b9b-7345ebb4f809",
+          "9356552b-9fc7-44dc-bf03-45907cea8b0a",
+          "93ba2efb-b310-4f2a-9351-b0aec5043914",
+          "988de0b9-77d5-486b-b8ca-1d8bcbf834af",
+          "990b2c3d-2032-45a0-a19d-302997248791",
+          "9e5e0878-d4cf-41e6-869e-5c1eb0483fae",
+          "a4a3a4cd-3ca9-43c4-ad8c-6e4f991a7909",
+          "a7a9984b-c093-4ad2-a346-3dda239598f5",
+          "b3e623f4-d72a-47f2-988b-b22881621fb2",
+          "b613986b-7f74-4d9d-9ab7-62984187d246",
+          "b6eff75e-6840-4db4-91f3-b12896e83443",
+          "bb171760-dd52-4cfe-8c3b-6ed7051f351e",
+          "bb87d679-7918-4194-bdcb-b25113a63ab5",
+          "bd6ca59b-bc7e-4314-a42b-5ce854769eae",
+          "c3ad1f55-cc47-46a3-8d02-fda7a75cd26c",
+          "c584c12f-bf89-460c-957a-fc82cbf9125e",
+          "c606dfca-427b-4eda-8df9-86887fa4197d",
+          "c98e0f2d-5dcd-447f-88c8-05e44f7d4f9e",
+          "d3099447-1935-4d10-9217-0b45493f7ba9",
+          "d79459df-3f86-4f97-8810-8dfa76fa190a",
+          "d79f1f13-d99a-48b8-b602-d2704cb38d67",
+          "e4365a62-dc90-44af-9ada-1defd9e56c6e",
+          "efbc2237-6e78-476b-82a5-2375b7a45d85",
+          "f239d149-f487-4c6c-9a00-f27f06b8c2e1",
+          "f7004cfd-0408-4a2d-a7d7-71feea68993a",
+          "f7f795d3-1814-4257-a213-d80057d5c6a7"
+        ]
+      },
+      "rsi_explorer_armor_light_core_01_01_01": {
+        "blueprintId": "1b1c4e5e-2a8b-4180-9857-1fe1b3322093",
+        "unlocks": [
+          "03a81b35-c687-471e-8baf-0d44f485320c",
+          "056640ec-c485-4991-9436-143acec96d42",
+          "0adf4c25-97af-4180-923a-42d65ba185be",
+          "0cbc4545-0b03-41ac-adf7-224eca60f5fd",
+          "137d5910-c9b3-40ca-9e6d-016e11a2bf94",
+          "295cc224-e07e-470a-9164-67b03332d410",
+          "29747e0a-392e-461f-ab1a-026856e5d9e4",
+          "2cedb61f-1030-4c09-8b8b-005122d965df",
+          "2fc64955-e31a-4dd3-807a-c93a5ac51bcb",
+          "37cfa1bf-afab-41c0-a89b-43e93ffe9ada",
+          "3d23e5eb-3053-464f-bdc1-6de6e86f12c5",
+          "41ecd560-82df-4659-b584-2d5636d51a81",
+          "436204e1-e129-4608-b517-817f97e89be7",
+          "4d46a0e8-74ac-4bb2-a0f9-a28c9ff6b21c",
+          "4e69bc44-5c91-44f1-a727-b20612873207",
+          "4f252002-133b-4fb4-b52a-0cc46813adb7",
+          "50948766-132c-46a0-9a68-9a8c348ca18b",
+          "5768b3e5-d083-4554-ac02-e34452f63ac3",
+          "5e4c696e-dbf5-45d6-aef8-1ea9473d7137",
+          "6071e7e0-2413-45d4-bc66-43e871ab7376",
+          "6364bd24-f431-4c45-b128-e2ad7379ecf1",
+          "69966b28-bc45-4efc-bd5f-68d4f07b8e59",
+          "69cf76d9-3d53-4f6a-8ef0-09e5a9d15739",
+          "6bb34cd6-89a5-49e0-bdee-1ebc7e597a12",
+          "6dbc9e9d-e227-4a00-af00-4e7d42f13cf0",
+          "6e799a97-94e6-4e53-a4b7-46e3a0c2891c",
+          "78b2b227-f298-483f-b0a8-504cd29716a8",
+          "86133d74-3b18-4347-9497-21916094986d",
+          "86b71ad3-0ad8-4aa8-a3fe-6cf974a37610",
+          "87d25f08-faf7-472d-9b9b-7345ebb4f809",
+          "9356552b-9fc7-44dc-bf03-45907cea8b0a",
+          "93ba2efb-b310-4f2a-9351-b0aec5043914",
+          "988de0b9-77d5-486b-b8ca-1d8bcbf834af",
+          "990b2c3d-2032-45a0-a19d-302997248791",
+          "9e5e0878-d4cf-41e6-869e-5c1eb0483fae",
+          "a4a3a4cd-3ca9-43c4-ad8c-6e4f991a7909",
+          "a7a9984b-c093-4ad2-a346-3dda239598f5",
+          "b3e623f4-d72a-47f2-988b-b22881621fb2",
+          "b613986b-7f74-4d9d-9ab7-62984187d246",
+          "b6eff75e-6840-4db4-91f3-b12896e83443",
+          "bb171760-dd52-4cfe-8c3b-6ed7051f351e",
+          "bb87d679-7918-4194-bdcb-b25113a63ab5",
+          "bd6ca59b-bc7e-4314-a42b-5ce854769eae",
+          "c3ad1f55-cc47-46a3-8d02-fda7a75cd26c",
+          "c584c12f-bf89-460c-957a-fc82cbf9125e",
+          "c606dfca-427b-4eda-8df9-86887fa4197d",
+          "c98e0f2d-5dcd-447f-88c8-05e44f7d4f9e",
+          "d3099447-1935-4d10-9217-0b45493f7ba9",
+          "d79459df-3f86-4f97-8810-8dfa76fa190a",
+          "d79f1f13-d99a-48b8-b602-d2704cb38d67",
+          "e4365a62-dc90-44af-9ada-1defd9e56c6e",
+          "efbc2237-6e78-476b-82a5-2375b7a45d85",
+          "f239d149-f487-4c6c-9a00-f27f06b8c2e1",
+          "f7004cfd-0408-4a2d-a7d7-71feea68993a",
+          "f7f795d3-1814-4257-a213-d80057d5c6a7"
+        ]
+      },
+      "rsi_explorer_armor_light_helmet_01_01_01": {
+        "blueprintId": "f9be518d-9890-4ed5-8d6a-8583c2d66b96"
+      },
+      "rsi_explorer_armor_light_legs_01_01_01": {
+        "blueprintId": "f1b95cd0-5dde-4b32-9efb-dd87f2aa5567",
+        "unlocks": [
+          "03a81b35-c687-471e-8baf-0d44f485320c",
+          "056640ec-c485-4991-9436-143acec96d42",
+          "0adf4c25-97af-4180-923a-42d65ba185be",
+          "0cbc4545-0b03-41ac-adf7-224eca60f5fd",
+          "137d5910-c9b3-40ca-9e6d-016e11a2bf94",
+          "295cc224-e07e-470a-9164-67b03332d410",
+          "29747e0a-392e-461f-ab1a-026856e5d9e4",
+          "2cedb61f-1030-4c09-8b8b-005122d965df",
+          "2fc64955-e31a-4dd3-807a-c93a5ac51bcb",
+          "37cfa1bf-afab-41c0-a89b-43e93ffe9ada",
+          "3d23e5eb-3053-464f-bdc1-6de6e86f12c5",
+          "41ecd560-82df-4659-b584-2d5636d51a81",
+          "436204e1-e129-4608-b517-817f97e89be7",
+          "4d46a0e8-74ac-4bb2-a0f9-a28c9ff6b21c",
+          "4e69bc44-5c91-44f1-a727-b20612873207",
+          "4f252002-133b-4fb4-b52a-0cc46813adb7",
+          "50948766-132c-46a0-9a68-9a8c348ca18b",
+          "5768b3e5-d083-4554-ac02-e34452f63ac3",
+          "5e4c696e-dbf5-45d6-aef8-1ea9473d7137",
+          "6071e7e0-2413-45d4-bc66-43e871ab7376",
+          "6364bd24-f431-4c45-b128-e2ad7379ecf1",
+          "69966b28-bc45-4efc-bd5f-68d4f07b8e59",
+          "69cf76d9-3d53-4f6a-8ef0-09e5a9d15739",
+          "6bb34cd6-89a5-49e0-bdee-1ebc7e597a12",
+          "6dbc9e9d-e227-4a00-af00-4e7d42f13cf0",
+          "6e799a97-94e6-4e53-a4b7-46e3a0c2891c",
+          "78b2b227-f298-483f-b0a8-504cd29716a8",
+          "86133d74-3b18-4347-9497-21916094986d",
+          "86b71ad3-0ad8-4aa8-a3fe-6cf974a37610",
+          "87d25f08-faf7-472d-9b9b-7345ebb4f809",
+          "9356552b-9fc7-44dc-bf03-45907cea8b0a",
+          "93ba2efb-b310-4f2a-9351-b0aec5043914",
+          "988de0b9-77d5-486b-b8ca-1d8bcbf834af",
+          "990b2c3d-2032-45a0-a19d-302997248791",
+          "9e5e0878-d4cf-41e6-869e-5c1eb0483fae",
+          "a4a3a4cd-3ca9-43c4-ad8c-6e4f991a7909",
+          "a7a9984b-c093-4ad2-a346-3dda239598f5",
+          "b3e623f4-d72a-47f2-988b-b22881621fb2",
+          "b613986b-7f74-4d9d-9ab7-62984187d246",
+          "b6eff75e-6840-4db4-91f3-b12896e83443",
+          "bb171760-dd52-4cfe-8c3b-6ed7051f351e",
+          "bb87d679-7918-4194-bdcb-b25113a63ab5",
+          "bd6ca59b-bc7e-4314-a42b-5ce854769eae",
+          "c3ad1f55-cc47-46a3-8d02-fda7a75cd26c",
+          "c584c12f-bf89-460c-957a-fc82cbf9125e",
+          "c606dfca-427b-4eda-8df9-86887fa4197d",
+          "c98e0f2d-5dcd-447f-88c8-05e44f7d4f9e",
+          "d3099447-1935-4d10-9217-0b45493f7ba9",
+          "d79459df-3f86-4f97-8810-8dfa76fa190a",
+          "d79f1f13-d99a-48b8-b602-d2704cb38d67",
+          "e4365a62-dc90-44af-9ada-1defd9e56c6e",
+          "efbc2237-6e78-476b-82a5-2375b7a45d85",
+          "f239d149-f487-4c6c-9a00-f27f06b8c2e1",
+          "f7004cfd-0408-4a2d-a7d7-71feea68993a",
+          "f7f795d3-1814-4257-a213-d80057d5c6a7"
+        ]
+      },
+      "syfb_flightsuit_helmet_01_01_01": {
+        "blueprintId": "20bbe7b6-d270-4d01-bbd8-b9b6073e6542"
+      },
+      "syfb_flightsuit_suit_01_01_01": {
+        "blueprintId": "7fba708c-7044-4fc8-96f1-a03caf78985b"
+      },
+      "volt_sniper_energy_01_collector01": {
+        "blueprintId": "90d4a4ae-0879-4df3-8dcf-7d4768499174"
+      },
+      "volt_sniper_energy_01": {
+        "blueprintId": "807fac7d-6b86-413b-b279-29a3a07337b2",
+        "unlocks": [
+          "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42"
+        ]
+      },
+      "volt_sniper_energy_01_mag": {
+        "blueprintId": "7ba122fe-2879-47f5-a424-c5f9a21c516a",
+        "unlocks": [
+          "89376110-728c-40f1-b489-8ef4ff95e4f9",
+          "bbb52b26-4a27-4afa-aac5-9299fde95dbf"
+        ]
+      }
+    },
+    "missions": {
+      "0697c275-c36e-4592-a78b-687bdff4597e": {
+        "title": "摧毁猎头帮盗取的数据",
+        "trigger": "complete"
+      },
+      "5cc8e348-6d8f-4aa5-9db2-1f8b931ca2dd": {
+        "title": "摧毁猎头帮盗取的数据",
+        "trigger": "complete"
+      },
+      "dadc6e2f-2fdf-4eb7-8d92-9395ae811503": {
+        "title": "摧毁不法分子的数据服务器",
+        "trigger": "complete"
+      },
+      "012adaaf-7a50-49e6-90f2-5bbc62604ee8": {
+        "title": "摧毁异种威胁数据服务器",
+        "trigger": "complete"
+      },
+      "0739da60-2d98-4e53-9932-3adfd8453840": {
+        "title": "摧毁异种威胁的物流数据",
+        "trigger": "complete"
+      },
+      "bc92e499-e5ae-4a91-8c14-66b8a96ba0a0": {
+        "title": "摧毁燃料储备",
+        "trigger": "complete"
+      },
+      "ada151a3-41e3-4050-8bd4-3a2741cd87c2": {
+        "title": "让指定地点的不法分子下线 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "30166c56-392f-4090-91ae-189a538275d5": {
+        "title": "橙色级别合约：铲除不法分子威胁",
+        "trigger": "complete"
+      },
+      "b7f13ef2-3122-4d78-9777-fdf36e7bd3dc": {
+        "title": "橙色级别合约：端掉犯罪舰队",
+        "trigger": "complete"
+      },
+      "7bf79c80-7d57-471f-a1af-77c08ec7f9b6": {
+        "title": "橙色级别合约：保卫 燃料罐",
+        "trigger": "complete"
+      },
+      "378bfd37-57d5-4a7e-a0e8-efce6d1d278b": {
+        "title": "橙色级别合约：保护 燃料罐",
+        "trigger": "complete"
+      },
+      "9588e6f4-f0db-4c81-a959-901c3ef3509c": {
+        "title": "红色级别合约：保卫 燃料罐",
+        "trigger": "complete"
+      },
+      "7c6dd9c4-b73b-4b61-9117-c11b4c074dac": {
+        "title": "红色级别合约：保护 燃料罐",
+        "trigger": "complete"
+      },
+      "b08f5fae-7dd8-4d51-a3df-ae71623d382e": {
+        "title": "黄色级别合约：清除劫船团体",
+        "trigger": "complete"
+      },
+      "e63947e0-f57d-4ca2-8947-4fd2f9d9e80d": {
+        "title": "黄色级别合约：干掉劫船帮派",
+        "trigger": "complete"
+      },
+      "1e67d50d-ce82-4e46-b0f9-140b6df64fb7": {
+        "title": "黄色级别合约：保卫 燃料罐",
+        "trigger": "complete"
+      },
+      "659c9aa2-7bef-4498-97d8-9eb643bc02f6": {
+        "title": "黄色级别合约：保护 燃料罐",
+        "trigger": "complete"
+      },
+      "3d0693fd-b4e4-4dc8-a42d-7e9acff7fd42": {
+        "title": "约里特卷宗：更新能量异常数据",
+        "trigger": "complete"
+      },
+      "80dd4f7d-b3f4-46dd-ae44-ce679e0705df": {
+        "title": "约里特卷宗：更新能源用量数据",
+        "trigger": "complete"
+      },
+      "89376110-728c-40f1-b489-8ef4ff95e4f9": {
+        "title": "约里特卷宗：更新地震波数据",
+        "trigger": "complete"
+      },
+      "fe6ba414-1375-4442-816e-30c4fe36e6f1": {
+        "title": "约里特卷宗：更新安保数据",
+        "trigger": "complete"
+      },
+      "41231c57-f186-4c5e-ae51-524fc1e1d9a3": {
+        "title": "快帆现在主打战斗",
+        "trigger": "accept"
+      },
+      "49e002d4-3699-4a28-b82e-5d8d1ef9ac38": {
+        "title": "铁甲更卖力",
+        "trigger": "accept"
+      },
+      "5b1c4812-4fda-4e6c-9540-905d99c72dc8": {
+        "title": "星光更闪亮",
+        "trigger": "accept"
+      },
+      "d4d26850-d4f4-4549-a0af-a478ee0be480": {
+        "title": "格外特别的狼",
+        "trigger": "accept"
+      },
+      "c62bb3cd-b71a-419f-b660-df7efa850aa4": {
+        "title": "铁甲打得更狠",
+        "trigger": "accept"
+      },
+      "f6f90f0d-7916-4901-821d-8d0ff4129901": {
+        "title": "斗牛犬不叫了",
+        "trigger": "accept"
+      },
+      "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934": {
+        "title": "狂鲨？你要吗？",
+        "trigger": "accept"
+      },
+      "b6aa9e70-a7cd-45b6-be8a-2e8bee8e0ecf": {
+        "title": "从九尾手中夺回平台",
+        "trigger": "complete"
+      },
+      "88bb3702-e20a-42e3-8ba3-328f2333e30c": {
+        "title": "沉重又明亮",
+        "trigger": "complete"
+      },
+      "67d02bb9-d556-49d6-82f5-218b8c572b95": {
+        "title": "深空打击",
+        "trigger": "complete"
+      },
+      "b3f28ef3-3c70-4cac-a044-9a5dcb3930f9": {
+        "title": "深空打击",
+        "trigger": "complete"
+      },
+      "4bd43a77-1ac6-4fa4-8f51-a92ef1f4f607": {
+        "title": "给指定目标开绿灯 · 猎头帮",
+        "trigger": "complete"
+      },
+      "6c4bd89b-9105-40db-b19e-038cecd41a51": {
+        "title": "需要干掉一个繁荣公民",
+        "trigger": "complete"
+      },
+      "ee9d9bf7-f511-4fa0-acc6-d92789248263": {
+        "title": "需要干掉一个繁荣公民",
+        "trigger": "complete"
+      },
+      "e977ff7d-517a-4931-b473-b5d284180ebe": {
+        "title": "需要有人被处理掉",
+        "trigger": "complete"
+      },
+      "f567dcc0-309e-45e4-95ad-72324580fd5e": {
+        "title": "需要有人被处理掉",
+        "trigger": "complete"
+      },
+      "9ab245c8-3176-40d5-a46a-c1bc2b2bcfe3": {
+        "title": "混乱中的一击",
+        "trigger": "complete"
+      },
+      "bb8df7e6-c453-4320-8f48-0e7bd6eb5a07": {
+        "title": "通缉：指定目标 · 猎头帮",
+        "trigger": "complete"
+      },
+      "eba43047-2676-45bc-9ce0-1bf0b0dcb477": {
+        "title": "异种威胁中尉需要被干掉",
+        "trigger": "complete"
+      },
+      "27ac3a6b-922d-445c-903b-5f71480f4c36": {
+        "title": "保证指定地点安全 · 猎头帮",
+        "trigger": "complete"
+      },
+      "3c228b26-8aaa-4d87-8ec7-b355bf594af5": {
+        "title": "从佣兵手里保卫指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "3fcc6cb4-7831-4f8f-896a-fd099aa75906": {
+        "title": "在指定地点阻止对手攻击 · 猎头帮",
+        "trigger": "complete"
+      },
+      "504f6d01-22e9-4bd0-8cec-bed0ff09937a": {
+        "title": "在指定地点提供保护 · 猎头帮",
+        "trigger": "complete"
+      },
+      "52a2eb46-f4fe-411f-861e-355371a5dc5a": {
+        "title": "从佣兵手里保卫指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "6de6a0e8-7eb1-4fd7-89b5-82a8575251f1": {
+        "title": "保证指定地点安全 · 猎头帮",
+        "trigger": "complete"
+      },
+      "6e2c4232-79a6-4738-8568-014f0c45bfce": {
+        "title": "在指定地点提供保护 · 猎头帮",
+        "trigger": "complete"
+      },
+      "6f7e918e-518a-4765-b110-c4c5b98c8a2d": {
+        "title": "在指定地点提供保护 · 猎头帮",
+        "trigger": "complete"
+      },
+      "72fac260-b856-4d48-82f8-5f7c536049cb": {
+        "title": "保证指定地点安全 · 猎头帮",
+        "trigger": "complete"
+      },
+      "7d4e6d75-d694-4b55-8728-1a2ee752cae2": {
+        "title": "从愣头青手里保护指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "a8e945e9-4b5e-4466-9ac3-67a856af21b0": {
+        "title": "在指定地点阻止对手攻击 · 猎头帮",
+        "trigger": "complete"
+      },
+      "be753ebd-e29f-4969-aa3b-de47454254ee": {
+        "title": "从死对头手里守住指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "c7ddca23-7abd-4b5e-8697-cd7e750476df": {
+        "title": "从愣头青手里保护指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "ccf425e8-af52-451b-bb46-d4d72b4d9dfa": {
+        "title": "从死对头手里守住指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "d2f45155-d6ee-4f2a-9eb6-b69f08c6c154": {
+        "title": "从愣头青手里保护指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "d687fa20-4647-4816-b5a5-b3329aceaa67": {
+        "title": "从死对头手里守住指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "dfaa5175-9226-4e7b-9980-2ef5f13ac5a0": {
+        "title": "从佣兵手里保卫指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "f109c240-7bd7-47c4-9765-1fd87862ab95": {
+        "title": "在指定地点阻止对手攻击 · 猎头帮",
+        "trigger": "complete"
+      },
+      "b46612e0-4eae-4827-8038-e460e00f8967": {
+        "title": "大派头轻机枪",
+        "trigger": "complete"
+      },
+      "4d51db6a-ec13-dad7-6f58-0cd8fe90bf89": {
+        "title": "赏金任务：指定目标（高风险目标 HRT） · 北境之岩服务团队",
+        "trigger": "complete"
+      },
+      "57333cdf-fae8-439b-9701-cc4dd1978412": {
+        "title": "赏金任务：指定目标（高风险目标 HRT） · 北境之岩服务团队",
+        "trigger": "complete"
+      },
+      "bbb52b26-4a27-4afa-aac5-9299fde95dbf": {
+        "title": "约里特卷宗：海伯利安项目",
+        "trigger": "complete"
+      },
+      "9e21b3ba-2cd0-43c1-bcb7-3c9a6c20f0e1": {
+        "title": "指定地点需要协助 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "94be848a-e2a8-4a3e-99f9-f88e1b2a4a7a": {
+        "title": "请求帮助：指定地点 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "54c44da2-b1b3-4067-a3b9-cfd73fad73c9": {
+        "title": "从不法分子手中防守指定地点 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "038c0dab-5ca0-4363-a08e-c825a081d880": {
+        "title": "猎头帮袭击指定地点 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "f5519744-fb8c-45ea-bfb5-6e31d2afe8c4": {
+        "title": "保护指定地点抵御异种威胁的入侵 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "f09b6204-cab2-4081-b14f-48e2a5631501": {
+        "title": "保护指定地点抵御异种威胁的袭击 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "0fed970e-9222-490a-b1d8-993c9d896b58": {
+        "title": "夺回猎头帮前哨站",
+        "trigger": "complete"
+      },
+      "2faacd74-10f4-4b31-8e24-cca9c78841b8": {
+        "title": "指定地点需要协助 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "3c33b776-e65f-46fc-930e-52e326df8ddc": {
+        "title": "指定地点需要帮助 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "d300992a-88ab-479c-b1d9-f135b2092b5b": {
+        "title": "警报：指定地点遭到攻击 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "f83b5d86-edb1-4eee-83b9-6af438f62141": {
+        "title": "繁荣公民前哨站遭到攻击",
+        "trigger": "complete"
+      },
+      "7a5ecb39-de87-474b-8941-cc61cc005132": {
+        "title": "请求帮助：指定地点 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "e63fa30b-1e93-4d1a-bee8-28f359640bdb": {
+        "title": "请求帮助：指定地点 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "d78aeb05-10f8-4314-9b98-e13f1264140a": {
+        "title": "夺回异种威胁前哨站战役",
+        "trigger": "complete"
+      },
+      "7d230313-8856-484a-b219-3a983488833d": {
+        "title": "从不法分子手中防守指定地点 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "1c5e4a84-749c-4747-9f37-e1ad310da801": {
+        "title": "需要抵抗者以对抗猎头帮",
+        "trigger": "complete"
+      },
+      "cbb0aa67-fb76-47d4-8a54-6864a241e70d": {
+        "title": "需要抵抗者以对抗猎头帮",
+        "trigger": "complete"
+      },
+      "023240d7-1f35-41dd-ae2b-9ee5097a6798": {
+        "title": "帮助防御指定地点免受猎头帮的攻击 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "c18a747a-ba1e-4946-bf9a-be7d5290ed52": {
+        "title": "需要夺回多个繁荣公民前哨站",
+        "trigger": "complete"
+      },
+      "ddc816b2-f3ee-4a0e-903a-385bb8eb3f0c": {
+        "title": "不法分子在攻击指定地点 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "efaadba5-667f-4ca5-a2ff-84b743704a1f": {
+        "title": "保护指定地点抵御异种威胁的攻击 · 繁荣公民",
+        "trigger": "complete"
+      },
+      "c606f7ba-034c-4ce1-9e3b-9e989bf397e7": {
+        "title": "保护前哨站免受异种威胁攻击",
+        "trigger": "complete"
+      },
+      "4cd24c49-870e-48af-9a37-3f55dad7316a": {
+        "title": "夺回异种威胁前哨站",
+        "trigger": "complete"
+      },
+      "cdbd2484-129b-4aef-a22c-42c52ae02cdc": {
+        "title": "从猎头帮手里夺回前哨站集群",
+        "trigger": "complete"
+      },
+      "229c9217-0b98-406b-bb78-91a95cafb678": {
+        "title": "从异种威胁手中夺回前哨站",
+        "trigger": "complete"
+      },
+      "ef25b98a-e749-4151-a54b-c97600b393f7": {
+        "title": "从猎头帮手中夺回前哨站",
+        "trigger": "complete"
+      },
+      "3f935c05-ad23-41df-9c74-fb900e917960": {
+        "title": "从猎头帮手里收回",
+        "trigger": "complete"
+      },
+      "dcc744eb-e9c5-4364-a1d2-9b39864baecf": {
+        "title": "你的最好的枪",
+        "trigger": "complete"
+      },
+      "41d02f67-3abc-4a67-86bc-7037c2c4b2bd": {
+        "title": "物皆有终",
+        "trigger": "complete"
+      },
+      "11cdb9d5-6249-4949-b05a-684853f9e60d": {
+        "title": "红色级别合约：突袭攻击",
+        "trigger": "complete"
+      },
+      "13bb2a40-ff41-4fed-b71b-a6489b8a0a7d": {
+        "title": "红色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "1be171aa-8747-46cf-9c0b-f4ba47874e4a": {
+        "title": "黄色级别合约：突袭打击",
+        "trigger": "complete"
+      },
+      "1c7c6b3b-424a-4909-8902-de4dc38e8a83": {
+        "title": "红色级别合约：保卫受威胁空域",
+        "trigger": "complete"
+      },
+      "21f45002-9ea8-4dca-9553-d27eb85ceab9": {
+        "title": "黄色级别合约：例行巡逻",
+        "trigger": "complete"
+      },
+      "2a53134f-239b-4c57-bb75-04598306a282": {
+        "title": "黄色级别合约：突袭打击",
+        "trigger": "complete"
+      },
+      "2d2c0eed-a792-4a1d-a98e-e602777503ac": {
+        "title": "红色级别合约：突袭攻击",
+        "trigger": "complete"
+      },
+      "2f6c2d5d-51e6-43bf-a5a8-18dec9c7e5b5": {
+        "title": "橙色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "39b8b980-0092-46cf-83a5-0b68cd5e273f": {
+        "title": "棘手的伏击",
+        "trigger": "complete"
+      },
+      "3baf0632-0c91-433e-b91a-04f1f73b6b70": {
+        "title": "黄色级别合约：伏击一个外行",
+        "trigger": "complete"
+      },
+      "3e7d0f51-7185-4674-bdc5-50ca2d0798b5": {
+        "title": "红色级别合约：伏击攻击小队",
+        "trigger": "complete"
+      },
+      "3fba29db-01d3-4f32-a28b-74cce49a5667": {
+        "title": "红色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "4742cff7-dcd3-4fa7-9c0b-567a93b2b36a": {
+        "title": "橙色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "4f735fe1-caec-4c9d-acba-606d8e096ba6": {
+        "title": "获取更多走私犯情报",
+        "trigger": "complete"
+      },
+      "501df9ce-0359-4492-80aa-cf5a746bbf9b": {
+        "title": "黄色级别合约：安全扫查",
+        "trigger": "complete"
+      },
+      "5673cea0-752a-4c64-bbab-f313a5274cd9": {
+        "title": "巡逻危险区域",
+        "trigger": "complete"
+      },
+      "592d5229-9c66-40da-b0d5-33e8f88dffd0": {
+        "title": "红色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "595b60c2-ed21-47ff-952e-87f09d406e3e": {
+        "title": "黄色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "5ad05edc-bdc0-4498-8802-3c3587a9063a": {
+        "title": "危险的伏击",
+        "trigger": "complete"
+      },
+      "62f48881-77c5-42ff-9acb-119d2a2db812": {
+        "title": "橙色级别合约：潜在安全威胁",
+        "trigger": "complete"
+      },
+      "696ffb18-5211-4e4d-bb67-5e31eb562a9d": {
+        "title": "红色级别合约：高风险安保巡逻",
+        "trigger": "complete"
+      },
+      "6c4b94f2-3b43-4e0a-9be5-93186e0a957e": {
+        "title": "橙色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "6e8b61d3-a08a-4f8e-aa61-0a84b6e35754": {
+        "title": "橙色级别合约：以牙还牙",
+        "trigger": "complete"
+      },
+      "723d015f-59af-4985-b96f-f2bfe37e05f0": {
+        "title": "报仇雪恨",
+        "trigger": "complete"
+      },
+      "7955dd52-b892-4e0a-8daa-7abd5c63e192": {
+        "title": "黄色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "7afeaf4d-a225-4d03-8c8d-625746cde3b5": {
+        "title": "黄色级别合约：伏击一个外行",
+        "trigger": "complete"
+      },
+      "7cfba8eb-2437-45e5-814c-03ca1b1665e9": {
+        "title": "黄色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "7e59e676-7b82-448a-b37e-a18035c74612": {
+        "title": "黄色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "82414003-38be-42d6-ba61-5d9d96e2f86a": {
+        "title": "橙色级别合约：潜在安全威胁",
+        "trigger": "complete"
+      },
+      "8436bbb2-8057-4220-b75d-65cb9639389f": {
+        "title": "橙色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "9731c308-24e7-4f31-abe0-10f2078483ab": {
+        "title": "橙色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "a2045b8a-2861-4530-923b-6237baa81c38": {
+        "title": "橙色级别合约：安保巡逻",
+        "trigger": "complete"
+      },
+      "ae1596ff-c1ba-4b80-8265-b06e7864a3d5": {
+        "title": "黄色级别合约：例行巡逻",
+        "trigger": "complete"
+      },
+      "af1a800c-33eb-4f99-a8b0-377148e7795f": {
+        "title": "高危险的伏击",
+        "trigger": "complete"
+      },
+      "af3d21d8-c6a3-46c6-9f1b-fc1ceb5472c4": {
+        "title": "黄色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "afbd5caf-585e-4f1e-b357-afea66248852": {
+        "title": "巡逻以防范可能的袭击",
+        "trigger": "complete"
+      },
+      "b0da62b2-a43c-42e6-9588-a293f890ce4e": {
+        "title": "橙色级别合约：设下圈套",
+        "trigger": "complete"
+      },
+      "b8f85a2d-6ae6-4011-b206-5b85e359a313": {
+        "title": "红色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "bafaff08-53b0-49de-88fa-1e47525a6734": {
+        "title": "是时候上一课了",
+        "trigger": "complete"
+      },
+      "c017ad03-e29b-4aea-93f4-a4f9f3407abc": {
+        "title": "橙色级别合约：安保巡逻",
+        "trigger": "complete"
+      },
+      "c2804559-530e-48f6-b5b3-fbe1db6c47ef": {
+        "title": "橙色级别合约：以牙还牙",
+        "trigger": "complete"
+      },
+      "c3fa11ea-d56f-4b04-a967-d90b65762f93": {
+        "title": "巡逻剜度狩猎场",
+        "trigger": "complete"
+      },
+      "c4f5649b-5aba-412b-bca2-78b073d36b4d": {
+        "title": "红色级别合约：保卫受威胁空域",
+        "trigger": "complete"
+      },
+      "cf2bff54-209a-427d-a137-bce73d6a7cae": {
+        "title": "红色级别合约：高风险安保巡逻",
+        "trigger": "complete"
+      },
+      "d4b57d33-a3da-4902-8695-16732ea20b41": {
+        "title": "红色级别合约：伏击攻击小队",
+        "trigger": "complete"
+      },
+      "d838d03b-8b38-48c6-956e-2017daae0aca": {
+        "title": "红色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "dda8c4fb-b0fd-44af-9276-b13f0c781e90": {
+        "title": "橙色级别合约：设下圈套",
+        "trigger": "complete"
+      },
+      "e25f601a-6734-4703-944c-69991778367d": {
+        "title": "新机会 - 埋伏突袭",
+        "trigger": "complete"
+      },
+      "e85ccd0b-6449-4ffe-9773-c945d57295dc": {
+        "title": "发动奇袭",
+        "trigger": "complete"
+      },
+      "ece88c3a-492e-478e-b7f2-fa3c80d8b643": {
+        "title": "红色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "f055aa9c-f9d9-4f93-82d1-e3a4a6b22f4e": {
+        "title": "黄色级别合约：安全扫查",
+        "trigger": "complete"
+      },
+      "f4054178-9d89-4963-a801-387a902d5dc7": {
+        "title": "黄色级别合约：保护 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "faaecfc5-fcca-4d9a-83c8-1646563c9817": {
+        "title": "橙色级别合约：保卫 燃料罐 并护送员工",
+        "trigger": "complete"
+      },
+      "38a1dfde-22f0-46a2-80de-ea4949a409c6": {
+        "title": "一次应得的休息",
+        "trigger": "complete"
+      },
+      "4d1cc670-7249-4edc-ab59-75a26aaa78d0": {
+        "title": "一次应得的休息",
+        "trigger": "complete"
+      },
+      "27804bcd-eadd-4b75-ad00-ce4fd5450ec8": {
+        "title": "已验证赏金：指定目标低风险目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "539de750-ba46-4986-b4f4-9780c45f6f07": {
+        "title": "已验证赏金：指定目标高风险目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "d925834f-cacf-4445-bf91-cc5fc08cf6f8": {
+        "title": "已验证赏金：指定目标中等风险目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "44d85e9e-b93a-4488-9273-61c3445ab4aa": {
+        "title": "已验证赏金：指定目标极端危险目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "8794972a-d90e-4549-8dfb-aaf80592231a": {
+        "title": "已验证赏金：指定目标极低风险目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "44616d84-c549-4c9f-b967-573b035c3c3e": {
+        "title": "已验证赏金：指定目标极高风险目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "b7e2fdb1-cb2b-4608-ac51-f396d7b62814": {
+        "title": "已验证赏金：指定目标极低风险目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "10834a2c-5280-4b31-a83a-a09d78b3e994": {
+        "title": "来支援运输舰队",
+        "trigger": "complete"
+      },
+      "a8d4bf0d-3927-4bcb-a91f-f395b462f1c2": {
+        "title": "船队遭遇残酷袭击",
+        "trigger": "complete"
+      },
+      "7d0130fe-adf0-455f-a719-0b7f4cdc9334": {
+        "title": "消灭剜度飞船",
+        "trigger": "complete"
+      },
+      "a70f7768-8308-4b80-bb19-f9ceb00a4386": {
+        "title": "极其危险的保卫",
+        "trigger": "complete"
+      },
+      "6932a99c-6b2d-4144-b872-2a0222469a1c": {
+        "title": "高风险飞船冲突",
+        "trigger": "complete"
+      },
+      "d7e8b51c-fff5-4ef1-b262-149a9ec2892b": {
+        "title": "消除 UEE 威胁：指定目标 · 互安防务",
+        "trigger": "complete"
+      },
+      "e1a53689-3982-4566-8656-27e562ae218f": {
+        "title": "消灭剜度目标",
+        "trigger": "complete"
+      },
+      "1850226f-16e3-4160-9172-698e5397ed18": {
+        "title": "新防御合约：消灭指定目标 · 互安防务",
+        "trigger": "complete"
+      },
+      "cc66e468-7ab9-4a89-8888-3c3aa75ab36f": {
+        "title": "危机中的飞行员",
+        "trigger": "complete"
+      },
+      "e45b6dbf-b35b-43d1-b768-41f91953bf60": {
+        "title": "飞行员寻求战斗支援",
+        "trigger": "complete"
+      },
+      "36431200-e22d-4161-a018-a544565f9e1a": {
+        "title": "先发打击指定目标 · 互安防务",
+        "trigger": "complete"
+      },
+      "67a43a4e-3da9-4a30-80d8-b39e597cef79": {
+        "title": "削减碎岩站的瓦拉卡种群数量",
+        "trigger": "complete"
+      },
+      "1de8482e-8162-490a-a4ad-754e8e2a328b": {
+        "title": "响应求救信标",
+        "trigger": "complete"
+      },
+      "34a577e6-134c-4d1d-8a6c-db3e6f20e10c": {
+        "title": "拯救飞船",
+        "trigger": "complete"
+      },
+      "974db41f-da91-457a-99ef-91d9bd6365d7": {
+        "title": "飞船需要紧急协助",
+        "trigger": "complete"
+      },
+      "144fa3e2-a2cd-421e-b9e8-17ea647729c1": {
+        "title": "阻止对知名客户的攻击",
+        "trigger": "complete"
+      },
+      "da99eba1-7365-45dc-94e8-52dbcba867e7": {
+        "title": "阻止致命的飞船攻击",
+        "trigger": "complete"
+      },
+      "6cda8854-d25d-4919-8d3e-c01a9c7009cb": {
+        "title": "支援遭受袭击的客户",
+        "trigger": "complete"
+      },
+      "aabd440e-cbf5-4136-adcf-6b9ca783ac80": {
+        "title": "恐怖分子指定目标该被消灭 · 互安防务",
+        "trigger": "complete"
+      },
+      "128d40e5-6bcb-4503-bb60-45ac58c634fb": {
+        "title": "已验证赏金：位于 QV 碎岩站的指定目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "ccd48707-050e-4f79-ac7f-e6008e1e91ed": {
+        "title": "已验证赏金：位于 QV 碎岩站的指定目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "f0ff85a8-ee91-4ffb-8f9c-bcaf9d97acdb": {
+        "title": "已验证赏金：位于 QV 碎岩站的指定目标 · 赏金猎人公会",
+        "trigger": "complete"
+      },
+      "c99e22e9-643c-4822-9f06-8c119722caee": {
+        "title": "非常光滑的巨石护甲",
+        "trigger": "complete"
+      },
+      "43a7a749-c185-4d71-a4d5-297f0b2072ea": {
+        "title": "指定目标需要被狠狠踩扁 · 猎头帮",
+        "trigger": "complete"
+      },
+      "755acda5-cce4-4f39-bc26-96c355a226e5": {
+        "title": "摧毁一些飞船",
+        "trigger": "complete"
+      },
+      "526597b2-adad-4807-9b82-d56ccce3412f": {
+        "title": "悄悄干掉一些异种垃圾",
+        "trigger": "complete"
+      },
+      "4cb2a9b5-388a-47db-8568-8e37676aa288": {
+        "title": "攻击一艘繁荣公民的飞船",
+        "trigger": "complete"
+      },
+      "8b6695f0-37c0-4a3f-ad59-3a310b40c5ea": {
+        "title": "杀戮订单",
+        "trigger": "complete"
+      },
+      "dcf7e7cf-e117-44ed-a1dc-97b4010a2da2": {
+        "title": "首要目标",
+        "trigger": "complete"
+      },
+      "22f6dfbf-b51c-40e1-9759-6472d4cf3457": {
+        "title": "简单攻击",
+        "trigger": "complete"
+      },
+      "d20220e2-8d2e-482a-b037-1e7674892908": {
+        "title": "目标位于指定地点 · 猎头帮",
+        "trigger": "complete"
+      },
+      "172b308e-afef-4f72-be18-ce210e84581a": {
+        "title": "干掉目标以快速加入",
+        "trigger": "complete"
+      },
+      "4ccf0936-33b2-4810-a345-a37bb4205018": {
+        "title": "奖励自己一场战斗",
+        "trigger": "complete"
+      },
+      "f47f6cdf-86a9-4d36-8261-fba9ec217541": {
+        "title": "想成为猎头帮成员吗？",
+        "trigger": "complete"
+      },
+      "0f7184eb-c4c8-4a67-8d31-6cd2d8755ff1": {
+        "title": "通缉：指定目标 · 猎头帮",
+        "trigger": "complete"
+      },
+      "f2343763-9573-4c5f-a36e-5b0e5a15c5e3": {
+        "title": "大批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "2079d6bb-df97-4cae-a588-4cf77c4cbcc9": {
+        "title": "中批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "6f2ccb93-1812-44f9-8745-04b1c73f56f4": {
+        "title": "小批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "9982357b-88b4-4f81-b6ae-3446e15cfb77": {
+        "title": "小批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "32ef02f5-3a3d-416f-a9b2-6e07b3a7ca53": {
+        "title": "超大批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "b0f04a54-0cd4-4aff-b711-0f803f0bee7a": {
+        "title": "超大批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "115dab47-1987-4317-8a8f-b9466976a7b6": {
+        "title": "研究需要额外资源",
+        "trigger": "complete"
+      },
+      "9bd0c215-ece8-42b6-9145-f50664b252d1": {
+        "title": "研究需要额外资源",
+        "trigger": "complete"
+      },
+      "0137aa6a-c647-4e30-92d5-5bd91acbd270": {
+        "title": "需要研究资源",
+        "trigger": "complete"
+      },
+      "5e4608e6-cf31-4f36-a82a-9e8540934e0b": {
+        "title": "需要研究资源",
+        "trigger": "complete"
+      },
+      "cb582593-5230-4146-9e15-6e04e8cdcdac": {
+        "title": "需要研究资源",
+        "trigger": "complete"
+      },
+      "9c39b45d-0824-40af-adf0-f4ea54617ced": {
+        "title": "研究需要关键资源",
+        "trigger": "complete"
+      },
+      "6992076b-a400-4444-a0f5-5752eb459dd5": {
+        "title": "把咱们的装备拿回来",
+        "trigger": "complete"
+      },
+      "f912aaa1-24d5-4f6c-b89f-00dc201e5c98": {
+        "title": "前沿科技",
+        "trigger": "complete"
+      },
+      "b420cb29-8e79-4965-ba20-78047e8fd265": {
+        "title": "QV 碎岩站采矿权（独占）",
+        "trigger": "complete"
+      },
+      "8f89a2d4-8994-462a-a711-7eca01a3edeb": {
+        "title": "QV 碎岩站采矿权（共享）",
+        "trigger": "complete"
+      },
+      "75d44d7d-ea8b-428d-8fc4-45789946e3e0": {
+        "title": "货物运输必须完成",
+        "trigger": "complete"
+      },
+      "0fc33a7c-7954-4544-bb8e-1f792ef5838f": {
+        "title": "关键物资亟待回收",
+        "trigger": "complete"
+      },
+      "dd2e2360-d42b-4459-bf8f-21beb7faf0c6": {
+        "title": "供应被中断",
+        "trigger": "complete"
+      },
+      "befb9ad9-6ddc-4304-a696-95fa214a6800": {
+        "title": "回收珍贵物资",
+        "trigger": "complete"
+      },
+      "0337e122-6643-4a48-a405-01fd1706b45a": {
+        "title": "特别回收行动",
+        "trigger": "complete"
+      },
+      "01438a02-9c90-46e9-b9de-4d841402b9fe": {
+        "title": "大批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "f0fec745-1249-42a1-8e65-8b352b07d61e": {
+        "title": "大批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "f60cb769-10a7-474d-9158-76ff48020fa5": {
+        "title": "大批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "0eddd66a-e377-443a-a83d-b3f9f4087eda": {
+        "title": "中批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "6fdbb285-4279-450d-86af-c452a31c388e": {
+        "title": "中批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "cab436ab-95ba-4c9f-aa9b-ea51563e8f21": {
+        "title": "中批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "06c32d0f-a529-41ce-af53-2529aefbd7ca": {
+        "title": "小批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "2315b178-cb62-4fa8-9a72-11a127427428": {
+        "title": "小批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "81b50195-3314-42fe-9ba4-551430f88d5d": {
+        "title": "小批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "fa7fdb50-bc3c-4dc1-81bf-62eaebbd1d35": {
+        "title": "超大批量采购订单：手工开采矿石",
+        "trigger": "complete"
+      },
+      "eae3334f-310a-4213-88e5-b84d248cc083": {
+        "title": "穿搭好再起飞",
+        "trigger": "complete"
+      },
+      "5cc2e2ad-cd00-47b4-bfeb-7d9588ffc501": {
+        "title": "战略轰炸",
+        "trigger": "complete"
+      },
+      "46590930-4039-d4e2-5f80-8059137a3bb8": {
+        "title": "物皆有终",
+        "trigger": "complete"
+      },
+      "49e03834-2e9c-bebb-87cd-3840679d4a96": {
+        "title": "溘然长逝",
+        "trigger": "complete"
+      },
+      "0a3c40b0-f0e7-473f-bf75-fc7f4f0b5ffc": {
+        "title": "取回剜度科技",
+        "trigger": "complete"
+      },
+      "a026b45d-6726-4a86-898c-e0207f2880c4": {
+        "title": "太多枪了",
+        "trigger": "complete"
+      },
+      "2fc64955-e31a-4dd3-807a-c93a5ac51bcb": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "3d23e5eb-3053-464f-bdc1-6de6e86f12c5": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "41ecd560-82df-4659-b584-2d5636d51a81": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "436204e1-e129-4608-b517-817f97e89be7": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "4d46a0e8-74ac-4bb2-a0f9-a28c9ff6b21c": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "6071e7e0-2413-45d4-bc66-43e871ab7376": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "6dbc9e9d-e227-4a00-af00-4e7d42f13cf0": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "69cf76d9-3d53-4f6a-8ef0-09e5a9d15739": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "86133d74-3b18-4347-9497-21916094986d": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "93ba2efb-b310-4f2a-9351-b0aec5043914": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "a7a9984b-c093-4ad2-a346-3dda239598f5": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "990b2c3d-2032-45a0-a19d-302997248791": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "b6eff75e-6840-4db4-91f3-b12896e83443": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "efbc2237-6e78-476b-82a5-2375b7a45d85": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "f7004cfd-0408-4a2d-a7d7-71feea68993a": {
+        "title": "大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "03a81b35-c687-471e-8baf-0d44f485320c": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "056640ec-c485-4991-9436-143acec96d42": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "0adf4c25-97af-4180-923a-42d65ba185be": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "137d5910-c9b3-40ca-9e6d-016e11a2bf94": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "29747e0a-392e-461f-ab1a-026856e5d9e4": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "5768b3e5-d083-4554-ac02-e34452f63ac3": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "5e4c696e-dbf5-45d6-aef8-1ea9473d7137": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "6bb34cd6-89a5-49e0-bdee-1ebc7e597a12": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "6364bd24-f431-4c45-b128-e2ad7379ecf1": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "f7f795d3-1814-4257-a213-d80057d5c6a7": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "bb87d679-7918-4194-bdcb-b25113a63ab5": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "d79f1f13-d99a-48b8-b602-d2704cb38d67": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "c98e0f2d-5dcd-447f-88c8-05e44f7d4f9e": {
+        "title": "中批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "2cedb61f-1030-4c09-8b8b-005122d965df": {
+        "title": "主要采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "87d25f08-faf7-472d-9b9b-7345ebb4f809": {
+        "title": "主要采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "988de0b9-77d5-486b-b8ca-1d8bcbf834af": {
+        "title": "主要采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "b3e623f4-d72a-47f2-988b-b22881621fb2": {
+        "title": "主要采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "c606dfca-427b-4eda-8df9-86887fa4197d": {
+        "title": "主要采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "4f252002-133b-4fb4-b52a-0cc46813adb7": {
+        "title": "小批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "4e69bc44-5c91-44f1-a727-b20612873207": {
+        "title": "小批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "50948766-132c-46a0-9a68-9a8c348ca18b": {
+        "title": "小批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "a4a3a4cd-3ca9-43c4-ad8c-6e4f991a7909": {
+        "title": "小批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "b613986b-7f74-4d9d-9ab7-62984187d246": {
+        "title": "特殊采购订单：开采的材料",
+        "trigger": "complete"
+      },
+      "c584c12f-bf89-460c-957a-fc82cbf9125e": {
+        "title": "特殊采购订单：开采的材料",
+        "trigger": "complete"
+      },
+      "0cbc4545-0b03-41ac-adf7-224eca60f5fd": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "295cc224-e07e-470a-9164-67b03332d410": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "37cfa1bf-afab-41c0-a89b-43e93ffe9ada": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "69966b28-bc45-4efc-bd5f-68d4f07b8e59": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "6e799a97-94e6-4e53-a4b7-46e3a0c2891c": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "78b2b227-f298-483f-b0a8-504cd29716a8": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "9356552b-9fc7-44dc-bf03-45907cea8b0a": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "9e5e0878-d4cf-41e6-869e-5c1eb0483fae": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "bb171760-dd52-4cfe-8c3b-6ed7051f351e": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "bd6ca59b-bc7e-4314-a42b-5ce854769eae": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "c3ad1f55-cc47-46a3-8d02-fda7a75cd26c": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "d3099447-1935-4d10-9217-0b45493f7ba9": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "d79459df-3f86-4f97-8810-8dfa76fa190a": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "e4365a62-dc90-44af-9ada-1defd9e56c6e": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "f239d149-f487-4c6c-9a00-f27f06b8c2e1": {
+        "title": "超大批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      },
+      "86b71ad3-0ad8-4aa8-a3fe-6cf974a37610": {
+        "title": "超小批量采购订单：飞船开采矿石",
+        "trigger": "complete"
+      }
+    }
+  },
+  "pendingCraftingIds": [],
   "gameVersion": "5.0.0 LIVE.13486822",
   "availableVersions": [
     "5.0.0 LIVE.13486822"
   ],
-  "generatedAt": "2026-12-25T23:01:26.406Z",
+  "generatedAt": "2026-12-28T04:13:31.238Z",
   "totalTrades": 93,
   "totalItems": 298,
   "imageCoverage": 0.8993288590604027,
-  "localizationCoverage": 0.9301310043668122,
+  "localizationCoverage": 0.9475982532751092,
   "validation": {
     "verified": 45,
     "single_source": 31,
@@ -19,47 +2613,47 @@
       "url": "https://dumpers-repo.com/wikelo/",
       "status": "ok",
       "updatedAt": "2026-12-24T01:43:21.506Z",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T04:08:58.335Z",
       "note": null
     },
     {
       "url": "https://wikelotrades.com/how-it-works",
       "status": "ok",
       "updatedAt": "2026-06-04 06:59:50 UTC",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T04:08:58.335Z",
       "note": "Latest published secondary patch: 4.8.1"
     },
     {
       "url": "https://starcitizen.tools/Wikelo",
       "status": "ok",
       "updatedAt": "2026-07-14T14:39:00.000Z",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T04:08:58.335Z",
       "note": null
     },
     {
       "url": "https://starcitizen.tools/Wikelo_Emporium",
       "status": "snapshot",
       "updatedAt": "2025-08-09T16:35:00.000Z",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T04:08:58.335Z",
       "note": "Station list cross-check snapshot."
     },
     {
       "url": "https://api.star-citizen.wiki",
       "status": "ok",
       "updatedAt": null,
-      "checkedAt": "2026-12-25T23:01:26.406Z",
-      "note": "Default API version: 4.10.3-LIVE.13165946"
+      "checkedAt": "2026-12-28T04:08:58.335Z",
+      "note": "Default API version: 5.0.0-LIVE.13486822"
     },
     {
       "url": "https://api.sc-market.space/api/v2",
       "status": "ok",
       "updatedAt": "2026-12-20T03:26:36.215Z",
-      "checkedAt": "2026-12-25T23:01:26.406Z",
+      "checkedAt": "2026-12-28T04:08:58.335Z",
       "note": "Public secondary game-data API: 5.0.0-LIVE.13459838. Player listing prices are not imported into fixed Wikelo recipes."
     }
   ],
   "anomalies": [],
   "publishEligible": true,
   "usageMode": "offline query; no account or upload",
-  "sourceFingerprint": "67ea4ecba9e40ccccdca344aafbc21355fe39bc2226dbe224d584326c0f8eee9"
+  "sourceFingerprint": "2684c8f7c093450eb2f087e0fa5b37b39d61e47d9717ffa75be9569e43bda23c"
 }

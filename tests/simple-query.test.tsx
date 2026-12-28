@@ -4,9 +4,67 @@ import LiveApp from "../src/App";
 import itemsData from "../src/data/generated/items.json";
 import tradesData from "../src/data/generated/trades.json";
 import { formatAmount } from "../src/lib/display";
+import type { Metadata } from "../src/types";
 import { queryDataset } from "./fixtures/query-data";
 
-// LiveApp keeps the real static imports; only the second instance uses known interaction examples.
+// LiveApp keeps the real static imports; interaction scenarios use small in-memory fixtures.
+vi.resetModules();
+const blueprintId = "b4b94507-305b-4884-81dd-e3813b24c5e7";
+const wolfId = "d4d26850-d4f4-4549-a0af-a478ee0be480";
+const acceptId = "41231c57-f186-4c5e-ae51-524fc1e1d9a3";
+const extraId = "c62bb3cd-b71a-419f-b660-df7efa850aa4";
+const fourthId = "49e002d4-3699-4a28-b82e-5d8d1ef9ac38";
+const rewardId = "5b1c4812-4fda-4e6c-9540-905d99c72dc8";
+const externalId = "f6f90f0d-7916-4901-821d-8d0ff4129901";
+const externalFourthId = "1dcfe63d-c3bd-4d07-8f3f-8f37e5e13934";
+const fixtureLinks: NonNullable<Metadata["blueprintLinks"]> = {
+  gameVersion: queryDataset.gameVersion,
+  items: {
+    crafted: { blueprintId, unlocks: [wolfId, acceptId, externalId, externalFourthId, externalId], missions: [rewardId, externalId, rewardId] },
+    bp_reward_armor: { blueprintId, unlocks: [acceptId, wolfId, extraId, fourthId] },
+    sample: { blueprintId: "not-an-id", missions: ["bad", blueprintId] },
+  },
+  missions: {
+    [wolfId]: { title: "狼", trigger: "complete" },
+    [acceptId]: { title: "阿斯加德", trigger: "accept" },
+    [extraId]: { title: "制备护甲" },
+    [fourthId]: { title: "造一个改款天蝎座" },
+    [externalId]: { title: "外部解锁" },
+    [externalFourthId]: { title: "第四笔解锁" },
+    [rewardId]: { title: "单独获取任务", trigger: "complete" },
+    bad: { title: "无效任务" },
+  },
+};
+const linkedDataset = structuredClone(queryDataset);
+const recipe = linkedDataset.items.find(item => item.id === "crafted")!.crafting!;
+recipe.blueprintId = blueprintId;
+recipe.ingredients[0].minQuality = 700;
+recipe.ingredients[1].minQuality = 0;
+recipe.ingredients[1].choiceGroup = recipe.ingredients[2].choiceGroup = "same";
+recipe.unlocks[0].sourceUrl = `/missions/${wolfId}`;
+const blueprint = linkedDataset.items.find(item => item.id === "armor")!;
+blueprint.category = "blueprint";
+blueprint.id = "bp_reward_armor";
+blueprint.acquisition = [{ ...linkedDataset.items.find(item => item.id === "favor")!.acquisition[0], type: "wikelo", label: "完成维科洛合同" }];
+linkedDataset.trades[2].rewards[0].id = blueprint.id;
+for (const [oldId, id] of [["wolf", wolfId], ["asgard", acceptId], ["armor", extraId], ["scorpius", fourthId]]) {
+  linkedDataset.trades.find(trade => trade.id === oldId)!.id = id;
+  for (const item of linkedDataset.items) {
+    for (const relation of [...item.requiredBy, ...item.rewardedBy]) if (relation.tradeId === oldId) relation.tradeId = id;
+  }
+}
+vi.doMock("../src/data/generated/versioned-data.json", () => ({ default: { datasets: [linkedDataset] } }));
+vi.doMock("../src/data/generated/metadata.json", () => ({
+  default: { gameVersion: linkedDataset.gameVersion, blueprintLinks: fixtureLinks },
+}));
+const { default: LinkedApp } = await import("../src/App");
+vi.resetModules();
+vi.doMock("../src/data/generated/metadata.json", () => ({
+  default: { gameVersion: linkedDataset.gameVersion, blueprintLinks: { ...fixtureLinks, gameVersion: "1.0.0 LIVE.2" } },
+}));
+const { default: StaleApp } = await import("../src/App");
+vi.doUnmock("../src/data/generated/metadata.json");
+vi.doUnmock("../src/data/generated/versioned-data.json");
 vi.resetModules();
 const inactiveGear = { ...queryDataset.trades[0], id: "inactive-gear", category: "gear", status: "inactive" };
 vi.doMock("../src/data/generated/versioned-data.json", () => ({
@@ -14,9 +72,86 @@ vi.doMock("../src/data/generated/versioned-data.json", () => ({
 }));
 const { default: App } = await import("../src/App");
 vi.doUnmock("../src/data/generated/versioned-data.json");
+
+// Exercise auxiliary data that can lag behind the LIVE contracts without changing the shared fixture.
+vi.resetModules();
+const pendingDataset = structuredClone(queryDataset);
+const pending = pendingDataset.items.find(item => item.id === "crafted")!;
+const water = pendingDataset.items.find(item => item.id === "water")!;
+const craftMethod = { ...water.acquisition[0], type: "craft", label: "使用蓝图制作", location: "地点：过期工坊" };
+pending.acquisition = [craftMethod, { ...craftMethod, type: "unknown", label: "获取方式暂无", location: null }];
+water.acquisition.push(craftMethod);
+const [ship, ground] = pendingDataset.trades;
+ground.category = "ground_vehicle";
+for (const trade of [ship, ground]) trade.rewards[0].category = "vehicle";
+pendingDataset.items.find(item => item.id === "asgard")!.category = "运输船";
+pendingDataset.items.find(item => item.id === "scorpius")!.category = "vehicle";
+const mixed = pendingDataset.items.find(item => item.id === "sample")!;
+mixed.category = "vehicle";
+const nonVehicle = pendingDataset.items.find(item => item.id === "armor")!;
+for (const trade of [ship, ground]) {
+  trade.rewards.push({ ...trade.rewards[0], id: mixed.id, name: mixed.name });
+  mixed.rewardedBy.push({ ...mixed.requiredBy[0], tradeId: trade.id, tradeName: trade.name });
+}
+ship.rewards.push({ ...pendingDataset.trades[2].rewards[0], category: "item" });
+nonVehicle.rewardedBy.push({ ...nonVehicle.rewardedBy[0], tradeId: ship.id, tradeName: ship.name });
+vi.doMock("../src/data/generated/versioned-data.json", () => ({ default: { datasets: [pendingDataset] } }));
+vi.doMock("../src/data/generated/metadata.json", () => ({
+  default: { gameVersion: pendingDataset.gameVersion, pendingCraftingIds: [pending.id, water.id], blueprintLinks: fixtureLinks },
+}));
+const { default: PendingApp } = await import("../src/App");
+vi.doUnmock("../src/data/generated/versioned-data.json");
+vi.doUnmock("../src/data/generated/metadata.json");
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 describe("simple material query flow", () => {
+  it("hides pending recipes, unlocks and craft-only locations, preserving purchases and trade usage", () => {
+    render(<PendingApp />);
+    const message = "当前版本制作配方待确认";
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+    const search = screen.getByRole("textbox");
+    fireEvent.change(search, { target: { value: "过期工坊" } });
+    expect(screen.queryAllByRole("article")).toHaveLength(0);
+    fireEvent.change(search, { target: { value: "十字军探索中心餐饮处" } });
+    fireEvent.click(screen.getByRole("button", { name: /维斯塔水.*查看获取方式/ }));
+    const shop = screen.getByRole("dialog");
+    expect(shop).toHaveTextContent(message);
+    expect(shop).toHaveTextContent("十字军探索中心餐饮处");
+    expect(shop).not.toHaveTextContent(/过期工坊|使用蓝图制作/);
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.change(search, { target: { value: "Metamaterial Test #146" } });
+    fireEvent.click(screen.getByRole("button", { name: /超材料测试 #146.*查看获取方式/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).getByText(message)).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("可用于哪些交易");
+    expect(within(dialog).queryByRole("link", { name: "查看制作蓝图" })).not.toBeInTheDocument();
+    expect(dialog).toHaveTextContent("单独获取任务");
+    expect(dialog).not.toHaveTextContent(/解锁|完成交易：|制作耗时|材料并开始制作|钛|使用蓝图制作|获取方式暂无|暂无可靠的公开获取方式/);
+  });
+
+  it("uses only the unique vehicle reward category for the same item, including card and detail frames", () => {
+    render(<PendingApp />);
+    for (const [title, name, category] of [
+      ["阿斯加德战斗改款", "阿斯加德", "飞船"],
+      ["造一个改款天蝎座", "天蝎座", "地面载具"],
+      ["阿斯加德战斗改款", "RCMBNT-XTL-1", "载具"],
+      ["阿斯加德战斗改款", "护甲", "护甲"],
+    ]) {
+      const card = screen.getByRole("button", { name: `查看交易 ${title}` });
+      expect(card.querySelector(".trade-card-image-stage")).toHaveClass("media-landscape");
+      fireEvent.click(card);
+      const dialog = screen.getByRole("dialog");
+      expect(dialog.querySelector(".detail-hero-visual")).toHaveClass("media-landscape");
+      const rewards = within(dialog.querySelector<HTMLElement>(".reward-list")!);
+      fireEvent.click(rewards.getByRole("button", { name: new RegExp(`^${name}，`) }));
+      const item = screen.getByRole("dialog", { name });
+      expect(item).not.toHaveTextContent("当前版本制作配方待确认");
+      expect(item.querySelector(".category-chip")?.textContent).toBe(category);
+      expect(item.querySelector(".item-modal-visual")).toHaveClass(category === "护甲" ? "media-portrait" : "media-landscape");
+      fireEvent.keyDown(window, { key: "Escape" });
+      fireEvent.keyDown(window, { key: "Escape" });
+    }
+  });
   it("uses released LIVE trades by default and preserves marked records", () => {
     render(<LiveApp />);
     expect(screen.getAllByRole("article")).toHaveLength(tradesData.trades.filter(t => t.status === "active").length);
@@ -353,7 +488,7 @@ describe("simple material query flow", () => {
   });
 
   it("explains a crafted material as a short unlock, materials, and usage flow", () => {
-    render(<App />);
+    render(<LinkedApp />);
 
     fireEvent.change(screen.getByPlaceholderText("搜索合同、物品、奖励、飞船或地点"), {
       target: { value: "Metamaterial Test #146" },
@@ -372,6 +507,61 @@ describe("simple material query flow", () => {
     expect(within(dialog).getByText("预计制作耗时：70 秒")).toBeInTheDocument();
     expect(within(dialog).getByText("可用于哪些交易")).toBeInTheDocument();
     expect(within(dialog).getAllByText("需要 1 个").length).toBeGreaterThan(0);
+    expect(within(dialog).getByText("共 2 组材料")).toBeInTheDocument();
+    const choice = within(dialog).getByText("二选一").parentElement!;
+    expect(choice).toHaveTextContent("愈金");
+    expect(choice).toHaveTextContent("约曼迪之眼");
+    expect(choice).not.toHaveTextContent("钛");
+    expect(within(dialog).getAllByText(/最低品质/)).toHaveLength(1);
+    expect(dialog).toHaveTextContent("最低品质 700");
+  });
+
+  it("separates unlocks from item missions, deduplicates links and keeps the local trade action", () => {
+    render(<LinkedApp />);
+    fireEvent.click(screen.getByRole("button", { name: /超材料测试 #146.*查看获取方式/ }));
+    const modal = within(screen.getByRole("dialog"));
+    expect(modal.getByRole("link", { name: "查看制作蓝图" })).toHaveAttribute("href", `https://lantu.gvyvoyagers.vip/#blueprint=${blueprintId}`);
+    const unlocks = within(modal.getByRole("group", { name: "解锁蓝图" }));
+    expect(unlocks.getAllByRole("link", { name: "任务详情" })).toHaveLength(3);
+    expect(unlocks.getByText("相关任务：外部解锁")).toBeInTheDocument();
+    expect(unlocks.queryByText(/第四笔解锁/)).not.toBeInTheDocument();
+    fireEvent.click(unlocks.getByRole("button", { name: "展开其余 1 个任务" }));
+    expect(unlocks.getByText(/第四笔解锁/)).toBeInTheDocument();
+    const missions = within(modal.getByRole("group", { name: "获取物品" }));
+    expect(missions.getByRole("link")).toHaveAttribute("href", `https://lantu.gvyvoyagers.vip/#mission=${rewardId}`);
+    expect(unlocks.getByTitle("阿斯加德")).toHaveAttribute("href", `https://lantu.gvyvoyagers.vip/#mission=${acceptId}`);
+    for (const link of modal.getAllByRole("link")) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    fireEvent.click(unlocks.getByRole("button", { name: "收起任务" }));
+    expect(unlocks.queryByText(/第四笔解锁/)).not.toBeInTheDocument();
+    fireEvent.click(unlocks.getByRole("button", { name: /接受交易：阿斯加德战斗改款/ }));
+    expect(screen.getByRole("dialog", { name: "交易详情" })).toHaveTextContent("Asgard Fight Mod");
+  });
+
+  it("allows a linked blueprint reward without a recipe, skips invalid and unlisted mission IDs", () => {
+    render(<LinkedApp />);
+    fireEvent.click(screen.getByRole("button", { name: "查看交易 制备护甲" }));
+    fireEvent.click(screen.getByRole("button", { name: /^护甲，.*查看获取方式/ }));
+    const reward = screen.getByRole("dialog", { name: "护甲" });
+    expect(within(reward).getByRole("link", { name: "查看制作蓝图" })).toHaveAttribute("href", `https://lantu.gvyvoyagers.vip/#blueprint=${blueprintId}`);
+    expect(within(reward).getAllByRole("link", { name: "任务详情" })).toHaveLength(4);
+    expect(reward).not.toHaveTextContent(/以下交易会获得|完成维科洛合同|展开其余/);
+    expect(reward).not.toHaveTextContent(/准备材料|按 2 步制作/);
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: /RCMBNT-XTL-1.*查看获取方式/ }));
+    expect(within(screen.getByRole("dialog")).queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("retains neutral local unlocks without trusting another LIVE build's links or triggers", () => {
+    render(<StaleApp />);
+    fireEvent.click(screen.getByRole("button", { name: /超材料测试 #146.*查看获取方式/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(within(dialog).queryByRole("link")).not.toBeInTheDocument();
+    expect(dialog).not.toHaveTextContent(/接受交易：|完成交易：|外部解锁|单独获取任务/);
+    expect(within(dialog).getByRole("button", { name: /相关交易：狼/ })).toBeInTheDocument();
   });
 
   it("renders the full AAA pearl grade, image path, and acquisition route", () => {

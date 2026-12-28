@@ -351,7 +351,7 @@
         "location": "地点：尼克斯星系的旧 QV 物流站。\n获取：击杀剜度敌人并搜刮尸体，或执行“回收剜度科技”合同取得装甲板。",
         "price": null,
         "currency": null,
-        "sourceUrl": "https://api.star-citizen.wiki/missions/recover-vanduul-tech?version=4.8.0-LIVE.11875683",
+        "sourceUrl": "https://api.star-citizen.wiki/missions/0a3c40b0-f0e7-473f-bf75-fc7f4f0b5ffc",
         "sourceUpdatedAt": null
       }]
     },
@@ -362,7 +362,7 @@
         "location": "地点：尼克斯星系的旧 QV 物流站。\n获取：击杀剜度敌人并搜刮尸体，或执行“回收剜度科技”合同取得金属。",
         "price": null,
         "currency": null,
-        "sourceUrl": "https://api.star-citizen.wiki/missions/recover-vanduul-tech?version=4.8.0-LIVE.11875683",
+        "sourceUrl": "https://api.star-citizen.wiki/missions/0a3c40b0-f0e7-473f-bf75-fc7f4f0b5ffc",
         "sourceUpdatedAt": null
       }]
     },

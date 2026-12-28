@@ -86,8 +86,6 @@ export const OFFICIAL_KEY_ALIASES = {
   argo_atls_geo_collector_grad02: "TheCollector_Mod_ATLS_Geo_Grad2_Name",
   argo_atls_geo_collector_grad03: "TheCollector_Mod_ATLS_Geo_Grad3_Name",
   harvestable_armillaria: "harvestable_Armillaria",
-  bp_reward_collectormaterial_001: "Blueprints",
-  bp_reward_collectormaterial_002: "Blueprints",
   bp_reward_cds_combat_superheavy_backpack_01_03_01: "Blueprints",
   bp_reward_cds_combat_superheavy_suit_01_03_01: "Blueprints",
   bp_reward_cds_combat_superheavy_helmet_01_03_01: "Blueprints",
@@ -385,6 +383,10 @@ function officialEntryByEnglish(localization, englishName) {
 export function resolveEntityLocalization(localization, entityClass, englishName) {
   if (!entityClass) return { zh: null, en: englishName, localizationSource: "english_fallback" };
   const candidates = officialLocalizationKeyCandidates(entityClass);
+  // A pool is a blueprint, not the similarly numbered physical ingredient.
+  // Prefer a dedicated official name, then the official generic label only.
+  const materialPool = /^bp_reward_collectormaterial_\d{3}$/i.test(entityClass) && englishName === "Blueprint";
+  if (materialPool) candidates.push("Blueprints");
   for (const key of candidates) {
     const entry = localization.entries.get(key.toLowerCase());
     const zh = officialChinese(entry?.value, englishName, entry?.key);
@@ -397,18 +399,33 @@ export function resolveEntityLocalization(localization, entityClass, englishName
       return { zh: null, en: officialCode, localizationSource: "official_global_ini" };
     }
   }
-  const englishEntry = officialEntryByEnglish(localization, englishName);
+  const englishEntry = materialPool ? null : officialEntryByEnglish(localization, englishName);
   const englishMatchedZh = officialChinese(englishEntry?.value, englishName, englishEntry?.key);
   if (englishMatchedZh) return { zh: englishMatchedZh, en: englishName, localizationSource: "official_global_ini" };
   return { zh: null, en: englishName, localizationSource: "english_fallback" };
 }
 
+const reviewedTitleKeys = new Set(Object.values(CONTRACT_KEY_ALIASES).map(key => key.toLowerCase()));
+
+function recipeTitle(entries, debugName, category) {
+  // TheCollector_Vehicle_X and TheCollector_X (gear) use the complete recipe
+  // identifier X. Never drop model/size segments or reuse another alias's key.
+  const match = /^thecollector_(vehicle_)?([a-z0-9]+(?:_[a-z0-9]+)*)$/.exec(debugName);
+  if (!match) return;
+  const [, vehicle, suffix] = match;
+  if (vehicle && category != null && category !== "vehicle") return;
+  if (!vehicle && category !== "gear") return;
+  const key = `thecollector_recipes_title_${suffix}`;
+  if (!entries.has(key)) return;
+  if (reviewedTitleKeys.has(key) || entries.has(`thecollector_ships_${suffix}_title`) ||
+      entries.has(`thecollector_menu_title_${suffix}`)) return null;
+  return entries.get(key);
+}
+
 export function buildContractLocalizationResolver(localization) {
-  // Future official entries may include the exact English title. Only accept
-  // an unambiguous Wikelo title/name entry; never infer a key from a debug name.
   const exactTitles = new Map();
   for (const entry of localization.entries.values()) {
-    if (!/^thecollector_.*(?:title|name)$/i.test(entry.key.replace(/,[a-z]+$/i, ""))) continue;
+    if (!/^thecollector_(?:.*_(?:title|name)|(?:recipes|menu)_title_[a-z0-9_]+)$/i.test(entry.key.replace(/,[a-z]+$/i, ""))) continue;
     if (!firstChineseLine(entry.value)) continue;
     for (const line of String(entry.value).split("\\n").map(value => value.trim()).filter(Boolean)) {
       if (CJK_RE.test(line)) continue;
@@ -418,10 +435,17 @@ export function buildContractLocalizationResolver(localization) {
     }
   }
   return (trade) => {
-    const debugName = String(trade.debugName ?? "").replace(/\(.+$/, "").toLowerCase();
-    const key = CONTRACT_KEY_ALIASES[debugName];
-    const entry = (key ? localization.entries.get(key.toLowerCase()) : null)
-      || exactTitles.get(normalizedEnglish(trade.title));
+    const debugName = String(trade.debugName ?? "").toLowerCase();
+    const alias = debugName.replace(/\(.+$/, "");
+    const key = Object.hasOwn(CONTRACT_KEY_ALIASES, alias) ? CONTRACT_KEY_ALIASES[alias] : null;
+    const exact = exactTitles.get(normalizedEnglish(trade.title));
+    let entry = key && localization.entries.get(key.toLowerCase());
+    if (!entry) {
+      const recipe = key ? undefined : recipeTitle(localization.entries, debugName, trade.category);
+      // Undefined means no evidence; null marks ambiguity. Do not resolve
+      // competing IDs by file order or let a weaker match mask a conflict.
+      if (recipe === undefined || exact === undefined || recipe === exact) entry = recipe ?? exact;
+    }
     const zh = firstChineseLine(entry?.value);
     if (zh) return { zh, en: trade.title, localizationSource: "official_global_ini", key: entry.key };
     return { zh: null, en: trade.title, localizationSource: "english_fallback", key: null };

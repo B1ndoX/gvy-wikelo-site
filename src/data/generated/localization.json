@@ -1,8 +1,7 @@
 {
   "sourcePath": "nas:/volume1/docker/starcitizen-shared-input/localization/data/localization/chinese_(simplified)/global.ini",
   "sourceSha256": "b670096b46a87358c0b2b52f8296cd45a095836c6331c2eb4e9c63b067035ecb",
-  "sourceUpdatedAt": "2026-12-24T16:23:02+00:00",
-  "sourceCommit": "738afdf85d9f78a30041fd890a9358f3e7407e1d",
+  "sourceUpdatedAt": "2026-12-24T16:23:02.000Z",
   "usingDerivedSnapshot": false,
   "sourceVersion": {
     "label": "5.0：新视野",
@@ -10,7 +9,7 @@
     "matchedLiveVersion": "5.0.0 LIVE.13486822",
     "verification": "series-only; source does not identify an exact LIVE build"
   },
-  "generatedAt": "2026-12-25T23:01:26.406Z",
+  "generatedAt": "2026-12-28T03:37:51.857Z",
   "entries": {
     "basl_combat_light_helmet_02_01_01": {
       "zh": "王牌截击者 头盔",
@@ -215,12 +214,12 @@
     "bp_reward_collectormaterial_003": {
       "zh": "蓝图",
       "en": "Blueprint",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "bp_reward_collectormaterial_006": {
       "zh": "蓝图",
       "en": "Blueprint",
-      "localizationSource": "english_fallback"
+      "localizationSource": "official_global_ini"
     },
     "qrt_combat_heavy_arms_02_01_01": {
       "zh": "授卫 臂甲",

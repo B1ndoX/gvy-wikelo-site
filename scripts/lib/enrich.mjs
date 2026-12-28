@@ -4,7 +4,7 @@ import { readQuantity } from "./normalize.mjs";
 import { resolveEntityLocalization, retainVerifiedName } from "./localization.mjs";
 import { localizeLocationText } from "./location-localization.mjs";
 import { terminalLabel } from "./official-location-source.mjs";
-import { acceptableLive } from "./version.mjs";
+import { acceptableLive, sameLive } from "./version.mjs";
 import { rejectedImage } from "./image-refresh.mjs";
 
 const API_ROOT = "https://api.star-citizen.wiki/api";
@@ -22,7 +22,7 @@ function unique(values) {
 }
 
 export function stableLocationSummary(values, limit = 8) {
-  const all = unique(values.map((value) => localizeLocationText(value)))
+  const all = unique(values.map((value) => localizeLocationText(value)?.trim()))
     .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
   return { locations: all.slice(0, limit), total: all.length };
 }
@@ -112,18 +112,18 @@ function reportLookup(entry, error) {
   if (!/Cached not-found|: 404\b/.test(String(error))) console.warn("Supplement lookup:", entry.id, String(error));
 }
 
-async function apiRecord(entry, cacheDir, live) {
+function requestOptions(cacheDir, fresh) {
+  return { cacheDir, preferCache: !fresh, allowStaleCache: false, timeoutMs: fresh ? 8_000 : 20_000,
+    ...(fresh && { retries: 1 }) };
+}
+
+async function apiRecord(entry, cacheDir, live, fresh) {
   let vehicleId;
   for (const candidate of apiLookupCandidates(entry)) {
     const encoded = encodeURIComponent(candidate);
     for (const resource of ["items", "vehicles"]) {
       try {
-        const result = await fetchJson(`${API_ROOT}/${resource}/${encoded}?locale=zh_CN`, {
-          cacheDir,
-          timeoutMs: 20_000,
-          preferCache: true, allowStaleCache: false,
-          cacheMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
-        });
+        const result = await fetchJson(`${API_ROOT}/${resource}/${encoded}?locale=zh_CN`, requestOptions(cacheDir, fresh));
         if (result.data?.data?.uuid) {
           if (!verifiedRecord(entry, result.data.data, live) || (vehicleId && vehicleId !== result.data.data.uuid)) {
             reportLookup(entry, "unverified identity or LIVE version");
@@ -146,15 +146,10 @@ async function apiRecord(entry, cacheDir, live) {
   return null;
 }
 
-async function commodityRecord(entry, cacheDir, live) {
+async function commodityRecord(entry, cacheDir, live, fresh) {
   for (const candidate of apiLookupCandidates(entry)) {
     try {
-      const result = await fetchJson(`${API_ROOT}/commodities/${encodeURIComponent(candidate)}?locale=zh_CN`, {
-        cacheDir,
-        timeoutMs: 20_000,
-        preferCache: true, allowStaleCache: false,
-        cacheMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
-      });
+      const result = await fetchJson(`${API_ROOT}/commodities/${encodeURIComponent(candidate)}?locale=zh_CN`, requestOptions(cacheDir, fresh));
       if (verifiedRecord(entry, result.data?.data, live)) return result.data.data;
     } catch (error) {
       reportLookup(entry, error);
@@ -164,42 +159,103 @@ async function commodityRecord(entry, cacheDir, live) {
   return null;
 }
 
-async function craftingFrom(record, cacheDir, localization, live) {
+function ingredientAmount(row) {
+  const scu = row.quantity_scu != null;
+  if (scu === (row.quantity != null)) throw new Error("Missing or ambiguous blueprint unit");
+  return { quantity: readQuantity(scu ? row.quantity_scu : row.quantity, scu), unit: scu ? "SCU" : "x" };
+}
+
+// The summary merges repeated slots (e.g. 0.04 + 0.02 SCU of iron).
+// A single-choice slot lists *all* its alternatives in that same summary.
+function craftingIngredients(blueprint, localization, previous) {
+  const groups = blueprint.requirement_groups;
+  const slots = new Map();
+  if (groups !== undefined) {
+    if (!Array.isArray(groups) || !groups.length) throw new Error("Invalid blueprint groups");
+    const choices = new Set();
+    let count = 0;
+    for (const { children, required_count, key } of groups) {
+      if (!Array.isArray(children) || !children.length || (required_count !== 1 && required_count !== children.length)) {
+        throw new Error("Unsupported blueprint group");
+      }
+      const isChoice = required_count === 1 && children.length > 1;
+      const choiceGroup = isChoice ? key?.trim() : null;
+      if (isChoice) {
+        if (!choiceGroup || choices.has(choiceGroup)) throw new Error("Ambiguous blueprint choice");
+        choices.add(choiceGroup);
+      }
+      for (const child of children) {
+        const { quantity, unit } = ingredientAmount(child);
+        if (child.min_quality == null && previous?.ingredients?.some(i => i.id === child.uuid && i.minQuality)) {
+          throw new Error("Missing verified blueprint quality");
+        }
+        const minQuality = child.min_quality ?? 0;
+        const prior = slots.get(child.uuid);
+        if (!child.uuid || !Number.isFinite(minQuality) || minQuality < 0 ||
+            (prior && (choiceGroup || prior.choiceGroup || prior.unit !== unit || prior.minQuality !== minQuality))) {
+          throw new Error("Invalid or ambiguous blueprint slot");
+        }
+        slots.set(child.uuid, { quantity: (prior?.quantity ?? 0) + quantity, unit, minQuality, choiceGroup });
+        count++;
+      }
+    }
+    if (blueprint.ingredient_count != null && blueprint.ingredient_count !== count) throw new Error("Incomplete blueprint slots");
+  } else if (previous?.ingredients?.some(i => i.choiceGroup || i.minQuality)) {
+    throw new Error("Missing verified blueprint groups");
+  }
+
+  const ingredients = blueprint.ingredients.map(row => {
+    const id = row.item_uuid || row.resource_type_uuid;
+    if (!id || (row.item_uuid && row.resource_type_uuid) || !row.name?.trim()) throw new Error("Invalid blueprint ingredient");
+    const { quantity, unit } = ingredientAmount(row);
+    const slot = slots.get(id);
+    const tolerance = unit === "SCU" ? Math.min(1e-10, Number.EPSILON * quantity * 4) : 0;
+    if (groups && (!slot || slot.unit !== unit || Math.abs(slot.quantity - quantity) > tolerance)) {
+      throw new Error("Blueprint ingredient does not match slots");
+    }
+    slots.delete(id);
+    const byId = resolveEntityLocalization(localization, id, row.name);
+    return {
+      id, name: byId.localizationSource === "english_fallback" ? resolveEntityLocalization(localization, row.name, row.name) : byId,
+      quantity, unit,
+      ...(slot?.minQuality > 0 && { minQuality: slot.minQuality }),
+      ...(slot?.choiceGroup && { choiceGroup: slot.choiceGroup }),
+      sourceUrl: row.web_url || null,
+    };
+  });
+  if (slots.size) throw new Error("Incomplete blueprint ingredients");
+  return ingredients;
+}
+
+async function craftingFrom(record, cacheDir, localization, live, fresh, previous) {
   const blueprintLink = Array.isArray(record?.blueprint) ? record.blueprint[0]?.link : null;
   if (!blueprintLink) return null;
   const blueprintId = record.blueprint[0].uuid;
-  if (!blueprintId || blueprintLink !== `${API_ROOT}/blueprints/${blueprintId}`) return null;
+  if (!/^[a-z0-9-]+$/i.test(blueprintId ?? "") || blueprintLink !== `${API_ROOT}/blueprints/${blueprintId}`) return null;
   try {
-    const result = await fetchJson(`${blueprintLink}?locale=zh_CN`, {
-      cacheDir,
-      timeoutMs: 20_000,
-      preferCache: true, allowStaleCache: false,
-      cacheMaxAgeMs: 7 * 24 * 60 * 60 * 1000,
-    });
+    const result = await fetchJson(`${blueprintLink}?locale=zh_CN`, requestOptions(cacheDir, fresh));
     const blueprint = result.data?.data;
     if (blueprint?.uuid !== blueprintId || blueprint.output_item_uuid !== record.uuid ||
+        !sameLive(blueprint.game_version, record.version) ||
+        (blueprint.output_class && blueprint.output_class.toLowerCase() !== record.class_name?.toLowerCase()) ||
         !acceptableLive(blueprint.game_version, live) || !Array.isArray(blueprint.ingredients) || !blueprint.ingredients.length) {
       throw new Error("Invalid blueprint identity, LIVE or material count");
     }
+    const missions = blueprint.unlocking_missions;
+    if (!Array.isArray(missions) || blueprint.unlocking_missions_count !== missions.length ||
+        missions.some(m => !m.title?.trim() || !/^https:\/\/api\.star-citizen\.wiki\/missions\/[\da-f-]+$/i.test(m.web_url)) ||
+        new Set(missions.map(m => m.web_url)).size !== missions.length) {
+      throw new Error("Incomplete blueprint unlocks");
+    }
+    const hasUuid = /^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(blueprintId);
+    if (previous?.blueprintId && !hasUuid) throw new Error("Missing verified blueprint UUID");
     return {
+      ...(hasUuid && { blueprintId }),
       sourceUrl: blueprint.web_url || record.web_url || null,
       gameVersion: blueprint.game_version || record.version || null,
       craftTimeSeconds: Number.isFinite(blueprint.craft_time_seconds) ? blueprint.craft_time_seconds : null,
-      ingredients: blueprint.ingredients.map((ingredient) => {
-        const id = ingredient.item_uuid || ingredient.resource_type_uuid || ingredient.name;
-        const byId = resolveEntityLocalization(localization, id, ingredient.name);
-        const localizedName = byId.localizationSource === "english_fallback"
-          ? resolveEntityLocalization(localization, ingredient.name, ingredient.name)
-          : byId;
-        return {
-          id,
-          name: localizedName,
-          quantity: readQuantity(ingredient.quantity_scu ?? ingredient.quantity, ingredient.quantity_scu != null),
-          unit: ingredient.quantity_scu !== null && ingredient.quantity_scu !== undefined ? "SCU" : "x",
-          sourceUrl: ingredient.web_url || null,
-        };
-      }),
-      unlocks: (blueprint.unlocking_missions || []).map((mission) => ({
+      ingredients: craftingIngredients(blueprint, localization, previous),
+      unlocks: missions.map((mission) => ({
         title: mission.title,
         sourceUrl: mission.web_url || null,
       })),
@@ -210,7 +266,7 @@ async function craftingFrom(record, cacheDir, localization, live) {
   }
 }
 
-function acquisitionFrom(record, commodity, rewardTrades, crafting, overrides = []) {
+function acquisitionFrom(record, commodity, rewardTrades, crafting, overrides = [], previous) {
   const rewardCount = new Set(rewardTrades.map(relation => relation.tradeId)).size;
   const methods = overrides.filter(method => method.type !== "barter" || rewardCount)
     .map(method => method.type === "barter"
@@ -219,7 +275,12 @@ function acquisitionFrom(record, commodity, rewardTrades, crafting, overrides = 
   if (purchases.length) {
     const { locations, total } = stableLocationSummary(purchases.map(terminalLabel));
     const prices = purchases.map((shop) => shop.price_buy).filter(Number.isFinite);
-    const first = purchases[0];
+    // Some shops return distinct terminal URLs. Keep an existing valid
+    // citation, otherwise choose deterministically with its matching date.
+    const priorUrl = previous?.acquisition?.find(method => method.type === "purchase")?.sourceUrl;
+    const cited = purchases.filter(shop => shop.uex_link);
+    const first = cited.find(shop => shop.uex_link === priorUrl)
+      ?? cited.sort((a, b) => a.uex_link.localeCompare(b.uex_link, "en"))[0];
     methods.push({
       type: "purchase",
       label: "商店购买",
@@ -265,12 +326,13 @@ function acquisitionFrom(record, commodity, rewardTrades, crafting, overrides = 
   }));
 }
 
-export async function buildItemIndex({ trades, localization, cacheDir, wikiImages, wikiItemImages = { items: [] }, acquisitionOverrides = {}, previousItems = [], imageRejections = [] }) {
+export async function buildItemIndex({ trades, localization, cacheDir, wikiImages, wikiItemImages = { items: [] }, acquisitionOverrides = {}, previousItems = [], imageRejections = [], onlyIds, verifiedUnlocks }) {
   const live = trades[0]?.gameVersion;
   const byId = new Map();
   for (const trade of trades) {
     for (const [role, items] of [["requirement", trade.requirements], ["reward", trade.rewards]]) {
       for (const item of items) {
+        if (onlyIds && !onlyIds.has(item.id)) continue;
         const current = byId.get(item.id) || { id: item.id, name: item.name, category: item.category, requiredBy: [], rewardedBy: [] };
         const relation = { tradeId: trade.id, tradeName: trade.name, quantity: item.quantity, unit: item.unit };
         if (role === "requirement") current.requiredBy.push(relation);
@@ -288,11 +350,14 @@ export async function buildItemIndex({ trades, localization, cacheDir, wikiImage
   for (let offset = 0; offset < entries.length; offset += 8) {
     const chunk = entries.slice(offset, offset + 8);
     const enriched = await Promise.all(chunk.map(async (entry) => {
-      const record = entry.id.startsWith("bp_reward_") ? null : await apiRecord(entry, cacheDir, live);
+      const fresh = Boolean(onlyIds);
+      const record = entry.id.startsWith("bp_reward_") ? null : await apiRecord(entry, cacheDir, live, fresh);
       const hasBuiltInRoute = Boolean(record?.uex_prices?.purchase?.length || record?.is_lootable || record?.is_craftable || entry.rewardedBy.length || acquisitionOverrides[entry.id]?.acquisition?.length);
-      const commodity = entry.requiredBy.length && !hasBuiltInRoute ? await commodityRecord(entry, cacheDir, live) : null;
-      const crafting = await craftingFrom(record, cacheDir, localization, live);
-      const priorIngredients = previousById.get(entry.id)?.crafting?.ingredients;
+      const commodity = entry.requiredBy.length && !hasBuiltInRoute ? await commodityRecord(entry, cacheDir, live, fresh) : null;
+      const priorCrafting = previousById.get(entry.id)?.crafting;
+      const crafting = await craftingFrom(record, cacheDir, localization, live, fresh, priorCrafting);
+      if (crafting && sameLive(crafting.gameVersion, live)) verifiedUnlocks?.add(entry.id);
+      const priorIngredients = priorCrafting?.ingredients;
       for (const ingredient of crafting?.ingredients ?? []) {
         retainVerifiedName(ingredient, priorIngredients?.find(old => old.id === ingredient.id));
       }
@@ -311,6 +376,17 @@ export async function buildItemIndex({ trades, localization, cacheDir, wikiImage
       // because an API URL/thumbnail changed, or silently substitute a variant.
       const selectedImageKind = selectedImage?.kind || "exact";
       const itemOverride = acquisitionOverrides[entry.id] || {};
+      const previous = previousById.get(entry.id);
+      // Vehicle endpoints sometimes drop translated optional fields. Retain
+      // only for the same verified identity, unchanged name and canonical URL.
+      const sameVehicle = entry.category === "vehicle" && record?.apiResource === "vehicles"
+        && record.web_url?.startsWith("https://api.star-citizen.wiki/vehicles/")
+        && previous?.sourceUrl === record.web_url && previous.name.en === entry.name.en;
+      let descriptionZh = cleanPublicDescription(itemOverride.descriptionZh || record?.description);
+      if (!descriptionZh && sameVehicle && previous.descriptionZh) {
+        console.warn("Retaining verified vehicle description:", entry.id);
+        descriptionZh = previous.descriptionZh;
+      }
       let imagePath = null;
       let imageSourceUrl = null;
       if (selectedImage?.localPath) {
@@ -318,11 +394,12 @@ export async function buildItemIndex({ trades, localization, cacheDir, wikiImage
         imageSourceUrl = selectedImage.sourceUrl;
       }
       const imageKind = imagePath ? selectedImageKind : "none";
+      const acquisition = acquisitionFrom(record, commodity, entry.rewardedBy, crafting, itemOverride.acquisition || [], previous);
       return {
         id: entry.id,
         name: entry.name,
-        category: record?.type_label || record?.type || entry.category,
-        descriptionZh: cleanPublicDescription(itemOverride.descriptionZh || record?.description),
+        category: record?.type_label || record?.type || (sameVehicle && previous.category) || entry.category,
+        descriptionZh,
         imagePath,
         imageSourceUrl,
         imageKind,
@@ -331,7 +408,8 @@ export async function buildItemIndex({ trades, localization, cacheDir, wikiImage
         sourceGameVersion: record?.version || null,
         isLootable: Boolean(record?.is_lootable),
         isCraftable: Boolean(record?.is_craftable),
-        acquisition: acquisitionFrom(record, commodity, entry.rewardedBy, crafting, itemOverride.acquisition || []),
+        ...(acquisition.some(method => method.type === "mission") && record?.uuid && { missionItemId: record.uuid }),
+        acquisition,
         crafting,
         requiredBy: entry.requiredBy,
         rewardedBy: entry.rewardedBy,

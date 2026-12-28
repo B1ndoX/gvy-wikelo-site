@@ -39,6 +39,14 @@ function network() {
 }
 
 describe("bounded image discovery policy", () => {
+  it("keeps checking all missing images when successive runners have no cache", () => {
+    const items = Array.from({ length: 15 }, (_, n) => item("photo-" + n));
+    const seen = new Set<string>();
+    for (let i = 0; i < 4; i++) {
+      for (const row of imageQueue(items, {}, LIVE, [], now + i * 6 * 3600_000)) seen.add(row.item.id);
+    }
+    expect(seen.size).toBe(items.length);
+  });
   it("only queues missing physical items, not blueprints, exact/AI/community/reference images", () => {
     const missing = item();
     const items = [missing, { ...item("bp_reward_x"), category: "blueprint" }, ...["exact", "ai_redraw", "community", "base_model"].map(kind => ({ ...item(kind), imagePath: "/existing.webp", imageKind: kind }))];
@@ -73,6 +81,26 @@ describe("bounded image discovery policy", () => {
     expect(exactImageRecord(item(), { ...record(), version: "4.11.0-LIVE.1" }, LIVE)).toBe(false);
     for (const version of ["4.11.0-PTU.1", "4.11.0-EPTU.1", "4.11.0", "LIVE.1 PTU"]) expect(exactImageRecord(item(), { ...record(), version })).toBe(false);
   });
+  it("routes localized vehicle labels by the LIVE line-item ID without changing the item or trusting a foreign URL", async () => {
+    const vehicles = [
+      { ...item("argo_atls_ikti"), category: "地面" },
+      { ...item("rsi_polaris_collector_military"), category: "打击" },
+      { ...item("rsi_zeus_cl_collector_indust"), category: "运输船" },
+    ];
+    const material = { ...item("ore"), category: "地面", sourceUrl: "https://example.org/vehicles/ore" };
+    const fetch = vi.fn(async (input: string) => Response.json({ data: { ...record(new URL(input).pathname.split("/").pop()), images: [] } }));
+    vi.stubGlobal("fetch", fetch);
+    const result = await fillMissingImages({ items: [...vehicles, material], vehicleIds: new Set(vehicles.map(v => v.id)),
+      mapping: mapping(), gameVersion: LIVE, now });
+    expect(result.changed).toBe(false);
+    expect(fetch.mock.calls.map(([url]) => new URL(url).pathname)).toEqual([
+      "/api/vehicles/argo_atls_ikti", "/api/items/ore", "/api/vehicles/rsi_polaris_collector_military", "/api/vehicles/rsi_zeus_cl_collector_indust",
+    ]);
+    fetch.mockClear();
+    await fillMissingImages({ items: [{ ...vehicles[0], sourceUrl: "https://api.star-citizen.wiki/vehicles/argo-atls-ikti" },
+      { ...vehicles[1], category: "vehicle" }], mapping: mapping(), gameVersion: LIVE, now });
+    expect(fetch.mock.calls.map(([url]) => new URL(url).pathname)).toEqual(["/api/vehicles/argo_atls_ikti", "/api/vehicles/rsi_polaris_collector_military"]);
+  });
   it("prefers original URLs, ignores API order/cache parameters and excludes placeholders/untrusted hosts", () => {
     const entries = [record().images[0], { original_url: `${url}?new#x` }, { thumbnail_url: "https://media.starcitizen.tools/Placeholderv2.png" }];
     expect(imageCandidates({ images: entries })).toEqual(imageCandidates({ images: [...entries].reverse() }));
@@ -94,6 +122,14 @@ describe("bounded image discovery policy", () => {
     await fillMissingImages({ items: [item()], mapping: { ...mapping(), rejectedImages: rules }, gameVersion: LIVE,
       projectRoot: await temporary(), lookup: async () => ({ ...record(), images: [{ thumbnail_url: thumb }] }), download });
     expect(download).not.toHaveBeenCalled();
+  });
+  it("skips rejected originals before counting the three allowed attempts", async () => {
+    const images = Array.from({ length: 7 }, (_, i) => ({ original_url: url.replace("Arms", "Arms" + i) }));
+    const rejectedImages = images.slice(0, 3).map(image => ({ id: item().id, sourceUrl: image.original_url }));
+    const download = vi.fn(async (_url: string) => { throw new Error("unavailable"); });
+    await fillMissingImages({ items: [item()], mapping: { ...mapping(), rejectedImages }, gameVersion: LIVE,
+      lookup: async () => ({ ...record(), images }), download });
+    expect(download.mock.calls.map(([url]) => url)).toEqual(images.slice(3, 6).map(image => image.original_url));
   });
 });
 

@@ -275,7 +275,7 @@ main { padding: 0 clamp(12px, 1.6vw, 28px) 18px; }
 .trade-card-image { width: 100%; height: 100%; max-width: 100%; max-height: 100%; display: block; object-fit: contain; }
 .reference-badge { position: absolute; left: 6px; bottom: 6px; padding: 3px 6px; border: 1px solid rgba(226,178,77,.4); border-radius: 4px; background: rgba(6,15,20,.9); color: #e7c879; font-size: 9px; line-height: 1; white-space: nowrap; }
 .reference-badge.community { border-color: rgba(67, 210, 235, .45); color: #8fe9f7; }
-.image-placeholder { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 7px; color: #56717c; }
+.classified-image .image-placeholder, .entry-image.image-placeholder { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 7px; color: #56717c; text-align: center; }
 .image-placeholder svg { width: 28%; height: 28%; }
 .image-placeholder small { color: #6f858d; font-size: 10px; font-weight: 550; }
 .entry-image.image-placeholder small { display: none; }

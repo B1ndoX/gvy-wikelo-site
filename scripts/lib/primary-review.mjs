@@ -87,8 +87,12 @@ export async function reviewPrimaryTrades(manifest, stableTrades, cachedReview, 
   const bundle = await fetchBundle(manifest.primaryBundleUrl, { timeoutMs: 120_000, retries: 3, allowStaleCache: false });
   if (bundle.fromCache) throw new Error("Primary review must not accept stale source data");
   const publication = manifest.primaryPublication;
-  if (publication.etag && bundle.etag !== publication.etag) throw new Error(`Primary publication changed between HEAD and GET; retry review (HEAD ETag ${JSON.stringify(publication.etag)}, GET ETag ${JSON.stringify(bundle.etag)})`);
-  if (!publication.etag && publication.lastModified && Date.parse(bundle.lastModified || "") !== Date.parse(publication.lastModified)) throw new Error("Primary publication changed during review");
+  const changedETag = publication.etag && bundle.etag !== publication.etag;
+  if (changedETag || (!publication.etag && publication.lastModified && Date.parse(bundle.lastModified || "") !== Date.parse(publication.lastModified))) {
+    const error = new Error(changedETag ? "Primary publication changed between HEAD and GET" : "Primary publication changed during review");
+    error.code = "PUBLICATION_CHANGED";
+    throw error;
+  }
   const raw = parseAssignedLiteralBySourceLabel(bundle.text, sourceLabel, "trades");
   const incoming = normalizeTrades({ dumperData: raw, secondaryTrades: [], localization: { entries: new Map() }, gameVersion: manifest.remoteVersion, fetchedAt: manifest.checkedAt });
   const fingerprint = primaryTradeFingerprint(incoming);
@@ -97,4 +101,21 @@ export async function reviewPrimaryTrades(manifest, stableTrades, cachedReview, 
     primaryTradesChanged, primaryBundleRead: true, primaryReviewCacheHit: false, primarySourceFingerprint: fingerprint,
     review: !primaryTradesChanged && publication.cacheable ? { schemaVersion: 1, key: manifest.primaryReviewKey, sourceFingerprint: fingerprint, appliedFingerprint: applied } : null,
   };
+}
+
+// Never pair a fresh body or its checkpoint with an obsolete manifest/cache
+// key. Retry a publication race once only, with the same LIVE and NAS input.
+export async function reviewWithManifestRetry(manifest, trades, cached, inspect, fetchBundle) {
+  try {
+    return await reviewPrimaryTrades(manifest, trades, cached, fetchBundle);
+  } catch (error) {
+    if (error.code !== "PUBLICATION_CHANGED") throw error;
+    console.warn("Primary publication changed; retrying once from a fresh manifest");
+    const fresh = await inspect();
+    if (fresh.remoteVersion !== manifest.remoteVersion || fresh.localizationSha256 !== manifest.localizationSha256) {
+      throw new Error("LIVE or localization changed during review; retry with fresh inputs");
+    }
+    const result = await reviewPrimaryTrades(fresh, trades, null, fetchBundle);
+    return { ...result, review: null, publicationRetried: true };
+  }
 }

@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv from "ajv/dist/2020.js";
 import { blockingRefreshReasons, detectDataAnomalies } from "./lib/anomalies.mjs";
-import { detectSupplementRegressions, localizationGaps } from "./lib/content-policy.mjs";
+import { detectSupplementRegressions, localizationGaps, pendingRecipes } from "./lib/content-policy.mjs";
 import { buildItemIndex, loadWikiImages } from "./lib/enrich.mjs";
 import { fetchJson, fetchText } from "./lib/http.mjs";
 import { fillMissingImages, imageOnlyDocuments, inspectImage } from "./lib/image-refresh.mjs";
@@ -16,7 +16,9 @@ import { parseAssignedLiteral, parseAssignedLiteralBySourceLabel } from "./lib/p
 import { assertPrimaryRefresh, primaryBundleUrl } from "./lib/primary-review.mjs";
 import { preserveSemanticallyUnchangedEntities, semanticChangeSummary, semanticFingerprint } from "./lib/semantic-fingerprint.mjs";
 import { assertStableDataset, comparePatch, anomalyBaselineForVersion, buildStableVersionDataset, mergeVersionDatasets } from "./lib/version-datasets.mjs";
-import { acceptableLive, versionFromHtml } from "./lib/version.mjs";
+import { acceptableLive, sameLive, versionFromHtml } from "./lib/version.mjs";
+import { reviewSupplements, supplementQueue } from "./lib/supplement-review.mjs";
+import { reviewLinks } from "./lib/blueprint-links.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generatedDir = path.join(projectRoot, "src/data/generated");
@@ -101,6 +103,18 @@ async function reportOlderBackups() {
   }
 }
 
+async function readOverrides() {
+  const overrides = await readJson(path.join(projectRoot, "data/source-snapshots/item-acquisition-overrides.json"));
+  const audit = await readJson(path.join(projectRoot, "data/source-snapshots/item-acquisition-audit.json"));
+  return { ...overrides.items, ...audit.items };
+}
+
+async function currentWikiVersion() {
+  const health = await fetchJson(`${sources.api}/api/game-versions/default`, { timeoutMs: 10_000, retries: 2 });
+  const info = health.data?.data;
+  return info?.code || info?.version || info?.name || null;
+}
+
 async function main() {
   await mkdir(generatedDir, { recursive: true });
   const previousTrades = await readJson(path.join(generatedDir, "trades.json"));
@@ -140,15 +154,12 @@ async function main() {
   const apiItemImages = await loadWikiImages(path.join(projectRoot, "data/source-snapshots/api-item-images.json"));
   wikiItemImages.items = [...wikiItemImages.items, ...apiItemImages.items, ...aiRedrawItemImages.items];
   const imagePolicy = await readJson(automaticImagePath, {});
-  const acquisitionOverrides = await readJson(path.join(projectRoot, "data/source-snapshots/item-acquisition-overrides.json"), { items: {} });
-  const acquisitionAudit = await readJson(path.join(projectRoot, "data/source-snapshots/item-acquisition-audit.json"), { items: {} });
-  acquisitionOverrides.items = { ...acquisitionOverrides.items, ...acquisitionAudit.items };
+  const acquisitionOverrides = await readOverrides();
 
   let apiStatus = "ok";
   let apiVersion = null;
   try {
-    const health = await fetchJson(`${sources.api}/api/game-versions/default`, { cacheDir, allowStaleCache: false });
-    apiVersion = health.data?.data?.code || health.data?.data?.version || health.data?.data?.name || null;
+    apiVersion = await currentWikiVersion();
     if (!acceptableLive(apiVersion, gameVersion)) apiStatus = "partial";
   } catch {
     apiStatus = "partial";
@@ -179,7 +190,12 @@ async function main() {
     // Cloudflare may require a normal browser. Never bypass it; retain the inspected snapshot.
   }
 
-  const enrichedItems = await buildItemIndex({ trades, localization: official, cacheDir, wikiImages, wikiItemImages, acquisitionOverrides: acquisitionOverrides.items, previousItems: previousItems?.items, imageRejections: imagePolicy.rejectedImages });
+  const verifiedUnlocks = new Set();
+  const enrichedItems = await buildItemIndex({ trades, localization: official, wikiImages, wikiItemImages,
+    acquisitionOverrides, previousItems: previousItems?.items, imageRejections: imagePolicy.rejectedImages, verifiedUnlocks });
+  // Check fresh provenance before reusing unchanged records with older stamps.
+  const pendingCraftingIds = pendingRecipes(trades, enrichedItems, gameVersion);
+  if (pendingCraftingIds.length) console.warn("Pending LIVE recipes:", pendingCraftingIds);
   const items = preserveSemanticallyUnchangedEntities(previousItems?.items, enrichedItems);
   const localizationWarnings = localizationGaps(trades, items);
   if (localizationWarnings.length) console.warn(JSON.stringify({ localizationWarnings }));
@@ -208,7 +224,8 @@ async function main() {
   const anomalyBaseline = anomalyBaselineForVersion(previousVersionedData?.datasets ?? [], previousTrades, gameVersion);
   const anomalies = [
     ...detectDataAnomalies({ previousTrades: anomalyBaseline, trades, gameVersion }),
-    ...detectSupplementRegressions({ previousTrades: previousTrades?.trades, previousItems: previousItems?.items, trades, items }),
+    ...detectSupplementRegressions({ previousTrades: previousTrades?.trades, previousItems: previousItems?.items,
+      previousMetadata, trades, items: enrichedItems, verifiedUnlocks }),
   ];
   const refreshBlockers = blockingRefreshReasons(anomalies, sourceStatus);
   if (refreshBlockers.length) throw new Error(`Stable-data replacement blocked: ${refreshBlockers.join("; ")}`);
@@ -228,7 +245,7 @@ async function main() {
     || changeSummary.trades.removed > 0;
   const persistedTradeDocument = !tradeDataChanged && previousTrades?.trades?.length
     ? previousTrades
-    : tradeDocument;
+    : { ...tradeDocument, trades: changeSummary.versionChanged ? trades : preserveSemanticallyUnchangedEntities(previousTrades?.trades, trades) };
   const fallbackDatasets = previousTrades?.trades?.length && previousItems?.items?.length ? [{
     gameVersion: previousTrades.gameVersion,
     generatedAt: previousTrades.generatedAt,
@@ -236,9 +253,14 @@ async function main() {
     trades: previousTrades.trades,
     items: previousItems.items,
   }] : [];
+  // A link-only change belongs in metadata. Keep unchanged item and snapshot
+  // timestamps, including when the index catches up during a full refresh.
+  const sameItems = !changeSummary.versionChanged && previousItems?.items?.length === items.length
+    && items.every((item, i) => item === previousItems.items[i]);
+  const itemDocument = sameItems ? previousItems : { schemaVersion: "1.0.0", generatedAt: fetchedAt, items };
   const versionDatasets = mergeVersionDatasets(previousVersionedData?.datasets ?? fallbackDatasets, buildStableVersionDataset({
     gameVersion,
-    generatedAt: fetchedAt,
+    generatedAt: itemDocument.generatedAt,
     sourceStatus,
     persistedTradeDocument,
     items,
@@ -255,7 +277,7 @@ async function main() {
   }
   const versionedData = {
     schemaVersion: "1.0.0",
-    generatedAt: fetchedAt,
+    generatedAt: sameItems && !tradeDataChanged ? previousVersionedData?.generatedAt ?? itemDocument.generatedAt : fetchedAt,
     datasets: versionDatasets,
   };
 
@@ -266,7 +288,11 @@ async function main() {
       JSON.stringify(previousLocalization.entries) === JSON.stringify(candidateLocalization.entries)) {
     candidateLocalization = previousLocalization;
   }
+  const blueprintLinks = await reviewLinks({ gameVersion, items, pendingCraftingIds, previousItems: previousItems?.items },
+    previousMetadata?.blueprintLinks);
   const sourceFingerprint = semanticFingerprint({
+    blueprintLinks,
+    pendingCraftingIds,
     gameVersion,
     trades,
     items,
@@ -274,6 +300,8 @@ async function main() {
   });
   const previousSemanticFingerprint = previousTrades?.trades && previousItems?.items
     ? semanticFingerprint({
+      pendingCraftingIds: previousMetadata?.pendingCraftingIds,
+      blueprintLinks: previousMetadata?.blueprintLinks,
       gameVersion: previousTrades.gameVersion,
       trades: previousTrades.trades,
       items: previousItems.items,
@@ -281,6 +309,8 @@ async function main() {
     })
     : null;
   const metadata = {
+    blueprintLinks,
+    pendingCraftingIds,
     gameVersion,
     availableVersions: versionDatasets.map((dataset) => dataset.gameVersion),
     generatedAt: fetchedAt,
@@ -296,7 +326,6 @@ async function main() {
     sourceFingerprint,
   };
 
-  const itemDocument = { schemaVersion: "1.0.0", generatedAt: fetchedAt, items };
   assertStableDataset({ tradeDocument: persistedTradeDocument, itemDocument, metadata, localization: candidateLocalization, versionedData });
   if (previousMetadata?.sourceFingerprint === sourceFingerprint && previousSemanticFingerprint === sourceFingerprint) {
     const previousStableDataset = previousTrades?.trades?.length && previousItems?.items?.length ? {
@@ -330,12 +359,12 @@ async function main() {
       console.log(JSON.stringify({
         changed: repairVersion ? ["localization.json", "versioned-data.json"] : ["versioned-data.json"],
         repaired: "versioned dataset synchronized with stable items and trades",
-        ...previousMetadata,
+        ...previousMetadata, blueprintLinks: undefined,
       }, null, 2));
       return;
     }
     await reportOlderBackups();
-    console.log(JSON.stringify({ changed: repairVersion ? ["localization.json"] : [], unchanged: !repairVersion, ...previousMetadata }, null, 2));
+    console.log(JSON.stringify({ changed: repairVersion ? ["localization.json"] : [], unchanged: !repairVersion, ...previousMetadata, blueprintLinks: undefined }, null, 2));
     return;
   }
 
@@ -348,7 +377,35 @@ async function main() {
   if (await writeJsonAtomically(path.join(generatedDir, "localization.json"), candidateLocalization)) changed.push("localization.json");
   if (await writeJsonAtomically(path.join(generatedDir, "metadata.json"), metadata)) changed.push("metadata.json");
   await reportOlderBackups();
-  console.log(JSON.stringify({ changed, changeSummary, ...metadata }, null, 2));
+  console.log(JSON.stringify({ changed, changeSummary, ...metadata, blueprintLinks: undefined }, null, 2));
+}
+
+async function refreshSupplements(baseline) {
+  const { metadata, itemDocument: { items }, tradeDocument: { gameVersion } } = baseline;
+  const file = path.join(projectRoot, ".cache/image-refresh/supplements.json");
+  const { batch, attempts } = supplementQueue({ items, metadata, trades: baseline.tradeDocument.trades, state: await readJson(file, {}) });
+  let official;
+  if (batch.length) {
+    const wikiVersion = await currentWikiVersion().catch(error => console.warn("Wiki unavailable:", String(error)));
+    if (sameLive(wikiVersion, gameVersion)) {
+      official = await loadRefreshLocalization();
+      assertLocalizationSeries(official.entries, gameVersion);
+      setOfficialLocationSource(official.entries);
+    } else {
+      console.warn("Wiki not on target LIVE; retaining supplements:", wikiVersion, gameVersion);
+    }
+  }
+  const result = await reviewSupplements({ baseline, batch: official ? batch : [], attempts, localization: official,
+    acquisitionOverrides: await readOverrides(), checkLinks: reviewLinks });
+  console.log(JSON.stringify({ supplementReview: result.outcomes, changed: Boolean(result.documents) }));
+  if (result.documents) {
+    await backupStableData();
+    await writeJsonAtomically(path.join(generatedDir, "items.json"), result.documents.itemDocument);
+    await writeJsonAtomically(path.join(generatedDir, "versioned-data.json"), result.documents.versionedData);
+    await writeJsonAtomically(path.join(generatedDir, "metadata.json"), result.documents.metadata);
+    Object.assign(baseline, result.documents);
+  }
+  await writeJsonAtomically(file, result.state);
 }
 
 async function refreshImages() {
@@ -363,11 +420,14 @@ async function refreshImages() {
   if ((expectedIndex >= 0 && !expectedVersion) || (expectedVersion && expectedVersion !== tradeDocument?.gameVersion)) throw new Error("Image refresh LIVE version changed; retry the normal data check");
   if (!mapping || mapping.schemaVersion !== "1.0.0" || !Array.isArray(mapping.items) || !Array.isArray(mapping.reviewItemIds)) throw new Error("Invalid automatic image mapping");
   // Validate the stable baseline before requesting media, even on no-op runs.
-  imageOnlyDocuments({ tradeDocument, itemDocument, metadata, localization, versionedData, items: itemDocument.items, generatedAt: metadata.generatedAt });
-  const result = await fillMissingImages({ items: itemDocument.items, gameVersion: tradeDocument.gameVersion, projectRoot, cacheDir, mapping, state });
+  const baseline = { tradeDocument, itemDocument, metadata, localization, versionedData };
+  assertStableDataset(baseline);
+  if (process.argv.includes("--supplements")) await refreshSupplements(baseline);
+  const vehicleIds = new Set(tradeDocument.trades.flatMap(t => [...t.requirements, ...t.rewards].filter(r => r.category === "vehicle").map(r => r.id)));
+  const result = await fillMissingImages({ items: baseline.itemDocument.items, gameVersion: tradeDocument.gameVersion, projectRoot, cacheDir, mapping, state, vehicleIds });
   if (result.changed) {
-    const documents = imageOnlyDocuments({ tradeDocument, itemDocument, metadata, localization, versionedData, items: result.items, generatedAt: new Date().toISOString() });
-    const regressions = detectSupplementRegressions({ previousTrades: tradeDocument.trades, previousItems: itemDocument.items, trades: tradeDocument.trades, items: result.items });
+    const documents = imageOnlyDocuments({ ...baseline, items: result.items, generatedAt: new Date().toISOString() });
+    const regressions = detectSupplementRegressions({ previousTrades: tradeDocument.trades, previousItems: baseline.itemDocument.items, trades: tradeDocument.trades, items: result.items });
     if (regressions.length) throw new Error(`Image update blocked: ${regressions.join("; ")}`);
     await backupStableData();
     await writeJsonAtomically(automaticImagePath, result.mapping);
@@ -388,7 +448,7 @@ async function refreshImages() {
 }
 
 async function run() {
-  if (!process.argv.includes("--images-only")) await main();
+  if (!process.argv.includes("--images-only") && !process.argv.includes("--supplements")) await main();
   await refreshImages();
 }
 

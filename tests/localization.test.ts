@@ -111,6 +111,71 @@ describe("official localization parser", () => {
     expect(resolver({ debugName: "TheCollector_GMNI_LMG", title: "Big Style LMG" }).zh).toBe("大风格轻机枪");
     expect(resolver({ debugName: "TheCollector_GreyHeavyCombatArmour", title: "Monolith Armor Very Smooth" }).localizationSource).toBe("english_fallback");
   });
+
+  it("matches complete recipe IDs in Chinese-only and enhanced packages without a per-release alias", () => {
+    const cases = [
+      ["IroncladAssault", "Ironclad Fight Better", "铁甲打得更狠"],
+      ["IroncladBase", "Ironclad Work Harder", "铁甲更卖力"],
+      ["Pitbull", "Pitbull No Bark", "斗牛犬不叫了"],
+      ["Starlite", "Starlite Shine Brighter", "星光更闪亮"],
+      ["Tiburon", "Tiburon? You want?", "狂鲨？你要吗？"],
+      ["Future_Mk2", "Future Deal", "未来交易"],
+    ];
+    const entries = parseOfficialLocalizationText([
+      ...cases.map(([suffix, , zh]) => `TheCollector_Recipes_Title_${suffix},P=${zh}\\n[兑换 - 测试] <EM3>100 REP</EM3>`),
+      "TheCollector_Recipes_Title_Future_Armor=新护甲",
+    ].join("\n"));
+    const resolver = buildContractLocalizationResolver({ entries });
+    for (const [suffix, title, zh] of cases) {
+      const trade = { category: "vehicle", debugName: `TheCollector_Vehicle_${suffix.toUpperCase()}`, title };
+      expect(resolver(trade)).toEqual({
+        zh, en: title, localizationSource: "official_global_ini", key: `TheCollector_Recipes_Title_${suffix},P`,
+      });
+    }
+    expect(resolver({ category: "gear", debugName: "TheCollector_Future_Armor", title: "New Armor" }).zh).toBe("新护甲");
+  });
+
+  it("rejects approximate, cross-category and ambiguous recipe identities, preserving reviewed aliases", () => {
+    const entries = parseOfficialLocalizationText([
+      "TheCollector_Recipes_Title_Mk2=新型号",
+      "TheCollector_Recipes_Title_GMNI_LMG=已核验的武器",
+      "TheCollector_Recipes_Title_Polaris=错误同名项",
+      "TheCollector_Menu_Title_PolarisShip=北极星交易",
+      "TheCollector_Recipes_Title_Conflict=新交易",
+      "TheCollector_Ships_Conflict_Title=另一笔交易",
+      "TheCollector_Recipes_Title_Bad=未知<EM3>标签</EM3>",
+      "TheCollector_Recipes_Title_Other=其他交易\\nSame English",
+      "TheCollector_Another_Title=另一笔交易\\nSame English",
+      "TheCollector_Recipes_Title_English=英文匹配交易\\nUnique English",
+    ].join("\n"));
+    const resolver = buildContractLocalizationResolver({ entries });
+    const vehicle = (suffix: string, title = "New task") => ({ category: "vehicle", debugName: `TheCollector_Vehicle_${suffix}`, title });
+    for (const trade of [
+      vehicle("Mk"), vehicle("Mk_2"), vehicle("Small_Mk2"), vehicle("Mk2(variant)"),
+      vehicle("GMNI_LMG"), vehicle("Conflict"), vehicle("Bad"), vehicle("Other", "Same English"),
+      vehicle("Mk2", "Unique English"), { ...vehicle("Mk2"), category: "gear" },
+    ]) {
+      expect(resolver(trade)).toEqual({ zh: null, en: trade.title, localizationSource: "english_fallback", key: null });
+    }
+    expect(resolver(vehicle("Polaris")).zh).toBe("北极星交易");
+    expect(resolver(vehicle("Unmapped", "Unique English")).zh).toBe("英文匹配交易");
+  });
+
+  it("uses the official generic blueprint label only for a matching collector-material pool, not its ingredient", () => {
+    const localization = { entries: parseOfficialLocalizationText([
+      "Blueprints=蓝图",
+      "item_Name_Carryable_2H_SQ_CollectorMaterial_003=超材料测试 #173",
+    ].join("\n")) };
+    for (const id of ["001", "002", "003", "006", "099"]) {
+      expect(resolveEntityLocalization(localization, `bp_reward_collectormaterial_${id}`, "Blueprint")).toEqual({
+        zh: "蓝图", en: "Blueprint", localizationSource: "official_global_ini",
+      });
+    }
+    const unrelated = { entries: parseOfficialLocalizationText("item_Name_Decoy=其他蓝图\\nBlueprint") };
+    expect(resolveEntityLocalization(unrelated, "bp_reward_collectormaterial_003", "Blueprint").zh).toBeNull();
+    expect(resolveEntityLocalization(localization, "bp_reward_collectormaterial_003", "Other Reward").zh).toBeNull();
+    expect(resolveEntityLocalization(localization, "bp_reward_collectormaterial_003_extra", "Blueprint").zh).toBeNull();
+  });
   it("retains reviewed special-vehicle identities when official entries lose their English suffix", () => {
     const cases = [
       ["misc_fortune_collector_industrial", "TheCollector_ShipMod_MISC_Fortune_VehicleName", "MISC Fortune Wikelo Special", "武藏 财运 维克洛特别版"],

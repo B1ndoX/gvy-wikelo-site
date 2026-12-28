@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import fixtureData from "./fixtures/dumper.json";
 import { normalizeTrades } from "../scripts/lib/normalize.mjs";
 import { fetchText } from "../scripts/lib/http.mjs";
-import { assertPrimaryRefresh, primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewPrimaryTrades } from "../scripts/lib/primary-review.mjs";
+import { assertPrimaryRefresh, primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewPrimaryTrades, reviewWithManifestRetry } from "../scripts/lib/primary-review.mjs";
 
 const version = "4.10.2 LIVE.12913470";
 const fixture = () => JSON.parse(JSON.stringify(fixtureData));
@@ -15,6 +15,22 @@ const manifest = (trades = normalized(), suffix = "one") => {
 const reader = (m = manifest(), raw = fixture()) => vi.fn(async () => ({ text: bundle(raw), fromCache: false, etag: m.primaryPublication.etag }));
 
 describe("same LIVE primary recipe review", () => {
+  it("restarts a raced publication once and never marks the original cache key reviewed", async () => {
+    const stable = normalized(), m = manifest(stable), fresh = manifest(stable, "two");
+    const inspect = vi.fn(async () => fresh);
+    const read = reader(fresh);
+    await expect(reviewWithManifestRetry(m, stable, null, inspect, read))
+      .resolves.toMatchObject({ primaryTradesChanged: false, publicationRetried: true, review: null });
+    expect(inspect).toHaveBeenCalledTimes(1);
+    expect(read).toHaveBeenCalledTimes(2);
+    const changing = reader(manifest(stable, "third"));
+    await expect(reviewWithManifestRetry(m, stable, null, inspect, changing)).rejects.toThrow(/changed between/);
+    expect(changing).toHaveBeenCalledTimes(2);
+    for (const changed of [{ remoteVersion: "5.1.0 LIVE.2" }, { localizationSha256: "changed" }]) {
+      await expect(reviewWithManifestRetry(m, stable, null, async () => ({ ...fresh, ...changed }), reader(fresh)))
+        .rejects.toThrow(/fresh inputs/);
+    }
+  });
   it("ignores ordering, whitespace, extraction times, Chinese names and derived source status", async () => {
     const stable = normalized();
     const reordered = JSON.parse(JSON.stringify(stable));

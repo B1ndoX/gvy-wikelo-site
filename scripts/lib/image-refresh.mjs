@@ -5,6 +5,7 @@ import { fetchJson, sha256 } from "./http.mjs";
 import { semanticFingerprint } from "./semantic-fingerprint.mjs";
 import { assertStableDataset } from "./version-datasets.mjs";
 import { acceptableLive } from "./version.mjs";
+import { rotateUncached } from "./content-policy.mjs";
 
 const API = "https://api.star-citizen.wiki/api";
 export const IMAGE_BATCH_SIZE = 4;
@@ -43,7 +44,7 @@ function mediaKey(value) {
   return pathname.replace(/^\/thumb(\/[^/]+\/[^/]+\/[^/]+)\/[^/]+$/, "$1");
 }
 
-export function imageCandidates(record) {
+export function imageCandidates(record, item, rejectedImages) {
   const originals = [], thumbnails = [];
   for (const candidate of record?.images ?? []) {
     const original = imageUrl(candidate.original_url);
@@ -58,7 +59,7 @@ export function imageCandidates(record) {
   for (const entry of [...originals.sort((a, b) => cmp(a.url, b.url)), ...thumbnails.sort((a, b) => cmp(a.url, b.url))]) {
     if (!unique.has(entry.url)) unique.set(entry.url, entry);
   }
-  return [...unique.values()].slice(0, 3);
+  return [...unique.values()].filter(candidate => !item || !rejectedImage(item, candidate, rejectedImages)).slice(0, 3);
 }
 
 export function rejectedImage(item, candidate, rules = []) {
@@ -118,7 +119,7 @@ async function fetchImage(url) {
 
 export function imageQueue(items, state, gameVersion, reviewItemIds = [], now = Date.now()) {
   const reviews = new Set(reviewItemIds);
-  return items.filter(item => !item.id.startsWith("bp_reward_") && item.category !== "blueprint"
+  const eligible = items.filter(item => !item.id.startsWith("bp_reward_") && item.category !== "blueprint"
     && (!item.imagePath || reviews.has(item.id)))
     .map(item => ({ item, key: keyFor(item, gameVersion), reviewOnly: Boolean(item.imagePath) }))
     .filter(entry => {
@@ -130,8 +131,9 @@ export function imageQueue(items, state, gameVersion, reviewItemIds = [], now = 
         || !Number.isFinite(attempt.checkedAt) || attempt.checkedAt > now
         || now - attempt.checkedAt >= IMAGE_RETRY_MS;
     })
-    .sort((a, b) => (state?.attempts?.[a.key]?.checkedAt ?? 0) - (state?.attempts?.[b.key]?.checkedAt ?? 0) || cmp(a.item.id, b.item.id))
-    .slice(0, IMAGE_BATCH_SIZE);
+    .sort((a, b) => (state?.attempts?.[a.key]?.checkedAt ?? 0) - (state?.attempts?.[b.key]?.checkedAt ?? 0) || cmp(a.item.id, b.item.id));
+  const queue = eligible.some(entry => state?.attempts?.[entry.key]) ? eligible : rotateUncached(eligible, IMAGE_BATCH_SIZE, now);
+  return queue.slice(0, IMAGE_BATCH_SIZE);
 }
 
 export function imageOnlyDocuments({ tradeDocument, itemDocument, metadata, localization, versionedData, items, generatedAt }) {
@@ -150,13 +152,17 @@ export function imageOnlyDocuments({ tradeDocument, itemDocument, metadata, loca
     metadata: { ...metadata, generatedAt, imageCoverage: items.filter(item => item.imagePath).length / items.length,
       sourceFingerprint: items === itemDocument.items ? metadata.sourceFingerprint : semanticFingerprint({
         gameVersion: tradeDocument.gameVersion, trades: tradeDocument.trades, items, localizationDictionary: localization.entries,
+        pendingCraftingIds: metadata.pendingCraftingIds,
+        blueprintLinks: metadata.blueprintLinks,
       }) },
   };
 }
 
-async function exactRecord(item, cacheDir, gameVersion) {
+async function exactRecord(item, cacheDir, gameVersion, vehicleIds) {
   const slug = item.name.en.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const vehicle = /vehicle|ship/i.test(item.category);
+  // Enrichment may replace "vehicle" with a localized role (e.g. 运输船).
+  const vehicle = vehicleIds?.has(item.id) || /vehicle|ship/i.test(item.category)
+    || item.sourceUrl?.startsWith("https://api.star-citizen.wiki/vehicles/");
   let failure = null;
   for (const candidate of [...new Set([item.id, slug])]) {
     try {
@@ -191,7 +197,7 @@ async function saveAsset(projectRoot, image) {
   return relative;
 }
 
-export async function fillMissingImages({ items, gameVersion, projectRoot, cacheDir, state = {}, mapping,
+export async function fillMissingImages({ items, gameVersion, projectRoot, cacheDir, state = {}, mapping, vehicleIds,
   now = Date.now(), lookup = exactRecord, download = fetchImage }) {
   if (!/^\d+\.\d+\.\d+ LIVE\.\d+$/.test(gameVersion)) throw new Error("Images require an exact LIVE dataset");
   if (!state || state.schemaVersion !== "1.0.0" || !state.attempts || typeof state.attempts !== "object" || Array.isArray(state.attempts)) state = { attempts: {} };
@@ -202,11 +208,10 @@ export async function fillMissingImages({ items, gameVersion, projectRoot, cache
   for (const { item, key, reviewOnly } of queue) {
     let status = "missing", reason = null;
     try {
-      const record = await lookup(item, cacheDir, gameVersion);
+      const record = await lookup(item, cacheDir, gameVersion, vehicleIds);
       if (record && !exactImageRecord(item, record, gameVersion)) throw new Error("API identity/version mismatch");
       if (record) {
-        for (const candidate of imageCandidates(record)) {
-          if (rejectedImage(item, candidate, mapping.rejectedImages)) continue;
+        for (const candidate of imageCandidates(record, item, mapping.rejectedImages)) {
           try {
             const image = await download(candidate.url);
             const provenance = { id: item.id, pageUrl: record.web_url, imageUrl: candidate.sourceUrl,

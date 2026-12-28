@@ -57,10 +57,13 @@ export type Acquisition = {
 };
 
 export type Crafting = {
+  blueprintId?: string;
   sourceUrl: string | null;
   gameVersion: string | null;
   craftTimeSeconds: number | null;
   ingredients: Array<{
+    minQuality?: number;
+    choiceGroup?: string;
     id: string | null;
     name: LocalizedName;
     quantity: number;
@@ -93,8 +96,14 @@ export type ItemRecord = {
 };
 
 export type Metadata = {
+  blueprintLinks?: {
+    gameVersion: string;
+    items: Record<string, { blueprintId?: string; unlocks?: string[]; missions?: string[] }>;
+    missions: Record<string, { title: string; trigger?: "accept" | "complete" }>;
+  };
   gameVersion: string;
   availableVersions?: string[];
+  pendingCraftingIds?: string[];
   generatedAt: string;
   totalTrades: number;
   totalItems: number;

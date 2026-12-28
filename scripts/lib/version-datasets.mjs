@@ -29,7 +29,24 @@ export function assertStableDataset({ tradeDocument, itemDocument, metadata, loc
       || [...trade.requirements, ...trade.rewards].some(entry => !itemIds.has(entry?.id))) fail("unresolved trade or wrong version: " + trade.id);
     tradeIds.add(trade.id);
   }
-  if (metadata.sourceFingerprint !== semanticFingerprint({ gameVersion, trades, items, localizationDictionary: entries })) fail("fingerprint mismatch");
+  const { pendingCraftingIds = [] } = metadata;
+  if (!Array.isArray(pendingCraftingIds) || new Set(pendingCraftingIds).size !== pendingCraftingIds.length ||
+      pendingCraftingIds.some(id => !itemIds.has(id))) fail("invalid pending crafting IDs");
+  const { blueprintLinks } = metadata;
+  if (blueprintLinks) {
+    if (blueprintLinks.gameVersion !== gameVersion) fail("wrong blueprint index version");
+    const byId = new Map(items.map(item => [item.id, item]));
+    const uuid = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+    for (const [id, links] of Object.entries(blueprintLinks.items)) {
+      const item = byId.get(id);
+      if (!item || (links.blueprintId && (!uuid.test(links.blueprintId) || pendingCraftingIds.includes(id)
+          || (!id.startsWith("bp_reward_") && links.blueprintId !== item.crafting?.blueprintId)))) fail("invalid blueprint target: " + id);
+      for (const mid of [...links.unlocks ?? [], ...links.missions ?? []]) {
+        if (!uuid.test(mid) || !blueprintLinks.missions[mid]?.title?.trim()) fail("invalid mission target: " + id);
+      }
+    }
+  }
+  if (metadata.sourceFingerprint !== semanticFingerprint({ gameVersion, trades, items, localizationDictionary: entries, pendingCraftingIds, blueprintLinks })) fail("fingerprint mismatch");
 }
 
 export function comparePatch(left, right) {

@@ -28,7 +28,6 @@ const EXACT_REPLACEMENTS = [
   ["CenterMass - New Babbage", "中心质量 · 新巴贝奇"],
   ["Conscientious Objects - Levski", "尽职之物 · 列夫斯基"],
   ["Conscientious Levski", "尽职之物 · 列夫斯基"],
-  ["Cordry's Levski", "科德里小铺 · 列夫斯基"],
   ["Tammany and Sons", "坦姆尼父子"],
   ["Buy and Fly - Checkmate", "购后即飞 · 死局空间站"],
   ["Buy and Fly - Orbituary", "购后即飞 · 轨道讣闻站"],
@@ -144,6 +143,7 @@ const TOKEN_REPLACEMENTS = [
 export function localizeLocationText(value) {
   if (!value) return value;
   let output = String(value);
+  output = output.replace(/\bCordry's(?: - | )Levski\b/g, "科德里小铺 · 列夫斯基");
   output = output.replace(/\bSeraphim Station\b/g, "Seraphim");
   output = output.replace(/\bWeapons (?:&|and) Armor\b/g, "武器与护甲店");
   // Canonical terminal labels only; e.g. don't expand an arbitrary "Ruin".

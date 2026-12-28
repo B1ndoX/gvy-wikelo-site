@@ -20,6 +20,10 @@ describe("semantic data change detection", () => {
     const before = item("商店终端 - 犍牛原、护甲店 - MIC-L1"), after = item("商店 犍牛原、护甲店 MIC-L1");
     expect(preserveSemanticallyUnchangedEntities([before], [after])[0]).toBe(before);
     expect(semanticChangeSummary({ items: [before] }, { items: [after] }).items.modified).toBe(0);
+    const a = item("货运服务 · 列夫斯基、立方爆炸 18区 等 12 处");
+    const b = item("立方爆炸 - 18区 、货运服务 - 列夫斯基 等 12 处");
+    expect(preserveSemanticallyUnchangedEntities([a], [b])[0]).toBe(a);
+    expect(semanticChangeSummary({ items: [a] }, { items: [item("立方爆炸 - 18区、货运服务 - 列夫斯基 等 13 处")] }).items.modified).toBe(1);
     expect(semanticFingerprint({ ...input, items: [before] })).not.toBe(semanticFingerprint({ ...input, items: [after] }));
     for (const real of [item("商店 犍牛原、护甲店 MIC-L2"), item("商店 犍牛原、护甲店 MIC-L1", 55),
       item("商店 犍牛原"), item("商店 犍牛原、护甲店 MIC-L1", 56, "mission")]) {

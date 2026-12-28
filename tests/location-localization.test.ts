@@ -31,6 +31,8 @@ describe("official location localization", () => {
       .toBe("可购买地点：商店终端 - 犍牛原、商店终端 - 容善镇、商店终端 - “庭院”、商店终端 - 牧人驿站");
   });
   it("handles station parents and shop formatting variants", () => {
+    expect(localizeLocationText("Cordry's - Levski")).toBe("科德里小铺 · 列夫斯基");
+    expect(localizeLocationText("Cordry's Levski")).toBe("科德里小铺 · 列夫斯基");
     expect(localizeLocationText("Armor - Terra Gateway (Stanton)" )).toBe(`${currentLocations.Armor.zh} - 泰拉星门 (斯坦顿)`);
     expect(localizeLocationText("CenterMass New Babbage")).toBe(`${currentLocations.CenterMass.zh} 新巴贝奇`);
     expect(localizeLocationText("CenterMass - New Babbage")).toBe(`${currentLocations.CenterMass.zh} - 新巴贝奇`);

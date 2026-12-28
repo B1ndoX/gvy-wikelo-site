@@ -2,7 +2,7 @@ import { access, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { reviewedLocationExceptions } from "./lib/location-localization.mjs";
-import { supplementalAuditIssues } from "./lib/content-policy.mjs";
+import { blueprintLinks, supplementalAuditIssues } from "./lib/content-policy.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const generatedDir = path.join(projectRoot, "src/data/generated");
@@ -56,6 +56,14 @@ async function main() {
   const requirementIds = new Set(trades.flatMap((trade) => trade.requirements.map((item) => item.id)));
   const requirements = items.filter((item) => requirementIds.has(item.id));
   const { errors, warnings } = supplementalAuditIssues(trades, items, requirements);
+  const pending = new Set(metadata.pendingCraftingIds);
+  if (pending.size) warnings.push({ code: "pending-live-crafting", ids: [...pending] });
+  const links = blueprintLinks(trades);
+  const conflicts = items.filter(i => !pending.has(i.id) && !links(i).matches);
+  if (conflicts.length) errors.push({ code: "incorrect-unlock-trades", ids: conflicts.map(i => i.id) });
+  const noCover = trades.filter(t => t.status === "active" && t.rewards.length &&
+    !items.find(i => i.id === t.rewards[0].id)?.imagePath);
+  if (noCover.length) warnings.push({ code: "missing-active-cover", ids: noCover.map(t => t.id) });
 
   const malformedNames = items.filter((item) => hasUnbalancedBrackets(item.name.zh) || hasUnbalancedBrackets(item.name.en));
   if (malformedNames.length) errors.push({ code: "malformed-item-name", ids: malformedNames.map((item) => item.id) });
@@ -78,7 +86,8 @@ async function main() {
     .some((value) => PLAYER_FACING_INTERNAL_RE.test(value)));
   if (internalAcquisitionCopy.length) errors.push({ code: "internal-acquisition-copy", ids: internalAcquisitionCopy.map((item) => item.id) });
 
-  const unknownRoutes = requirements.filter((item) => item.acquisition.length === 0 || item.acquisition.some((method) => method.type === "unknown"));
+  const unknownRoutes = requirements.filter(item => !item.acquisition.some(method =>
+    method.type !== "unknown" && !(pending.has(item.id) && method.type === "craft")));
 
   const locationExceptions = items.flatMap(item => item.acquisition.flatMap(method => {
     const tokens = reviewedLocationExceptions(method.location);

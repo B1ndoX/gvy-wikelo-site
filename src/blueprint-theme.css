@@ -935,7 +935,7 @@ main {
 }
 
 .item-modal-visual .image-placeholder small {
-  max-width: 88%;
+  max-width: 100%;
   padding: 0 4px;
   color: var(--muted-soft);
   font-size: 9px;
@@ -1005,7 +1005,105 @@ main {
   background: var(--surface-hover);
 }
 
+.acquisition-heading {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.item-modal-body .acquisition-heading h3 {
+  margin: 0;
+}
+
+.blueprint-link,
+.mission-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 30px;
+  padding: 5px 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--surface-control);
+  color: var(--cyan);
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.blueprint-link:hover,
+.mission-toggle:hover {
+  border-color: var(--edge-hover);
+  background: var(--surface-hover);
+}
+
+.acquisition-heading .blueprint-link {
+  margin-left: auto;
+}
+
+.item-missions {
+  display: grid;
+  gap: 6px;
+}
+
+.item-mission {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.item-mission:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.mission-toggle {
+  justify-self: start;
+}
+
+.crafting-ingredients > .ingredient-group {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+}
+
+.ingredient-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.ingredient-line + .ingredient-line {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+}
+
+.ingredient-group > small,
+.ingredient-group .ingredient-quality {
+  color: var(--cyan);
+  font-weight: 650;
+}
+
+@media (max-width: 369px) {
+  .item-mission {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .item-mission .blueprint-link {
+    justify-self: end;
+  }
+}
+
 .crafting-unlock-trade {
+  min-width: 0;
   background: var(--surface-control);
   box-shadow: var(--shadow-control);
 }

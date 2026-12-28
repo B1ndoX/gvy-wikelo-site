@@ -77,7 +77,7 @@ jobs:
         run: npm run check:live-version -- --review-primary --github-output
 
       - name: Remember a verified unchanged primary publication
-        if: steps.primary_review.outcome == 'success' && steps.primary_review.outputs.primary_changed == 'false' && steps.live_version.outputs.primary_cacheable == 'true' && steps.primary_cache.outputs.cache-hit != 'true' && !inputs.force_refresh
+        if: steps.primary_review.outcome == 'success' && steps.primary_review.outputs.primary_changed == 'false' && steps.primary_review.outputs.publication_retried != 'true' && steps.live_version.outputs.primary_cacheable == 'true' && steps.primary_cache.outputs.cache-hit != 'true' && !inputs.force_refresh
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
@@ -120,20 +120,13 @@ jobs:
           GVY_LOCALIZATION_COMMIT: ${{ steps.live_version.outputs.localization_commit }}
         run: npm run refresh:data:publish-check
 
-      - name: Retry missing images without a full data refresh
+      - name: Review supplements and retry images without a full data refresh
         id: image_refresh
         if: steps.refresh_data.outcome == 'skipped'
         env:
           REMOTE_LIVE_VERSION: ${{ steps.live_version.outputs.remote_version }}
-        run: node scripts/refresh-data.mjs --images-only --expected-live-version "$REMOTE_LIVE_VERSION"
-
-      - name: Remember bounded image retry cooldowns
-        if: ${{ always() && (steps.refresh_data.outcome == 'success' || steps.image_refresh.outcome == 'success') }}
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: .cache/image-refresh/
-          key: wikelo-images-v1-${{ hashFiles('scripts/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          GVY_LOCALIZATION_COMMIT: ${{ steps.live_version.outputs.localization_commit }}
+        run: node scripts/refresh-data.mjs --supplements --expected-live-version "$REMOTE_LIVE_VERSION"
 
       - name: Detect material candidate changes
         id: candidate
@@ -189,6 +182,15 @@ jobs:
           # Same verified base; never rebase a candidate onto untested code.
           git push origin HEAD:main
 
+      # Do not cool down an unpublished candidate after a gate or push failed.
+      - name: Remember bounded image retry cooldowns
+        if: success() && github.ref == 'refs/heads/main' && (steps.refresh_data.outcome == 'success' || steps.image_refresh.outcome == 'success')
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/image-refresh/
+          key: wikelo-images-v1-${{ hashFiles('scripts/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+
       - name: Mark a no-op input as reviewed without a production commit
         if: success() && steps.refresh_data.outcome == 'success' && steps.candidate.outputs.changed != 'true' && steps.localization_review.outcome == 'success' && steps.localization_review.outputs.cache-hit != 'true' && !inputs.force_refresh
         id: localization_marker
@@ -203,8 +205,8 @@ jobs:
           path: .cache/localization-reviewed
           key: ${{ steps.localization_review.outputs.cache-primary-key }}
 
-      # Unchanged LIVE/recipes/localization only retry up to four eligible
-      # missing physical images, with a 24h per-entity cooldown. No discoveries
+      # Unchanged inputs rotate up to 12 supplements and four eligible
+      # missing physical images. No discoveries
       # means no production diff/build/commit; cache timestamps stay off main.
       # Full refreshes update repository data for EdgeOne's connected build.
       # It intentionally contains no GitHub Pages action or Pages configuration.

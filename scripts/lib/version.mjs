@@ -15,6 +15,11 @@ export function acceptableLive(version, ceiling) {
     && (!ceiling || !isVersionOlder(ceiling, version));
 }
 
+export function sameLive(left, right) {
+  return acceptableLive(left) && acceptableLive(right)
+    && left.toUpperCase().replace("-", " ") === right.toUpperCase().replace("-", " ");
+}
+
 export function isVersionOlder(next, previous) {
   const a = semanticPatch(next);
   const b = semanticPatch(previous);
