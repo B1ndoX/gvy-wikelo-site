@@ -59,6 +59,7 @@ React + TypeScript + Vite 构建静态前端，生产不需要常驻 Node 服务
 | [SC Market API](https://api.sc-market.space/docs) | 版本、物品、蓝图/制作二次校验 | 公开游戏数据 API，玩家挂单价格不写固定兑换 |
 | UEX、RSI Community Hub、公开社区、用户实图 | 人工名称/图片二次核对 | 可核验页面/原图和离线来源记录，不进入自动猜图/配方判定 |
 | 官方简中 | 可靠名称、制作材料和地点 | NAS 原件或本仓固定 commit 输入，见下文 |
+| [蓝图站公开索引](https://lantu.gvyvoyagers.vip/data/blueprint-index.json) | 只判定可直达的制作页和任务框 | [blueprint-links.mjs](scripts/lib/blueprint-links.mjs) 在完整刷新或增量复查时读取一次，不在用户打开本站时请求 |
 
 交易含稳定 ID、中英文名、类别、精确 LIVE、状态、声望、站点、完整需求/奖励及来源冲突；单位依 Schema 仅为 x、SCU、套、件，多奖励/蓝图不截断。物品含 `imagePath/imageSourceUrl/imageKind`、`acquisition[]`、`crafting`、`requiredBy[]/rewardedBy[]`。校验状态 verified / single_source / conflict / pending，原始冲突不丢弃；无逐合同站点绑定时为 missing。
 
@@ -68,9 +69,12 @@ React + TypeScript + Vite 构建静态前端，生产不需要常驻 Node 服务
 2. 同 LIVE 未知/变化 bundle 由 [primary-review.mjs](scripts/lib/primary-review.mjs) 安全解析、比较配方语义；相同已审发布无需重取完整 bundle。若同轮进入全抓则核对预审指纹，不一致停止、下轮重新读取。强制或新 LIVE 没有同版预审时仍校验完整交易身份、数量与单位。汉化清单每轮刷新，短暂的 Git 连接故障有限重试，后续阶段只复用固定提交。
 3. 新 LIVE、真实配方变化、待校准汉化或显式强制进入 [refresh-data.mjs](scripts/refresh-data.mjs)。[enrich.mjs](scripts/lib/enrich.mjs) 补资料：物品/蓝图按明确身份校验，辅助 LIVE 不得超前，不据此改写主源版本。通用 items 响应若明确 `is_vehicle:true`，同一查找标识继续查询 vehicles 资源，避免把缺少载具商店的通用响应当最终结果；普通物品仍使用 items。 [anomalies.mjs](scripts/lib/anomalies.mjs)/[content-policy.mjs](scripts/lib/content-policy.mjs) 检查异常及旧资料退化。新增地点的英文原名可随有效来源先发布，待汉化项只记刷新日志和内容审计提醒；两处共用 `localizationGaps`，不把翻译覆盖率当精确 LIVE 或来源有效性。
 4. [semantic-fingerprint.mjs](scripts/lib/semantic-fingerprint.mjs) 归一化产品语义、复用未变对象；[version-datasets.mjs](scripts/lib/version-datasets.mjs) 保持唯一 LIVE 与稳定交易/物品同步。旧页面快照不同步，即使语义未变也会先备份再只修复快照。
-5. 完整刷新后或该阶段跳过时，调用同一 [image-refresh.mjs](scripts/lib/image-refresh.mjs)：每轮最多 4 件缺图实体，失败/缺图冷却 24 小时、最早检查优先；身份/精确 LIVE 变化重新排队。已有图不自动替换，蓝图不生成封面。
+5. 跳过全抓时用 [supplement-review.mjs](scripts/lib/supplement-review.mjs) 轮查实物（含仅作奖励的载具等），每轮最多 12 件；缺资料/错绑/待确认优先，24 小时冷却，普通项 7 天冷却。有两类积压时为普通项保留至少 4 个名额。Wiki 默认版本、物品与制作蓝图须对应主源精确 LIVE，任务 ID 与奖励池要一致。增量只更新来源、说明、获取与制作字段，不改合同、名称、图片或绑定。完整刷新和增量共用退化检查；`metadata.pendingCraftingIds` 持久记录待确认项，页面隐藏旧配方，未变对象的原始版本戳不是复查时间。
+   完整刷新后或限量复查后都调用 [image-refresh.mjs](scripts/lib/image-refresh.mjs)：每轮最多 4 件缺图或指定复审实体，失败/缺图冷却 24 小时、最早检查优先；身份/精确 LIVE 变化重新排队。按合同实体类别寻找载具图，先排除拒图再限量。已有图不自动替换，蓝图不生成封面。两种队列无缓存时按时段轮换，云端只在主分支整轮成功后保存冷却。
 6. 新图仅取 API 声明的 `https://media.starcitizen.tools`，原图优先，最多 3 个 URL；PNG/JPEG/WebP 签名/MIME与实际解码、短边≥96、长边≥256、比例≤8:1、≤12MiB/1600万像素，拒绝空白/透明/占位/重定向。`sharp` 仅在 Node 端解码，保存原字节与内容哈希路径，不进入前端 bundle。
 7. 写前备份稳定数据/自动图来源，逐文件 `.next` 原子替换，并非数据库多文件事务。完整刷新绑定清单精确版本。main 安装前和推送前核对同一基线；候选统一审计/测试/Schema/构建一次，远端推进则中止，不在未测基线上重放。语义变化才提交 main→EdgeOne，无候选不构建/提交/部署。
+
+即使物品复查队列为空，仍检查蓝图目标。制作校验蓝图 UUID 和产物全名；奖励蓝图核对唯一池及授予合同；解锁须同时在目标来源、任务奖励池与本站关系中出现，获取须有已核验任务链接或奖励物品实体 UUID、全名及正数数量。仅保存目标编号、题名及触发方式到 `metadata.blueprintLinks`，前端组装固定域名的 `#blueprint=` 或 `#mission=`。索引异版隐藏；短时不可达/结构损坏只保留同版未变、非待确认物品的已核实目标。恢复后自动补齐。制作材料遵循来源分组与最低品质，不能把备选项叠加。
 
 [看门狗](.github/workflows/refresh-watchdog.yml) 每小时第 53 分钟只查主任务元数据；超过 8 小时无成功且无活动实例才补发原非强制任务，最多每 30 天维护非生产 `automation-heartbeat`。它与主任务同受 GitHub 调度影响，不是独立可用性保证。
 
@@ -85,6 +89,8 @@ React + TypeScript + Vite 构建静态前端，生产不需要常驻 Node 服务
 生产本机 reader 是 [localization.mjs](scripts/lib/localization.mjs) 的 `loadRefreshLocalization`，只读 `nas:/volume1/docker/starcitizen-shared-input/localization/data/localization/chinese_(simplified)/global.ini`。云端锁定本仓 `nas-localization` commit，取同 commit 的 `source.json/global.ini.gz`，验证解压长度、SHA-256、标识/系列；原始 INI 不入 main/dist。
 
 解析处理 BOM/CRLF/flags/首个等号，名称与英文身份分离；物品/合同/蓝图使用精确 ID、已核验别名或唯一英文标题。[official-location-source.mjs](scripts/lib/official-location-source.mjs) 与 [location-localization.mjs](scripts/lib/location-localization.mjs) 维护官方地点键、终端别名及残留审计。包选择和禁止猜译边界只见硬规则，不以包名/日期/固定 SHA 判包。
+
+已核验合同别名优先；新载具/装备按类别和完整标识对应 `TheCollector_Recipes_Title_*`，与已占用键、菜单或精确英文证据有冲突时保留回退。通用材料蓝图池用官方蓝图名称，不拿同号实物名代替。
 
 `Frontend_PU_Version` 只证明系列，不代表精确 build。可信旧系列可 pending/英文回退，新中文输入由原六小时任务校准；超前、PTU/EPTU、不可达或字节失败拒绝应用。测试用 `loadOfficialLocalization` 不可替代生产 reader。
 

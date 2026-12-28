@@ -50,6 +50,7 @@ npm run preview -- --host 127.0.0.1 --port 4175 --strictPort
 | `npm run refresh:data` | 完整抓取/校验，可能备份及写稳定数据，随后限量补图 |
 | `npm run refresh:data:publish-check` | **不是 dry-run**；完整刷新加强门禁，可能真实写候选、备份、图片 |
 | `node scripts/refresh-data.mjs --images-only --expected-live-version "<精确 LIVE>"` | 当前 LIVE 限量补图；成功写图/映射/生成数据，也会写冷却缓存 |
+| `node scripts/refresh-data.mjs --supplements --expected-live-version "<精确 LIVE>"` | 只在主源、汉化均已检查且无须全抓时使用；复查资料后补图，可能备份及写稳定数据。云端必须传清单固定的 GVY_LOCALIZATION_COMMIT |
 | `npm run localization:derive` | 读生产官方输入并更新派生快照，不改 NAS 原件 |
 | `npm run restore:data` | 列出已有备份；目录不存在可能报错，不建立替代来源 |
 | `npm run restore:data -- <备份目录名>` | **写入恢复**五份稳定数据、自动图映射和官方派生记录，须有恢复授权 |
@@ -64,6 +65,7 @@ npm run preview -- --host 127.0.0.1 --port 4175 --strictPort
 4. 按风险执行 `npm test`、`npm run audit:data`、`npm run lint:data`、`npm run build`、依赖审计和 `git diff --check`。已有诚实缺图/地点、大包或 Node 支持范围警告不能隐藏。
 5. 浏览器检查身份、非空、无框架错误层、控制台、截图及交互。基础视口 320×568、390×844、768×1024、1440×900、1920×1080、2560×1440；补大屏/窄屏/低矮窗口及真实 80%/100%/125% 缩放。未测真机/真实缩放须记录。
 6. 检查搜索/分类/清空、全部数量/单位、筛选方向/内滚动/键盘、空状态、交易→物品→照片逐层关闭与焦点、长内容到底、原比例/原像素、图片和白名单外链及备案。
+   涉及联动时：检查完整与增量（含空队列）、索引错版/缺失/恢复和重复输入；物品详情分别实点「查看制作蓝图」和「任务详情」，核对制作材料或已打开的任务框、原查询保留、站内跳转和无确证时无按钮。查看 `Checked blueprint links`、`Blueprint links unavailable` 与版本提示，不以链接总数代替核验。
 7. 建立明确回退标签，只提交本站必要文件；推送前再 fetch，不强推。由已有 main→EdgeOne 连接发布，不上传旧产物覆盖远端、不改 DNS/项目设置。
 8. 用正式 HTML 引用的新 JS/CSS、正确 MIME/SHA、数据语义指纹和真实浏览器验证；SPA fallback 的 200 不证明图片/新构建成功，无独立云构建编号时不编造状态或耗时。
 9. 当前状态只更新交接正文；开发/发布节点、实际测试/失败、标签和证据位置记 CHANGELOG。发布交付才核对同步干净；本地任务保留明确 dirty。
@@ -85,6 +87,8 @@ gh run view <run-id> --log
 区分自然 schedule、人工 dispatch 和看门狗补发；无候选跳过构建/提交是正常 no-op。手工触发也会改变外部状态，须有相应授权，不能为文档整理补跑或加调度。
 
 同 LIVE 复查报告配方变化后，全抓若提示 `Primary recipes changed after same-LIVE review`，说明两次读取不是同一份配方；保留已发布数据，让下一轮重新取清单。不要固定旧指纹反复重跑。若提示数量、ID、快照、自动图哈希或映射异常，核查对应源字段与同一提交的七份文件，不用重算指纹绕过校验。手动导入头像只接受完整解码的 WebP，缺失时从对应 Git 版本复核。
+
+HEAD/GET 发布标识竞争只重新读一次清单并保持 LIVE 和汉化 SHA 不变，重试结果不写入旧发布键。检查 `supplementReview`：`pending` 是当前输入证据不足，`retained` 表示触发防退化，`updated` 是待验证候选，不能据此断言已上线。结合 `pending-live-crafting`、`missing-active-cover` 和对应合同/物品 ID 区分缺资料与图片加载故障。若 Wiki 尚未追上，保留稳定资料等后续调度；不能手动删待确认标记或把冷却缓存当完成凭证。
 
 ## 故障与恢复
 
