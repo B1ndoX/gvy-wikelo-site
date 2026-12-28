@@ -1,11 +1,11 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { fetchText } from "./lib/http.mjs";
+import { fetchText, sha256 } from "./lib/http.mjs";
 import { isVersionOlder, versionFromHtml } from "./lib/version.mjs";
 import { readSyncedLocalizationManifest, loadNasOfficialLocalization } from "./lib/localization.mjs";
 import { assertLocalizationSeries } from "./lib/official-location-source.mjs";
-import { primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewWithManifestRetry } from "./lib/primary-review.mjs";
+import { assertCurrentManifest, primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewWithManifestRetry } from "./lib/primary-review.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const metadataPath = path.join(projectRoot, "src/data/generated/metadata.json");
@@ -13,11 +13,14 @@ const sourceUrl = "https://dumpers-repo.com/wikelo/";
 const reviewDir = path.join(projectRoot, ".cache/primary-source");
 const manifestPath = path.join(reviewDir, "manifest.json");
 const reviewedPath = path.join(reviewDir, "reviewed.json");
+const run = process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_RUN_ID}:${process.env.GITHUB_RUN_ATTEMPT}` : null;
 
 async function writeJson(file, value) {
   await mkdir(reviewDir, { recursive: true });
-  await writeFile(`${file}.next`, `${JSON.stringify(value)}\n`, "utf8");
+  const serialized = `${JSON.stringify(value)}\n`;
+  await writeFile(`${file}.next`, serialized, "utf8");
   await rename(`${file}.next`, file);
+  return sha256(serialized);
 }
 
 async function writeGithubOutput(result) {
@@ -35,6 +38,7 @@ async function writeGithubOutput(result) {
     `primary_changed=${Boolean(result.primaryTradesChanged)}`,
     `publication_retried=${Boolean(result.publicationRetried)}`,
     `primary_source_fingerprint=${result.primarySourceFingerprint || ""}`,
+    `primary_input_sha256=${result.primaryInputSha256 || ""}`,
   ].join("\n") + "\n", "utf8");
 }
 
@@ -65,6 +69,7 @@ async function inspectManifest(currentVersion, stableTrades) {
   const bundleUrl = primaryBundleUrl(page.text);
   const result = {
     source: sourceUrl,
+    run,
     checkedAt: new Date().toISOString(),
     currentVersion,
     remoteVersion,
@@ -93,18 +98,22 @@ async function main() {
   let result;
   if (reviewOnly) {
     result = JSON.parse(await readFile(manifestPath, "utf8"));
-    const age = Date.now() - Date.parse(result.checkedAt);
-    if (result.currentVersion !== currentVersion || result.remoteVersion !== currentVersion || !Number.isFinite(age) || age < 0 || age > 35 * 60_000) throw new Error("Primary manifest is stale or belongs to a different LIVE; run a new manifest check");
+    assertCurrentManifest(result, { currentVersion, run });
   } else {
     result = await inspectManifest(currentVersion, stable.trades);
     await writeJson(manifestPath, result);
   }
-  if (!manifestOnly && !result.versionChanged) {
+  if (!manifestOnly) {
     let cachedReview = null;
-    try { cachedReview = JSON.parse(await readFile(reviewedPath, "utf8")); } catch { /* Missing/corrupt cache requires a fresh review, never a skip. */ }
-    const { review, ...primary } = await reviewWithManifestRetry(result, stable.trades, cachedReview,
+    if (process.env.GVY_REQUIRE_PRIMARY_INPUT !== "true" && !result.versionChanged) {
+      try { cachedReview = JSON.parse(await readFile(reviewedPath, "utf8")); } catch { /* A miss requires a fresh review. */ }
+    }
+    const { review, input, ...primary } = await reviewWithManifestRetry(result, stable.trades, cachedReview,
       () => inspectManifest(currentVersion, stable.trades));
-    result = { ...result, ...primary, changed: result.changed || primary.primaryTradesChanged };
+    result = { ...(input?.manifest ?? result), ...primary, changed: result.changed || primary.primaryTradesChanged };
+    if (input && (primary.primaryTradesChanged || result.versionChanged || process.env.GVY_REQUIRE_PRIMARY_INPUT === "true")) {
+      result.primaryInputSha256 = await writeJson(path.join(reviewDir, "input.json"), input);
+    }
     if (review) await writeJson(reviewedPath, review);
   }
   await writeGithubOutput(result);

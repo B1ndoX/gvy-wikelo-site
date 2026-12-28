@@ -45,20 +45,29 @@ export function supplementQueue({ items, metadata, trades = [], state, now = Dat
 }
 
 export async function reviewSupplements({ baseline, localization, acquisitionOverrides, batch, attempts,
-  now = Date.now(), enrich = buildItemIndex, checkLinks }) {
+  now = Date.now(), enrich = buildItemIndex, checkLinks, budget = AbortSignal.timeout(35_000) }) {
   assertStableDataset(baseline);
   const { tradeDocument: { trades, gameVersion }, itemDocument, metadata, versionedData } = baseline;
   const previous = itemDocument.items;
   const pending = new Set(metadata.pendingCraftingIds);
   const verifiedUnlocks = new Set();
-  const rows = !batch.length ? [] : await enrich({ trades, localization, acquisitionOverrides, previousItems: previous,
-    onlyIds: new Set(batch.map(entry => entry.id)), wikiImages: { items: [] }, verifiedUnlocks });
+  // Finish the current group, but don't start the next one on a slow Wiki.
+  // Unstarted items retain their place and cooldown; link review is independent.
+  const rows = [];
+  let started = 0;
+  while (started < batch.length && !budget.aborted) {
+    const group = batch.slice(started, started + 8);
+    rows.push(...await enrich({ trades, localization, acquisitionOverrides, previousItems: previous,
+      onlyIds: new Set(group.map(entry => entry.id)), wikiImages: { items: [] }, verifiedUnlocks }));
+    started += group.length;
+  }
+  if (started < batch.length) console.warn("Deferred slow supplement queue:", batch.length - started);
   const candidates = new Map(rows.map(row => [row.id, row]));
   const next = new Map();
   const outcomes = [];
   const links = blueprintTradeLinks(trades);
   const state = { ...attempts };
-  for (const { id, key } of batch) {
+  for (const { id, key } of batch.slice(0, started)) {
     const before = previous.find(item => item.id === id);
     const row = candidates.get(id);
     if (!before || !row) throw new Error("Missing supplement identity: " + id);

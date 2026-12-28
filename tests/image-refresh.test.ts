@@ -39,6 +39,17 @@ function network() {
 }
 
 describe("bounded image discovery policy", () => {
+  it("defers unstarted photos without a download, false miss, or cooldown", async () => {
+    const controller = new AbortController(), download = vi.fn();
+    const items = [item("arm"), item("leg")];
+    const lookup = vi.fn(async ({ id }: { id: string }) => { controller.abort(); return record(id); });
+    const result = await fillMissingImages({ items, gameVersion: LIVE, projectRoot: await temporary(),
+      mapping: mapping(), now, lookup, download, budget: controller.signal });
+    expect(lookup).toHaveBeenCalledTimes(1);
+    expect(download).not.toHaveBeenCalled();
+    expect(result.outcomes).toEqual([{ id: "arm", status: "deferred" }]);
+    expect(imageQueue(items, result.state, LIVE, [], now)).toHaveLength(2);
+  });
   it("keeps checking all missing images when successive runners have no cache", () => {
     const items = Array.from({ length: 15 }, (_, n) => item("photo-" + n));
     const seen = new Set<string>();
@@ -203,6 +214,37 @@ describe("image byte validation and immutable assets", () => {
     fetch.mockClear();
     const second = await fillMissingImages({ items: result.items, mapping: result.mapping, state: result.state, gameVersion: LIVE, projectRoot: root, now });
     expect(second.changed).toBe(false); expect(second.items).toEqual(result.items); expect(second.mapping).toEqual(result.mapping); expect(fetch).not.toHaveBeenCalled();
+  });
+  it("shares a successful photo download only within one batch, never identity or rejection decisions", async () => {
+    const projectRoot = await temporary();
+    const fetch = network();
+    vi.stubGlobal("fetch", fetch);
+    const lookup = vi.fn(async ({ id }: { id: string }) => ({
+      ...record(id === "wrong" ? "other" : id), uuid: "uuid-" + id,
+    }));
+    const options = { projectRoot, gameVersion: LIVE, now, lookup,
+      mapping: { ...mapping(), rejectedImages: [{ id: "rejected", sourceUrl: url }] } };
+    const result = await fillMissingImages({ ...options, items: ["arms", "core", "rejected", "wrong"].map(item) });
+    expect(lookup).toHaveBeenCalledTimes(4);
+    expect(fetch.mock.calls.map(([target]) => target)).toEqual([url]);
+    expect(result.mapping.items).toMatchObject([
+      { id: "arms", identity: { className: "arms", uuid: "uuid-arms" } },
+      { id: "core", identity: { className: "core", uuid: "uuid-core" } },
+    ]);
+    expect(result.items[0].imagePath).toBe(result.items[1].imagePath);
+    expect(result.outcomes).toMatchObject([{ status: "applied" }, { status: "applied" }, { status: "missing" }, { status: "failed" }]);
+    await fillMissingImages({ ...options, items: [item("legs")] });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it("does not cache a failed download or collapse distinct URLs sharing a filename", async () => {
+    const other = url.replace("/a/ab/", "/b/bc/");
+    const fetch = network().mockResolvedValueOnce(new Response("unavailable", { status: 503 }));
+    vi.stubGlobal("fetch", fetch);
+    const result = await fillMissingImages({ projectRoot: await temporary(), gameVersion: LIVE, now, mapping: mapping(),
+      items: ["arms", "core", "legs", "other"].map(item),
+      lookup: async ({ id }: { id: string }) => ({ ...record(id), images: [{ original_url: id === "other" ? other : url }] }) });
+    expect(fetch.mock.calls.map(([target]) => target)).toEqual([url, url, other]);
+    expect(result.outcomes).toMatchObject([{ status: "failed" }, { status: "applied" }, { status: "applied" }, { status: "applied" }]);
   });
   it("network failure/old HTTP cache/bad media never blocks LIVE facts or manufactures a picture", async () => {
     const root = await temporary(); const cacheDir = path.join(root, "http"); await mkdir(cacheDir);

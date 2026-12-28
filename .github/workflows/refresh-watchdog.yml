@@ -1,16 +1,12 @@
-name: Guard Wikelo refresh automation
+name: Recover overdue Wikelo refresh manually
 
 on:
-  schedule:
-    # Hourly metadata-only checks avoid waiting another six-hour cycle when a
-    # primary schedule is dropped. The primary still checks sources every 6h;
-    # recovery only dispatches after 8h without success and no active run.
-    - cron: "53 * * * *"
+  # Manual emergency recovery only. Never run a second polling clock.
   workflow_dispatch:
 
 permissions:
   actions: write
-  contents: write
+  contents: read
 
 concurrency:
   group: wikelo-refresh-watchdog
@@ -25,8 +21,6 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REFRESH_WORKFLOW: refresh-data.yml
       MAX_REFRESH_AGE_SECONDS: "28800"
-      HEARTBEAT_BRANCH: automation-heartbeat
-      MAX_HEARTBEAT_AGE_SECONDS: "2592000"
     steps:
       - name: Recover an overdue refresh check
         shell: bash
@@ -86,65 +80,3 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --ref main \
             -f force_refresh=false
-
-      - name: Keep public-repository schedules eligible without deploying the site
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          now_epoch="$(date -u +%s)"
-          if ! last_heartbeat="$(gh api -X GET "repos/${GITHUB_REPOSITORY}/commits" \
-            -f sha="$HEARTBEAT_BRANCH" \
-            -f path=".automation/heartbeat.txt" \
-            -f per_page=1 \
-            --jq '.[0].commit.committer.date // empty' 2>/dev/null)"; then
-            last_heartbeat=""
-          fi
-
-          if [[ -n "$last_heartbeat" ]]; then
-            last_epoch="$(date -u -d "$last_heartbeat" +%s)"
-            heartbeat_age="$((now_epoch - last_epoch))"
-            if (( heartbeat_age <= MAX_HEARTBEAT_AGE_SECONDS )); then
-              echo "The isolated automation heartbeat is still current."
-              exit 0
-            fi
-          fi
-
-          if ! branch_sha="$(gh api \
-            "repos/${GITHUB_REPOSITORY}/git/ref/heads/${HEARTBEAT_BRANCH}" \
-            --jq '.object.sha' 2>/dev/null)"; then
-            branch_sha=""
-          fi
-          if [[ -z "$branch_sha" ]]; then
-            main_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/main" --jq '.object.sha')"
-            gh api --method POST "repos/${GITHUB_REPOSITORY}/git/refs" \
-              -f ref="refs/heads/${HEARTBEAT_BRANCH}" \
-              -f sha="$main_sha" >/dev/null
-          fi
-
-          if ! file_sha="$(gh api \
-            "repos/${GITHUB_REPOSITORY}/contents/.automation/heartbeat.txt?ref=${HEARTBEAT_BRANCH}" \
-            --jq '.sha' 2>/dev/null)"; then
-            file_sha=""
-          fi
-          heartbeat_text="Wikelo automation heartbeat: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
-          heartbeat_base64="$(printf '%s\n' "$heartbeat_text" | base64 -w 0)"
-
-          api_args=(
-            --method PUT
-            "repos/${GITHUB_REPOSITORY}/contents/.automation/heartbeat.txt"
-            -f message="chore: keep Wikelo automation scheduler active"
-            -f content="$heartbeat_base64"
-            -f branch="$HEARTBEAT_BRANCH"
-          )
-          if [[ -n "$file_sha" ]]; then
-            api_args+=( -f sha="$file_sha" )
-          fi
-          gh api "${api_args[@]}" >/dev/null
-
-          {
-            echo "### Public-repository schedule keepalive"
-            echo "- Updated isolated branch: ${HEARTBEAT_BRANCH}"
-            echo "- Production branch remains: main"
-            echo "- No stable data or site source was changed"
-          } >> "$GITHUB_STEP_SUMMARY"

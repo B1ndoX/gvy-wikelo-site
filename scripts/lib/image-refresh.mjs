@@ -209,22 +209,34 @@ async function saveAsset(projectRoot, image) {
 }
 
 export async function fillMissingImages({ items, gameVersion, projectRoot, cacheDir, state = {}, mapping, vehicleIds,
-  now = Date.now(), lookup = exactRecord, download = fetchImage }) {
+  now = Date.now(), lookup = exactRecord, download = fetchImage, budget = AbortSignal.timeout(45_000) }) {
   if (!/^\d+\.\d+\.\d+ LIVE\.\d+$/.test(gameVersion)) throw new Error("Images require an exact LIVE dataset");
   if (!state || state.schemaVersion !== "1.0.0" || !state.attempts || typeof state.attempts !== "object" || Array.isArray(state.attempts)) state = { attempts: {} };
   const queue = imageQueue(items, state, gameVersion, mapping.reviewItemIds, now);
   const attempts = { ...state.attempts };
   const nextItems = [...items], records = new Map(mapping.items.map(entry => [entry.id, entry]));
   const reviewed = [], outcomes = [];
+  // Share only validated bytes within this batch. Identity, rejection and
+  // provenance still belong to each item, even for the same set photo.
+  const downloads = new Map();
   for (const { item, key, reviewOnly } of queue) {
+    if (budget.aborted) {
+      console.warn("Deferred slow image queue:", queue.length - outcomes.length);
+      break;
+    }
     let status = "missing", reason = null;
     try {
       const record = await lookup(item, cacheDir, gameVersion, vehicleIds);
       if (record && !exactImageRecord(item, record, gameVersion)) throw new Error("API identity/version mismatch");
       if (record) {
         for (const candidate of imageCandidates(record, item, mapping.rejectedImages)) {
+          if (budget.aborted) {
+            status = "deferred";
+            break;
+          }
           try {
-            const image = await download(candidate.url);
+            const image = downloads.get(candidate.url) ?? await download(candidate.url);
+            downloads.set(candidate.url, image);
             const provenance = { id: item.id, pageUrl: record.web_url, imageUrl: candidate.sourceUrl,
               downloadedUrl: candidate.url, imageKind: "exact", sha256: image.sha256,
               width: image.width, height: image.height, bytes: image.bytes.length,
@@ -245,7 +257,7 @@ export async function fillMissingImages({ items, gameVersion, projectRoot, cache
         }
       }
     } catch (error) { status = "failed"; reason = String(error).slice(0, 240); }
-    attempts[key] = { checkedAt: now, status };
+    if (status !== "deferred") attempts[key] = { checkedAt: now, status };
     outcomes.push({ id: item.id, status, ...(reason ? { reason } : {}) });
   }
   // Bound disposable cache growth to currently eligible entity/version keys.

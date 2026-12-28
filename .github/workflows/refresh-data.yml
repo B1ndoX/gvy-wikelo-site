@@ -35,12 +35,20 @@ jobs:
       - name: Check out the latest repository state
         uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 1
+          # Cone mode includes public/images/wikelo.webp and the existing
+          # content-addressed assets. Defer the large manual galleries.
+          sparse-checkout: |
+            .github/workflows
+            scripts
+            data
+            src
+            public/images/auto
 
       - name: Pin production baseline before installing dependencies
         if: github.ref == 'refs/heads/main'
         run: |
-          git fetch origin main
+          git fetch origin main:refs/remotes/origin/main --no-tags --depth=1
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || {
             echo "::error::main advanced before installation; run a fresh check."
             exit 1
@@ -62,40 +70,6 @@ jobs:
         id: live_version
         run: npm run check:live-version -- --manifest-only --github-output
 
-      - name: Recall a verified primary publication
-        id: primary_cache
-        if: steps.live_version.outputs.current_version == steps.live_version.outputs.remote_version && steps.live_version.outputs.primary_cacheable == 'true' && !inputs.force_refresh
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: .cache/primary-source/reviewed.json
-          key: wikelo-primary-v1-${{ steps.live_version.outputs.primary_review_key }}-${{ hashFiles('scripts/**') }}
-
-      - name: Review same-LIVE primary trade semantics
-        id: primary_review
-        if: steps.live_version.outputs.current_version == steps.live_version.outputs.remote_version && !inputs.force_refresh
-        run: npm run check:live-version -- --review-primary --github-output
-
-      - name: Remember a verified unchanged primary publication
-        if: steps.primary_review.outcome == 'success' && steps.primary_review.outputs.primary_changed == 'false' && steps.primary_review.outputs.publication_retried != 'true' && steps.live_version.outputs.primary_cacheable == 'true' && steps.primary_cache.outputs.cache-hit != 'true' && !inputs.force_refresh
-        continue-on-error: true
-        uses: actions/cache/save@v4
-        with:
-          path: .cache/primary-source/reviewed.json
-          key: wikelo-primary-v1-${{ steps.live_version.outputs.primary_review_key }}-${{ hashFiles('scripts/**') }}
-
-      - name: Recall successfully reviewed localization input
-        id: localization_review
-        if: steps.live_version.outputs.changed == 'true' && steps.live_version.outputs.current_version == steps.live_version.outputs.remote_version && !inputs.force_refresh
-        continue-on-error: true
-        uses: actions/cache/restore@v4
-        with:
-          path: .cache/localization-reviewed
-          # A review only applies to the currently published semantic dataset.
-          # An A -> B -> A localization switch must not reuse A's old no-op
-          # review while B is applied, even if its source hash is familiar.
-          key: wikelo-localization-${{ steps.live_version.outputs.localization_sha256 }}-${{ steps.live_version.outputs.remote_version }}-${{ hashFiles('scripts/**', 'data/localization/**', 'src/data/generated/metadata.json') }}
-
       - name: Verify the expected LIVE version for a forced refresh
         if: inputs.expected_live_version != ''
         env:
@@ -103,9 +77,44 @@ jobs:
           REMOTE_LIVE_VERSION: ${{ steps.live_version.outputs.remote_version }}
         run: test "$REMOTE_LIVE_VERSION" = "$EXPECTED_LIVE_VERSION"
 
+      - name: Recall successfully reviewed localization input
+        id: localization_review
+        if: steps.live_version.outputs.changed == 'true' && steps.live_version.outputs.current_version == steps.live_version.outputs.remote_version && !inputs.force_refresh
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/localization-reviewed
+          # A review only applies to the currently published semantic dataset.
+          # An A -> B -> A localization switch must not reuse A's old no-op
+          # review while B is applied, even if its source hash is familiar.
+          key: wikelo-localization-${{ steps.live_version.outputs.localization_sha256 }}-${{ steps.live_version.outputs.remote_version }}-${{ hashFiles('scripts/**', 'data/localization/**', 'src/data/generated/metadata.json') }}
+
+      - name: Recall a verified primary publication
+        id: primary_cache
+        if: steps.live_version.outputs.current_version == steps.live_version.outputs.remote_version && steps.live_version.outputs.primary_cacheable == 'true' && !inputs.force_refresh
+        continue-on-error: true
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/primary-source/reviewed.json
+          key: wikelo-primary-v1-${{ steps.live_version.outputs.primary_review_key }}-${{ hashFiles('scripts/**') }}
+
+      - name: Review primary trade semantics once
+        id: primary_review
+        env:
+          GVY_REQUIRE_PRIMARY_INPUT: ${{ inputs.force_refresh || (steps.live_version.outputs.changed == 'true' && (steps.localization_review.outcome != 'success' || steps.localization_review.outputs.cache-hit != 'true')) }}
+        run: npm run check:live-version -- --review-primary --github-output
+
+      - name: Remember a verified unchanged primary publication
+        if: steps.live_version.outputs.current_version == steps.live_version.outputs.remote_version && steps.primary_review.outcome == 'success' && steps.primary_review.outputs.primary_changed == 'false' && steps.primary_review.outputs.publication_retried != 'true' && steps.live_version.outputs.primary_cacheable == 'true' && steps.primary_cache.outputs.cache-hit != 'true' && !inputs.force_refresh
+        continue-on-error: true
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/primary-source/reviewed.json
+          key: wikelo-primary-v1-${{ steps.live_version.outputs.primary_review_key }}-${{ hashFiles('scripts/**') }}
+
       - name: Recall bounded image retry cooldowns
         continue-on-error: true
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .cache/image-refresh/
           key: wikelo-images-v1-${{ hashFiles('scripts/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -116,9 +125,13 @@ jobs:
         if: steps.live_version.outputs.current_version != steps.live_version.outputs.remote_version || steps.primary_review.outputs.primary_changed == 'true' || (steps.live_version.outputs.changed == 'true' && (steps.localization_review.outcome != 'success' || steps.localization_review.outputs.cache-hit != 'true')) || inputs.force_refresh
         env:
           GVY_EXPECTED_LIVE: ${{ steps.live_version.outputs.remote_version }}
+          GVY_PRIMARY_INPUT_SHA256: ${{ steps.primary_review.outputs.primary_input_sha256 }}
+          GVY_LOCALIZATION_SHA256: ${{ steps.live_version.outputs.localization_sha256 }}
           GVY_EXPECTED_PRIMARY_FINGERPRINT: ${{ steps.primary_review.outputs.primary_source_fingerprint }}
           GVY_LOCALIZATION_COMMIT: ${{ steps.live_version.outputs.localization_commit }}
-        run: npm run refresh:data:publish-check
+        run: |
+          test -n "$GVY_PRIMARY_INPUT_SHA256" && test -n "$GVY_LOCALIZATION_COMMIT" || exit 1
+          npm run refresh:data:publish-check
 
       - name: Review supplements and retry images without a full data refresh
         id: image_refresh
@@ -139,7 +152,9 @@ jobs:
 
       - name: Audit public content
         if: steps.candidate.outputs.changed == 'true'
-        run: npm run audit:data
+        run: |
+          git sparse-checkout disable
+          npm run audit:data
 
       - name: Test, validate, and build
         if: steps.candidate.outputs.changed == 'true'
@@ -166,7 +181,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && steps.candidate.outputs.changed == 'true'
         run: |
           test "$GITHUB_REF" = "refs/heads/main"
-          git fetch origin main
+          git fetch origin main:refs/remotes/origin/main --no-tags --depth=1
           test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" || {
             echo "::error::main changed during verification; discard candidate and rerun against main."
             exit 1
@@ -186,7 +201,7 @@ jobs:
       - name: Remember bounded image retry cooldowns
         if: success() && github.ref == 'refs/heads/main' && (steps.refresh_data.outcome == 'success' || steps.image_refresh.outcome == 'success')
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .cache/image-refresh/
           key: wikelo-images-v1-${{ hashFiles('scripts/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -200,10 +215,46 @@ jobs:
       - name: Remember successfully reviewed input
         if: steps.localization_marker.outcome == 'success'
         continue-on-error: true
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .cache/localization-reviewed
           key: ${{ steps.localization_review.outputs.cache-primary-key }}
+
+      - name: Maintain isolated scheduler heartbeat after a successful refresh
+        if: success() && github.ref == 'refs/heads/main' && (steps.refresh_data.outcome == 'success' || steps.image_refresh.outcome == 'success')
+        timeout-minutes: 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node --input-type=module <<'NODE'
+          const { GITHUB_API_URL, GITHUB_REPOSITORY, GH_TOKEN } = process.env;
+          const branch = "automation-heartbeat";
+          const endpoint = `${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/contents/.automation/heartbeat.txt`;
+          const headers = { authorization: `Bearer ${GH_TOKEN}`, "content-type": "application/json" };
+          const read = await fetch(endpoint + "?ref=" + branch, { headers, redirect: "error", signal: AbortSignal.timeout(15000) });
+          if (!read.ok) throw new Error("Cannot read isolated heartbeat: " + read.status);
+          const { sha, content, encoding } = await read.json();
+          const text = Buffer.from(content, "base64").toString("utf8").trim();
+          const prefix = "Wikelo automation heartbeat: ";
+          const now = Date.now();
+          const stamp = text.slice(prefix.length).replace(/(T\d\d:\d\d:\d\d)Z$/, "$1.000Z");
+          const age = now - Date.parse(stamp);
+          if (encoding !== "base64" || !/^[a-f0-9]{40}$/.test(sha) || !text.startsWith(prefix) ||
+              !Number.isFinite(age) || age < 0 || new Date(stamp).toISOString() !== stamp) {
+            throw new Error("Invalid isolated heartbeat; refusing to overwrite");
+          }
+          if (age < 14 * 86400000) {
+            console.log("Isolated heartbeat current; no write.");
+          } else {
+            const response = await fetch(endpoint, {
+              method: "PUT", headers, redirect: "error", signal: AbortSignal.timeout(15000),
+              body: JSON.stringify({ branch, sha, message: "chore: keep Wikelo automation scheduler active",
+                content: Buffer.from(prefix + new Date(now).toISOString() + "\n").toString("base64") }),
+            });
+            if (!response.ok) throw new Error("Cannot update isolated heartbeat: " + response.status);
+            console.log("Updated isolated heartbeat without a production commit.");
+          }
+          NODE
 
       # Unchanged inputs rotate up to 12 supplements and four eligible
       # missing physical images. No discoveries

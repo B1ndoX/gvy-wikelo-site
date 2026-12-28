@@ -12,8 +12,8 @@ import { assertLocalizationSeries } from "./lib/official-location-source.mjs";
 import { setOfficialLocationSource } from "./lib/location-localization.mjs";
 import { syncOfficialSnapshot } from "./generate-localization-source.mjs";
 import { normalizeTrades, summarizeValidation } from "./lib/normalize.mjs";
-import { parseAssignedLiteral, parseAssignedLiteralBySourceLabel } from "./lib/parse-static.mjs";
-import { assertPrimaryRefresh, primaryBundleUrl } from "./lib/primary-review.mjs";
+import { parseAssignedLiteral, secondaryPatchUrl } from "./lib/parse-static.mjs";
+import { assertPrimaryRefresh, parsePrimaryData, primaryBundleUrl, readPrimaryInput } from "./lib/primary-review.mjs";
 import { preserveSemanticallyUnchangedEntities, semanticChangeSummary, semanticFingerprint } from "./lib/semantic-fingerprint.mjs";
 import { assertStableDataset, comparePatch, anomalyBaselineForVersion, buildStableVersionDataset, mergeVersionDatasets } from "./lib/version-datasets.mjs";
 import { acceptableLive, sameLive, versionFromHtml } from "./lib/version.mjs";
@@ -115,6 +115,26 @@ async function currentWikiVersion() {
   return info?.code || info?.version || info?.name || null;
 }
 
+async function loadPrimary(currentVersion) {
+  if (process.env.GVY_PRIMARY_INPUT_SHA256 !== undefined) {
+    const live = process.env.GVY_EXPECTED_LIVE;
+    const data = readPrimaryInput(await readFile(path.join(projectRoot, ".cache/primary-source/input.json"), "utf8"), {
+      digest: process.env.GVY_PRIMARY_INPUT_SHA256, currentVersion, live,
+      run: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_RUN_ID}:${process.env.GITHUB_RUN_ATTEMPT}` : null,
+      fingerprint: process.env.GVY_EXPECTED_PRIMARY_FINGERPRINT,
+      commit: process.env.GVY_LOCALIZATION_COMMIT || null, localizationSha256: process.env.GVY_LOCALIZATION_SHA256,
+    });
+    console.log("Using verified primary input from this run:", live);
+    return { gameVersion: live, dumperData: data };
+  }
+  const dumperPage = await fetchText(sources.dumper, { timeoutMs: 35_000, allowStaleCache: false });
+  const gameVersion = versionFromHtml(dumperPage.text);
+  if (process.env.GVY_EXPECTED_LIVE && gameVersion !== process.env.GVY_EXPECTED_LIVE) throw new Error("LIVE changed after manifest; retry with fresh inputs");
+  const dumperBundle = await fetchText(primaryBundleUrl(dumperPage.text), { timeoutMs: 120_000, allowStaleCache: false });
+  if (dumperPage.fromCache || dumperBundle.fromCache) throw new Error("Refusing cached primary input");
+  return { gameVersion, dumperData: parsePrimaryData(dumperBundle.text) };
+}
+
 async function main() {
   await mkdir(generatedDir, { recursive: true });
   const previousTrades = await readJson(path.join(generatedDir, "trades.json"));
@@ -123,25 +143,17 @@ async function main() {
   const previousLocalization = await readJson(path.join(generatedDir, "localization.json"));
   const previousVersionedData = await readJson(path.join(generatedDir, "versioned-data.json"));
 
-  const dumperPage = await fetchText(sources.dumper, { cacheDir, timeoutMs: 35_000, allowStaleCache: false });
-  const gameVersion = versionFromHtml(dumperPage.text);
-  if (process.env.GVY_EXPECTED_LIVE && gameVersion !== process.env.GVY_EXPECTED_LIVE) throw new Error("LIVE changed after manifest; retry with fresh inputs");
-  const dumperBundle = await fetchText(primaryBundleUrl(dumperPage.text), { cacheDir, timeoutMs: 120_000, allowStaleCache: false });
-  const dumperData = parseAssignedLiteralBySourceLabel(
-    dumperBundle.text,
-    "Star Citizen Game Files (TheCollector contract generator)",
-    "trades",
-  );
-  if (!Array.isArray(dumperData.trades) || !dumperData.trades.length) throw new Error("Dumper trade dataset was empty");
-  const manifest = await fetchText("https://wikelotrades.com/scripts/trades/manifest.js", { cacheDir, allowStaleCache: false });
+  const { gameVersion, dumperData } = await loadPrimary(previousMetadata?.gameVersion);
+  const manifest = await fetchText(secondaryPatchUrl("scripts/trades/manifest.js"), { cacheDir, redirect: "error", allowStaleCache: false });
   const patches = parseAssignedLiteral(manifest.text, "window.tradePatches =").filter((entry) => entry.enabled !== false);
   patches.sort((a, b) => comparePatch(b.patch, a.patch));
   const secondaryPatch = patches[0];
   if (!secondaryPatch) throw new Error("Wikelo Trades patch manifest was empty");
-  const secondarySource = await fetchText(new URL(secondaryPatch.src, "https://wikelotrades.com/").href, { cacheDir, allowStaleCache: false });
+  const secondarySource = await fetchText(secondaryPatchUrl(secondaryPatch.src), { cacheDir, redirect: "error", allowStaleCache: false });
   const secondaryTrades = parseAssignedLiteral(secondarySource.text, "window.trades =");
 
   const official = await loadRefreshLocalization();
+  if (process.env.GVY_LOCALIZATION_SHA256 && process.env.GVY_LOCALIZATION_SHA256 !== official.metadata.sourceSha256) throw new Error("Localization changed after manifest");
   official.metadata.sourceVersion = assertLocalizationSeries(official.entries, gameVersion);
   setOfficialLocationSource(official.entries);
   console.log(`Localization: ${official.metadata.sourcePath}; SHA256 ${official.metadata.sourceSha256}; ${official.metadata.sourceVersion.verification}`);
@@ -178,6 +190,13 @@ async function main() {
     scMarketStatus = "partial";
   }
 
+  const apiSources = [
+    { url: sources.api, status: apiStatus, updatedAt: null, checkedAt: fetchedAt, note: apiVersion ? `Default API version: ${apiVersion}` : "Item API version unavailable." },
+    { url: sources.scMarketApi, status: scMarketStatus, updatedAt: scMarketUpdatedAt, checkedAt: fetchedAt, note: scMarketVersion ? `Public secondary game-data API: ${scMarketVersion}. Player listing prices are not imported into fixed Wikelo recipes.` : "Public secondary game-data API unavailable." },
+  ];
+  const unavailable = blockingRefreshReasons([], apiSources);
+  if (unavailable.length) throw new Error(`Stable-data replacement blocked before item requests: ${unavailable.join("; ")}`);
+
   let wikiStatus = "snapshot";
   let wikiNote = "Human-readable Wiki page is pinned to the inspected 2026-07-14 snapshot; item facts use the public Wiki API.";
   try {
@@ -204,12 +223,11 @@ async function main() {
   await inspectImage(await readFile(path.join(projectRoot, "public/images/wikelo.webp")), "image/webp");
 
   const sourceStatus = [
-    { url: sources.dumper, status: dumperPage.fromCache || dumperBundle.fromCache ? "partial" : "ok", updatedAt: dumperData._extracted || null, checkedAt: fetchedAt, note: dumperPage.fromCache ? "Used cached page data." : null },
+    { url: sources.dumper, status: "ok", updatedAt: dumperData._extracted || null, checkedAt: fetchedAt, note: null },
     { url: sources.wikeloTrades, status: secondarySource.fromCache ? "partial" : "ok", updatedAt: secondarySource.text.match(/Generated on:\s*([^\r\n]+)/)?.[1] || null, checkedAt: fetchedAt, note: `Latest published secondary patch: ${secondaryPatch.patch}` },
     { url: sources.wiki, status: wikiStatus, updatedAt: "2026-07-14T14:39:00.000Z", checkedAt: fetchedAt, note: wikiNote },
     { url: sources.emporium, status: "snapshot", updatedAt: "2025-08-09T16:35:00.000Z", checkedAt: fetchedAt, note: "Station list cross-check snapshot." },
-    { url: sources.api, status: apiStatus, updatedAt: null, checkedAt: fetchedAt, note: apiVersion ? `Default API version: ${apiVersion}` : "Item API version unavailable." },
-    { url: sources.scMarketApi, status: scMarketStatus, updatedAt: scMarketUpdatedAt, checkedAt: fetchedAt, note: scMarketVersion ? `Public secondary game-data API: ${scMarketVersion}. Player listing prices are not imported into fixed Wikelo recipes.` : "Public secondary game-data API unavailable." },
+    ...apiSources,
   ];
 
   const tradeDocument = { schemaVersion: "1.0.0", gameVersion, generatedAt: fetchedAt, sourceStatus, trades };

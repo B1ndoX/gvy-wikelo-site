@@ -69,6 +69,15 @@ function review(baseline: Baseline, rows: ItemRecord[], verified = false) {
 }
 
 describe("bounded LIVE supplement review", () => {
+  it("defers unstarted supplements without cooling them down or skipping late links", async () => {
+    const baseline = snapshot(), enrich = vi.fn(), checkLinks = vi.fn();
+    const result = await reviewSupplements({ baseline, ...queue(baseline), now, enrich, checkLinks, budget: AbortSignal.abort() });
+    expect(enrich).not.toHaveBeenCalled();
+    expect(checkLinks).toHaveBeenCalledTimes(1);
+    expect(result.state).toEqual({});
+    expect(result.documents).toBeUndefined();
+    expect(queue(baseline, result.state).batch).toEqual(queue(baseline).batch);
+  });
   it("checks late links even without a Wiki batch and never churns item timestamps", async () => {
     const baseline = snapshot();
     const id = "10000000-1111-4111-8111-000000000001";

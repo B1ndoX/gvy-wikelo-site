@@ -1,5 +1,11 @@
 # 维科洛开发与发布日志
 
+## 2026-12-28 · 轻量单计划与同轮输入复用
+
+- 基线及回退标签 `backup-before-wikelo-schedule-20261228` → `7fe72b6`，改前文件归档 `/Users/bindox/Documents/Codex/Backups/wikelo-schedule-20261228.sbOOVEXg/pre-change.tar.gz`。原每小时巡检与主任务同受平台延迟影响；收敛为单一主计划，手动应急保留，保活迁入成功主轮，不触发全量。
+- 浅检出、候选才补齐手工图库与测试，更新缓存动作；修复预审与全抓重复下主包、同批重复取图、辅助源已阻断仍抓所有物品。限次源脚本路径、增量慢批次及时让出、全抓不发半份结果。保留原提交锁和防退化门禁。
+- 本地同一主源和汉化 SHA 连跑两次 publish-check 均无变化，复跑七份稳定输入哈希和修改时间一致，指纹 `d5203d48516c3b23d9e173cc57c4460a5f8cfabde9846506f43cc56e72759510`。22 组 294 项、内容审计、Schema、构建、两项 npm audit 与差异检查通过。已有地点歧义和 JS 大包提醒保留。Playwright Chromium 本地 8 视口（320–3440，含矮屏），分类、搜索、详情图、#173 制作和任务链接、返回及空结果正常。未测真机 Safari 和原生缩放。
+
 ## 2026-12-28 · 全站复核与合并发布
 
 - 产品 [4be3bc3](https://github.com/B1ndoX/gvy-wikelo-site/commit/4be3bc3e8329b8f13159d337a824a618336685d4) 包含下方两批制作与图片。回退标签 `backup-before-wikelo-covers-20261228` → `895c0af`。改前 patch、两份归档及浏览器证据在 `/Users/bindox/Documents/Codex/Backups/wikelo-release-20261228.NMJZbdJ6`，发布后核对同目录 `release-check.json` 与正式资源，不以本地构建推断已生效。

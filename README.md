@@ -66,7 +66,7 @@ React + TypeScript + Vite 构建静态前端，生产不需要常驻 Node 服务
 ## 刷新链路与负责人
 
 1. [主工作流](.github/workflows/refresh-data.yml) 每 6 小时第 23 分钟调用 [check-live-version.mjs](scripts/check-live-version.mjs)，先查精确 LIVE、主 bundle HEAD 发布标识及 NAS 清单；北京时间计划 02:23/08:23/14:23/20:23。
-2. 同 LIVE 未知/变化 bundle 由 [primary-review.mjs](scripts/lib/primary-review.mjs) 安全解析、比较配方语义；相同已审发布无需重取完整 bundle。若同轮进入全抓则核对预审指纹，不一致停止、下轮重新读取。强制或新 LIVE 没有同版预审时仍校验完整交易身份、数量与单位。汉化清单每轮刷新，短暂的 Git 连接故障有限重试，后续阶段只复用固定提交。
+2. [primary-review.mjs](scripts/lib/primary-review.mjs) 对同 LIVE、相同已审发布直接复用核验结果。未知发布、新 LIVE、待校准汉化或强制刷新时取一次正文，安全解析交易，核对身份、数量、单位和语义。全抓只复用该轮解析结果，校验运行及重试编号、时效、LIVE、汉化提交与 SHA、输入摘要及归一化配方指纹。临时 input.json 不进跨轮缓存。仅发布标识竞争时复查一次，禁止混用先后输入。汉化清单每轮刷新，短暂 Git 故障有限重试。
 3. 新 LIVE、真实配方变化、待校准汉化或显式强制进入 [refresh-data.mjs](scripts/refresh-data.mjs)。[enrich.mjs](scripts/lib/enrich.mjs) 补资料：物品/蓝图按明确身份校验，辅助 LIVE 不得超前，不据此改写主源版本。通用 items 响应若明确 `is_vehicle:true`，同一查找标识继续查询 vehicles 资源，避免把缺少载具商店的通用响应当最终结果；普通物品仍使用 items。 [anomalies.mjs](scripts/lib/anomalies.mjs)/[content-policy.mjs](scripts/lib/content-policy.mjs) 检查异常及旧资料退化。新增地点的英文原名可随有效来源先发布，待汉化项只记刷新日志和内容审计提醒；两处共用 `localizationGaps`，不把翻译覆盖率当精确 LIVE 或来源有效性。
 4. [semantic-fingerprint.mjs](scripts/lib/semantic-fingerprint.mjs) 归一化产品语义、复用未变对象；[version-datasets.mjs](scripts/lib/version-datasets.mjs) 保持唯一 LIVE 与稳定交易/物品同步。旧页面快照不同步，即使语义未变也会先备份再只修复快照。
 5. 跳过全抓时用 [supplement-review.mjs](scripts/lib/supplement-review.mjs) 轮查实物（含仅作奖励的载具等），每轮最多 12 件；缺资料/错绑/待确认优先，24 小时冷却，普通项 7 天冷却。有两类积压时为普通项保留至少 4 个名额。Wiki 默认版本、物品与制作蓝图须对应主源精确 LIVE，任务 ID 与奖励池要一致。增量只更新来源、说明、获取与制作字段，不改合同、名称、图片或绑定。完整刷新和增量共用退化检查；`metadata.pendingCraftingIds` 持久记录待确认项，页面隐藏旧配方，未变对象的原始版本戳不是复查时间。
@@ -76,7 +76,9 @@ React + TypeScript + Vite 构建静态前端，生产不需要常驻 Node 服务
 
 即使物品复查队列为空，仍检查蓝图目标。制作校验蓝图 UUID 和产物全名；奖励蓝图核对唯一池及授予合同；解锁须同时在目标来源、任务奖励池与本站关系中出现，获取须有已核验任务链接或奖励物品实体 UUID、全名及正数数量。仅保存目标编号、题名及触发方式到 `metadata.blueprintLinks`，前端组装固定域名的 `#blueprint=` 或 `#mission=`。索引异版隐藏；短时不可达/结构损坏只保留同版未变、非待确认物品的已核实目标。恢复后自动补齐。制作材料遵循来源分组与最低品质，不能把备选项叠加。
 
-[看门狗](.github/workflows/refresh-watchdog.yml) 每小时第 53 分钟只查主任务元数据；超过 8 小时无成功且无活动实例才补发原非强制任务，最多每 30 天维护非生产 `automation-heartbeat`。它与主任务同受 GitHub 调度影响，不是独立可用性保证。
+主任务是唯一时钟。云端浅取当前提交、刷新必需文件和固定汉化输入；检测到候选才补齐工作区再审计。增量资料开始 35 秒后不再开新组，图片开始 45 秒后不再开新下载，已开始的请求按自身超时收尾。全抓遇必阻断的 API 状态先停；物品阶段达到 12 分钟后不开下一组，不发布不完整结果。相同图片 URL 仅同批复用已校验字节，逐项核对身份和拒图。
+
+主轮成功后读取非生产分支 `automation-heartbeat` 的既有记录，满 14 天按文件 SHA 条件更新，不为保活触发全抓或生产提交。平台漏跑等下一次实际触发查最新输入，不补历史轮次。[应急入口](.github/workflows/refresh-watchdog.yml) 仅手动：超过 8 小时无成功且无活动实例才可补发非强制任务。
 
 `.cache/http/`、`.cache/primary-source/`、`.cache/image-refresh/` 及 Actions no-op 记录可丢弃，不作为发布证明、不提交 main。本地 `data/backups/` 超过 14 天只提示；云端恢复 artifact 保留 14 天；无候选的补图轮次不新增稳定备份。
 

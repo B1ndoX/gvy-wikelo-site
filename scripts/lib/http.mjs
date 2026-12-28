@@ -39,6 +39,7 @@ async function fetchBody(url, options, decode) {
     try {
       const response = await fetch(url, {
         signal: controller.signal,
+        redirect: options.redirect ?? "follow",
         headers: { "user-agent": USER_AGENT, accept: options.accept ?? "*/*" },
       });
       if (!response.ok) {

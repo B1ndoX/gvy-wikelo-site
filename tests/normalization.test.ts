@@ -5,7 +5,7 @@ import dumperData from "./fixtures/dumper.json";
 import secondaryTrades from "./fixtures/secondary.json";
 import { firstChineseLine, parseOfficialLocalizationText } from "../scripts/lib/localization.mjs";
 import { normalizeTrades } from "../scripts/lib/normalize.mjs";
-import { parseAssignedLiteral, parseAssignedLiteralBySourceLabel } from "../scripts/lib/parse-static.mjs";
+import { parseAssignedLiteral, parseAssignedLiteralBySourceLabel, secondaryPatchUrl } from "../scripts/lib/parse-static.mjs";
 import { isVersionOlder, versionFromHtml } from "../scripts/lib/version.mjs";
 import { blockingRefreshReasons, detectDataAnomalies } from "../scripts/lib/anomalies.mjs";
 
@@ -14,6 +14,12 @@ const localization = {
 };
 
 describe("source parsing and normalization fixtures", () => {
+  it("only follows patch names within the published secondary source", () => {
+    const path = "scripts/trades/PATCH_4_8_1.js";
+    expect(secondaryPatchUrl(path)).toBe("https://wikelotrades.com/" + path);
+    for (const invalid of ["", "../other", "//example.org/" + path, "https://user@wikelotrades.com/" + path,
+      "http://wikelotrades.com/" + path, "scripts/trades/../../outside.js"]) expect(() => secondaryPatchUrl(invalid)).toThrow();
+  });
   it("removes only complete trailing reputation and blueprint annotations from the name line", () => {
     for (const zh of ["ATLS 冷铁", "ATLS 警示线", "ATLS 雪地", "维科洛抵达这个星系", "珍珠（AAA 级）", "护甲 S2 蓝图"]) {
       expect(firstChineseLine(zh + "<EM3>20 REP</EM3><EM4>[蓝图]</EM4>\\n[兑换]")).toBe(zh);

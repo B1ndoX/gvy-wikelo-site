@@ -74,19 +74,19 @@ npm run preview -- --host 127.0.0.1 --port 4175 --strictPort
 
 ## 自动任务检查
 
-同一 main 提交近期失败在 Audit public content 时，看门狗推迟 6 小时内的重复补发，不暂停主调度。其他失败仍按原超时恢复。先查失败 artifact 中交易、物品及审计错误和对应输入 commit；不要重跑旧提交冒充新版本验证。获授权后在 main 使用 force_refresh=true 并绑定 expected_live_version 验证完整抓取。没有候选时检查刷新输出、指纹与无提交，不把跳过的步骤记作已执行。
+失败先查原运行日志、可用 artifact 与对应输入提交。下一次主调度自行检查最新输入；不重跑旧提交冒充新版本验证。只有获授权的手动应急检查才会判断补发，同一 main 提交近期失败在 Audit public content 时，6 小时内不补发。需要验证完整抓取时，获授权后在 main 使用 force_refresh=true 并绑定 expected_live_version。
 
 频率/缓存/分支职责的唯一说明见 [README 刷新链路](README.md#刷新链路与负责人)。只读核对实际运行，不用稳定数据时间代替心跳：
 
 ```bash
 gh run list --workflow refresh-data.yml --limit 5
-gh run list --workflow refresh-watchdog.yml --limit 5
+gh run list --workflow refresh-data.yml --event schedule --limit 5
 gh run view <run-id> --log
 ```
 
-区分自然 schedule、人工 dispatch 和看门狗补发；无候选跳过构建/提交是正常 no-op。手工触发也会改变外部状态，须有相应授权，不能为文档整理补跑或加调度。
+区分自然 schedule、人工 dispatch 和手动应急补发；无候选跳过补齐工作区、构建和提交是正常 no-op。保活报错时先区分数据提交是否已完成，再查 automation-heartbeat 分支、.automation/heartbeat.txt 的时间和写入权限；读失败或冲突不得覆盖，不要强制再抓一遍。手工触发也会改变外部状态，须有相应授权，不能为文档整理补跑或加调度。
 
-同 LIVE 复查报告配方变化后，全抓若提示 `Primary recipes changed after same-LIVE review`，说明两次读取不是同一份配方；保留已发布数据，让下一轮重新取清单。不要固定旧指纹反复重跑。若提示数量、ID、快照、自动图哈希或映射异常，核查对应源字段与同一提交的七份文件，不用重算指纹绕过校验。手动导入头像只接受完整解码的 WebP，缺失时从对应 Git 版本复核。
+若全抓提示 `Primary recipes changed after same-LIVE review`，说明归一化结果与预审不符；检查本轮主源摘要、汉化和稳定 ID，保留已发布数据，让下一轮重新取清单。不要固定旧指纹或移用旧 input.json。若提示数量、ID、快照、自动图哈希或映射异常，核查对应源字段与同一提交的七份文件，不用重算指纹绕过校验。手动导入头像只接受完整解码的 WebP，缺失时从对应 Git 版本复核。
 
 HEAD/GET 发布标识竞争只重新读一次清单并保持 LIVE 和汉化 SHA 不变，重试结果不写入旧发布键。检查 `supplementReview`：`pending` 是当前输入证据不足，`retained` 表示触发防退化，`updated` 是待验证候选，不能据此断言已上线。结合 `pending-live-crafting`、`missing-active-cover` 和对应合同/物品 ID 区分缺资料与图片加载故障。若 Wiki 尚未追上，保留稳定资料等后续调度；不能手动删待确认标记或把冷却缓存当完成凭证。
 

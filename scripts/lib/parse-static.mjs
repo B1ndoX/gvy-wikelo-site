@@ -1,5 +1,14 @@
 import { parseExpressionAt } from "acorn";
 
+export function secondaryPatchUrl(src) {
+  const origin = "https://wikelotrades.com";
+  const url = new URL(src, origin);
+  if (!src || url.origin !== origin || url.username || url.password || !url.pathname.startsWith("/scripts/trades/")) {
+    throw new Error("Unexpected secondary patch source");
+  }
+  return url.href;
+}
+
 function evaluateNode(node) {
   switch (node.type) {
     case "Literal":

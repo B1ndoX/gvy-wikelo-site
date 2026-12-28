@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import fixtureData from "./fixtures/dumper.json";
 import { normalizeTrades } from "../scripts/lib/normalize.mjs";
-import { fetchText } from "../scripts/lib/http.mjs";
-import { assertPrimaryRefresh, primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, reviewPrimaryTrades, reviewWithManifestRetry } from "../scripts/lib/primary-review.mjs";
+import { fetchText, sha256 } from "../scripts/lib/http.mjs";
+import { assertPrimaryRefresh, primaryBundleUrl, primaryPublication, primaryReviewKey, primaryTradeFingerprint, readPrimaryInput, reviewPrimaryTrades, reviewWithManifestRetry } from "../scripts/lib/primary-review.mjs";
 
 const version = "4.10.2 LIVE.12913470";
 const fixture = () => JSON.parse(JSON.stringify(fixtureData));
@@ -15,6 +15,41 @@ const manifest = (trades = normalized(), suffix = "one") => {
 const reader = (m = manifest(), raw = fixture()) => vi.fn(async () => ({ text: bundle(raw), fromCache: false, etag: m.primaryPublication.etag }));
 
 describe("same LIVE primary recipe review", () => {
+  it("reuses only the exact same-run data, including a changed publication after one race", async () => {
+    const trades = normalized(), raw = fixture();
+    raw.trades[0].repReward++;
+    const context = { run: "42:1", currentVersion: version, localizationCommit: "b".repeat(40), localizationSha256: "c".repeat(64) };
+    const m = { ...manifest(trades), ...context };
+    const fresh = { ...manifest(trades, "two"), ...context };
+    const fetch = reader(fresh, raw);
+    const review = await reviewWithManifestRetry(m, trades, null, async () => fresh, fetch);
+    expect(review.input.manifest).toEqual(fresh);
+    expect(review.primaryTradesChanged).toBe(true);
+    const body = JSON.stringify(review.input);
+    const expected = { digest: sha256(body), run: context.run, currentVersion: version, live: version,
+      commit: context.localizationCommit, localizationSha256: context.localizationSha256, fingerprint: review.primarySourceFingerprint };
+    expect(normalized(readPrimaryInput(body, expected))).toEqual(normalized(raw));
+    expect(fetch).toHaveBeenCalledTimes(2);
+    for (const change of [{ run: "42:2" }, { live: "4.10.2 PTU.1" }, { commit: "different" }, { localizationSha256: "wrong" },
+      { digest: "" }, { currentVersion: "4.10.2 LIVE.9" }, { fingerprint: "" }]) {
+      expect(() => readPrimaryInput(body, { ...expected, ...change })).toThrow();
+    }
+    expect(() => readPrimaryInput(body + " ", expected)).toThrow(/digest/);
+    expect(() => readPrimaryInput(body, expected, Date.parse(fresh.checkedAt) + 36 * 60_000)).toThrow(/stale/);
+  });
+
+  it("downloads the primary body exactly once for a hotfix and never skips a new LIVE", async () => {
+    const stable = normalized(), m = manifest(stable), raw = fixture();
+    raw.trades[0].costs[1].amount++;
+    const fetch = reader(m, raw);
+    const result = await reviewPrimaryTrades(m, stable, null, fetch);
+    assertPrimaryRefresh(normalized(result.input.data), result.primarySourceFingerprint);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const cached = await reviewPrimaryTrades(m, stable, null, reader(m));
+    const newer = await reviewPrimaryTrades({ ...m, versionChanged: true }, stable, cached.review, fetch);
+    expect(newer.primaryReviewCacheHit).toBe(false);
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
   it("restarts a raced publication once and never marks the original cache key reviewed", async () => {
     const stable = normalized(), m = manifest(stable), fresh = manifest(stable, "two");
     const inspect = vi.fn(async () => fresh);

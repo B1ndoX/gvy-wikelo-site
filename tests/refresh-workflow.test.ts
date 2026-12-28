@@ -23,6 +23,20 @@ function condition(name: string, options: { ref?: string; current?: string; remo
 }
 
 describe("localization no-op cache workflow policy", () => {
+  it("defers galleries and tests until a candidate, before any publication gate", () => {
+    expect(workflow).toContain("fetch-depth: 1");
+    expect(workflow).toContain("sparse-checkout: |");
+    expect(workflow).toContain("public/images/auto");
+    const expand = workflow.indexOf("git sparse-checkout disable");
+    expect(expand).toBeGreaterThan(workflow.indexOf("Detect material candidate changes"));
+    expect(expand).toBeLessThan(workflow.indexOf("npm run audit:data"));
+    expect(workflow).toContain("GVY_PRIMARY_INPUT_SHA256: ${{ steps.primary_review.outputs.primary_input_sha256 }}");
+    expect(workflow).not.toContain("path: .cache/primary-source/input.json");
+    const refresh = readFileSync("scripts/refresh-data.mjs", "utf8");
+    const guard = refresh.indexOf("blockingRefreshReasons([], apiSources)");
+    expect(guard).toBeGreaterThan(0);
+    expect(guard).toBeLessThan(refresh.indexOf("await buildItemIndex("));
+  });
   it("can remember an identical-LIVE successful semantic no-op", () => {
     expect(condition("Remember successfully reviewed input")).toBe(true);
     expect(condition("Refresh staging data and enforce publish gates", { hit: "true" })).toBe(false);

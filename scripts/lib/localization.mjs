@@ -42,7 +42,8 @@ export async function readSyncedLocalizationManifest(pinnedCommit, run = execute
   if (!available) {
     for (let attempt = 1; ; attempt++) {
       try {
-        await run("git", ["fetch", "--no-tags", "origin", pinnedCommit || "+refs/heads/nas-localization:" + branch], { timeout: 45000 });
+        const shallow = process.env.GITHUB_ACTIONS === "true" ? ["--depth=1"] : [];
+        await run("git", ["fetch", "--no-tags", ...shallow, "origin", pinnedCommit || "+refs/heads/nas-localization:" + branch], { timeout: 45000 });
         break;
       } catch (error) {
         const transient = error.killed || /SSL_ERROR_SYSCALL|connection (reset|timed out)|could not resolve host|temporary failure|unexpected disconnect|early EOF|returned error: (429|5\d\d)/i.test(error.stderr || error.message);

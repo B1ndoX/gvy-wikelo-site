@@ -4,6 +4,32 @@ import { parseAssignedLiteralBySourceLabel } from "./parse-static.mjs";
 
 const sourceOrigin = "https://dumpers-repo.com";
 const sourceLabel = "Star Citizen Game Files (TheCollector contract generator)";
+export function parsePrimaryData(source) {
+  return parseAssignedLiteralBySourceLabel(source, sourceLabel, "trades");
+}
+
+// This is a one-run handoff, never an Actions cache. Its digest travels by
+// step output, separately from the file and from the semantic fingerprint.
+export function readPrimaryInput(serialized, expected, now = Date.now()) {
+  if (sha256(serialized) !== expected.digest) throw new Error("Primary input digest mismatch");
+  const { manifest, data } = JSON.parse(serialized);
+  assertCurrentManifest(manifest, expected, now);
+  if (manifest.remoteVersion !== expected.live || manifest.localizationCommit !== expected.commit ||
+      manifest.localizationSha256 !== expected.localizationSha256 || data?._source !== sourceLabel ||
+      !Array.isArray(data.trades) || !data.trades.length || !/^[a-f0-9]{64}$/.test(expected.fingerprint)) {
+    throw new Error("Primary input does not match the verified LIVE and localization");
+  }
+  return data;
+}
+
+export function assertCurrentManifest(manifest, expected, now = Date.now()) {
+  const age = now - Date.parse(manifest.checkedAt);
+  if (manifest.currentVersion !== expected.currentVersion || manifest.run !== expected.run ||
+      !Number.isFinite(age) || age < 0 || age > 35 * 60_000 ||
+      manifest.primaryReviewKey !== primaryReviewKey(manifest)) {
+    throw new Error("Primary manifest is stale or belongs to a different run; run a new manifest check");
+  }
+}
 const text = (value) => String(value ?? "").normalize("NFC").trim().replace(/\s+/g, " ");
 const sorted = (values) => values.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b), "en"));
 
@@ -80,7 +106,7 @@ export function primaryReviewKey(manifest) {
 export async function reviewPrimaryTrades(manifest, stableTrades, cachedReview, fetchBundle = fetchText) {
   const applied = primaryTradeFingerprint(stableTrades);
   if (manifest.primaryAppliedFingerprint !== applied || manifest.primaryReviewKey !== primaryReviewKey(manifest)) throw new Error("Primary review manifest no longer matches the applied dataset");
-  if (manifest.primaryPublication.cacheable && cachedReview?.schemaVersion === 1 && cachedReview.key === manifest.primaryReviewKey
+  if (!manifest.versionChanged && manifest.primaryPublication.cacheable && cachedReview?.schemaVersion === 1 && cachedReview.key === manifest.primaryReviewKey
     && cachedReview.sourceFingerprint === applied && cachedReview.appliedFingerprint === applied) {
     return { primaryTradesChanged: false, primaryBundleRead: false, primaryReviewCacheHit: true, primarySourceFingerprint: applied, review: null };
   }
@@ -93,12 +119,13 @@ export async function reviewPrimaryTrades(manifest, stableTrades, cachedReview, 
     error.code = "PUBLICATION_CHANGED";
     throw error;
   }
-  const raw = parseAssignedLiteralBySourceLabel(bundle.text, sourceLabel, "trades");
+  const raw = parsePrimaryData(bundle.text);
   const incoming = normalizeTrades({ dumperData: raw, secondaryTrades: [], localization: { entries: new Map() }, gameVersion: manifest.remoteVersion, fetchedAt: manifest.checkedAt });
   const fingerprint = primaryTradeFingerprint(incoming);
   const primaryTradesChanged = fingerprint !== applied;
   return {
     primaryTradesChanged, primaryBundleRead: true, primaryReviewCacheHit: false, primarySourceFingerprint: fingerprint,
+    input: { manifest, data: raw },
     review: !primaryTradesChanged && publication.cacheable ? { schemaVersion: 1, key: manifest.primaryReviewKey, sourceFingerprint: fingerprint, appliedFingerprint: applied } : null,
   };
 }
@@ -112,7 +139,8 @@ export async function reviewWithManifestRetry(manifest, trades, cached, inspect,
     if (error.code !== "PUBLICATION_CHANGED") throw error;
     console.warn("Primary publication changed; retrying once from a fresh manifest");
     const fresh = await inspect();
-    if (fresh.remoteVersion !== manifest.remoteVersion || fresh.localizationSha256 !== manifest.localizationSha256) {
+    if (fresh.remoteVersion !== manifest.remoteVersion || fresh.localizationSha256 !== manifest.localizationSha256 ||
+        fresh.localizationCommit !== manifest.localizationCommit) {
       throw new Error("LIVE or localization changed during review; retry with fresh inputs");
     }
     const result = await reviewPrimaryTrades(fresh, trades, null, fetchBundle);

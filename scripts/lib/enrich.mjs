@@ -347,7 +347,11 @@ export async function buildItemIndex({ trades, localization, cacheDir, wikiImage
   const previousById = new Map(previousItems.map(item => [item.id, item]));
   const entries = [...byId.values()];
   const results = [];
+  // Keep time for validation and the guarded push; a partial full index
+  // must never become a publishable candidate.
+  const fullBudget = !onlyIds && AbortSignal.timeout(12 * 60_000);
   for (let offset = 0; offset < entries.length; offset += 8) {
+    if (fullBudget?.aborted) throw new Error("Full item review exceeded budget; retaining stable data");
     const chunk = entries.slice(offset, offset + 8);
     const enriched = await Promise.all(chunk.map(async (entry) => {
       const fresh = Boolean(onlyIds);
