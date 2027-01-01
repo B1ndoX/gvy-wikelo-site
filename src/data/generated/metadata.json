@@ -2597,7 +2597,7 @@
   "availableVersions": [
     "5.0.0 LIVE.13486822"
   ],
-  "generatedAt": "2026-12-28T06:31:15.052Z",
+  "generatedAt": "2027-01-01T07:10:45.056Z",
   "totalTrades": 93,
   "totalItems": 298,
   "imageCoverage": 0.9530201342281879,
@@ -2655,5 +2655,5 @@
   "anomalies": [],
   "publishEligible": true,
   "usageMode": "offline query; no account or upload",
-  "sourceFingerprint": "d5203d48516c3b23d9e173cc57c4460a5f8cfabde9846506f43cc56e72759510"
+  "sourceFingerprint": "429861100760c7029699fb1aad6669aef57f6802f658566d02e5efce880dd73f"
 }

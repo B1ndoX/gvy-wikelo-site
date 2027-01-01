@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-28T06:31:15.052Z",
+  "generatedAt": "2027-01-01T07:10:45.056Z",
   "items": [
     {
       "id": "basl_combat_light_helmet_02_01_01",
@@ -22695,19 +22695,19 @@
       "imageSourceUrl": "https://api.star-citizen.wiki/items/vestal-water",
       "imageKind": "exact",
       "sourceUrl": "https://api.star-citizen.wiki/items/vestal-water",
-      "sourceUpdatedAt": "2026-11-20T00:06:23.000000Z",
-      "sourceGameVersion": "4.10.3-LIVE.13165946",
+      "sourceUpdatedAt": "2027-01-01T00:33:17.000000Z",
+      "sourceGameVersion": "5.0.0-LIVE.13486822",
       "isLootable": true,
       "isCraftable": false,
       "acquisition": [
         {
           "type": "purchase",
           "label": "商店购买",
-          "location": "可购买地点：乌鸦表哥 - 天意平台 - 奥里森、十字军探索中心餐饮处、卡莎巴服装店 - 18区、卡莎巴服装店 - 十 L4 轻浅田野站、卡莎巴服装店 - 弧 L4 黯淡幽谷站、卡莎巴服装店 - 泰拉星门 (斯坦顿)、卡莎巴服装店 - 派罗星门 (斯坦顿)、卡莎巴服装店 - 炽天使空间站 等 119 处",
+          "location": "可购买地点：乌鸦表哥 - 天意平台 - 奥里森、十字军探索中心餐饮处、卡莎巴服装店 - 18区、卡莎巴服装店 - 十 L4 轻浅田野站、卡莎巴服装店 - 弧 L4 黯淡幽谷站、卡莎巴服装店 - 泰拉星门 (斯坦顿)、卡莎巴服装店 - 派罗星门 (斯坦顿)、卡莎巴服装店 - 炽天使空间站 等 117 处",
           "price": null,
           "currency": "aUEC",
           "sourceUrl": "https://uexcorp.space/items/info?name=vestal-water&tab=about",
-          "sourceUpdatedAt": "2026-10-26T05:09:35+00:00"
+          "sourceUpdatedAt": "2026-12-31T06:11:10+00:00"
         }
       ],
       "crafting": null,
